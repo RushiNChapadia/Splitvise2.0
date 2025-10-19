@@ -1,1 +1,1 @@
-Close for Splitvise app
+Clone for Splitvise app
