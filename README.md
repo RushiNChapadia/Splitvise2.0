@@ -1,1 +1,1 @@
-Clone for Splitvise app
+Clone for Splitvise app but add on feature
