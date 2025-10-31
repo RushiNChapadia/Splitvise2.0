@@ -1,4 +1,4 @@
-package com.code4galaxy.splitvise
+package com.code4galaxy.splitvise.presentation.view.feature.friend
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -18,7 +18,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
-import com.code4galaxy.splitvise.components.AppTextField
+import com.code4galaxy.splitvise.R
+import com.code4galaxy.splitvise.presentation.view.components.AppTextField
 
 class AddFriendLayout : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
