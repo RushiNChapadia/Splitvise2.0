@@ -1,7 +1,7 @@
-package com.code4galaxy.splitvise.model.repository
+package com.code4galaxy.splitvise.data.repository
 
-import com.code4galaxy.splitvise.model.datamodel.Expense
-import com.code4galaxy.splitvise.model.datamodel.ExpenseCategory
+import com.code4galaxy.splitvise.data.datamodel.Expense
+import com.code4galaxy.splitvise.data.datamodel.ExpenseCategory
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 

@@ -1,4 +1,4 @@
-package com.code4galaxy.splitvise.model.datamodel
+package com.code4galaxy.splitvise.data.datamodel
 
 
 

@@ -1,9 +1,9 @@
-package com.code4galaxy.splitvise.viewmodel
+package com.code4galaxy.splitvise.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.code4galaxy.splitvise.model.datamodel.Expense
-import com.code4galaxy.splitvise.model.repository.GroupRepository
+import com.code4galaxy.splitvise.data.datamodel.Expense
+import com.code4galaxy.splitvise.data.repository.GroupRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch

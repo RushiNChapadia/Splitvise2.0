@@ -1,4 +1,4 @@
-package com.code4galaxy.splitvise.ui.theme
+package com.code4galaxy.splitvise.presentation.view.theme
 
 import androidx.compose.ui.graphics.Color
 
