@@ -1,15 +1,91 @@
+# Gradle
+.gradle/
+build/
+**/build/
+!gradle-wrapper.jar
+.gradle/
+.gradle-cache/
+
+# Local configuration files (SDK path, keystore, etc.)
+local.properties
+gradle.properties
+
+# Android Studio / IntelliJ
+.idea/
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
+*.ipr
+*.iws
+
+# Exclude specific .idea subfolders (if you prefer keeping code style or run configs)
+# .idea/codeStyles/
+# .idea/runConfigurations/
+
+# JetBrains caches
+/.idea/caches/
+/.idea/libraries/
 /.idea/modules.xml
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
+
+# MacOS
 .DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
+
+# Windows
+Thumbs.db
+
+# Linux
+*.swp
+*.swo
+
+# NDK / CMake
+.externalNativeBuild/
+.cxx/
+
+# Android Captures
+captures/
+
+# Generated files from tools (Lint, Firebase, etc.)
+*.log
+*.hprof
+*.orig
+*.rej
+
+# Keystore files (never commit signing keys!)
+*.jks
+*.keystore
+*.pem
+*.crt
+*.key
+
+# Gradle build output caches
+.gradle/
+build/
+out/
+
+# Temporary files
+*.tmp
+*.temp
+
+# Kotlin build cache (newer AGP versions)
+.kotlinc/
+.kotlin/
+
+# Firebase / Google Services
+google-services.json
+app/google-services.json
+app/google-services.json
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots
+fastlane/test_output
+fastlane/readme.md
+
+# Android Profiling
+*.hprof
+
+# Misc
+captures/
+outputs/
