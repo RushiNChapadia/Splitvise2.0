@@ -31,11 +31,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.Person
 
 @Composable
-fun AddExpense() {
+fun AddExpense(groupId: String, navController: NavController) {
     var expenseTitle: MutableState<String> = remember { mutableStateOf("") }
     var amount: MutableState<String> = remember { mutableStateOf("") }
     var paidBy: MutableState<String> = remember { mutableStateOf("You") }
@@ -230,10 +232,10 @@ fun AddExpense() {
                 .width(160.dp),
             shape = RoundedCornerShape(50.dp, 50.dp, 50.dp, 50.dp),
             colors = OutlinedTextFieldDefaults.colors(
+                unfocusedBorderColor = Color(0xFF81C784),
                 focusedContainerColor = Color(0x85DFFFD6),
                 unfocusedContainerColor = Color(0x99DFFFD6),
                 focusedBorderColor = Color(0xFF4CAF50),
-                unfocusedBorderColor = Color(0xFF81C784),
                 cursorColor = Color(0xFF388E3C)
             )
         )
@@ -438,5 +440,8 @@ fun PersonAvatar(
 @Preview
 @Composable
 private fun AddExpensePrev() {
-    AddExpense()
+    AddExpense(
+        groupId = "1",
+        navController = rememberNavController()
+    )
 }
