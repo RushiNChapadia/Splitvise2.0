@@ -1,15 +1,20 @@
 package com.code4galaxy.splitvise.presentation.view.feature.register
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,89 +31,89 @@ import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.presentation.view.components.AppTextField
 
 @Composable
-fun Register() {
-   ConstraintLayout(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp)
-            ) {
-                val (textCreateAccount,textGetStarted, textRegisterDescription, nameField, emailField, passwordField)  = createRefs()
-                val (confirmPasswordField, btnSignUp, tvAccount, tvBySigningUp) = createRefs()
+fun SignupScreen(onSignupComplete: () -> Unit) {
+    ConstraintLayout(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        val (textCreateAccount, textGetStarted, textRegisterDescription, nameField, emailField, passwordField) = createRefs()
+        val (confirmPasswordField, btnSignUp, tvAccount, tvBySigningUp) = createRefs()
 
-               TextRegisterCreateAccount(
-                   modifier = Modifier.constrainAs(textCreateAccount) {
-                       top.linkTo(parent.top)
-                       centerHorizontallyTo(parent)
-                   }
-               )
-
-
-               TextRegisterGetStarted(
-                   modifier = Modifier.constrainAs(textGetStarted) {
-                       top.linkTo(textCreateAccount.bottom, margin = 5.dp)
-                       start.linkTo(parent.start)
-                   }
-                )
-
-               TextRegisterDescription(
-                   modifier = Modifier.constrainAs(textRegisterDescription) {
-                       top.linkTo(textGetStarted.bottom, margin = 5.dp)
-                       start.linkTo(textRegisterDescription.start)
-                   }
-               )
-
-       NameRegisterInputField(
-           modifier = Modifier
-               .constrainAs(nameField) {
-                   top.linkTo(textRegisterDescription.bottom, margin = 20.dp)
-                   start.linkTo(textRegisterDescription.start)
-               }
-       )
-
-
-                EmailRegisterInputField(
-                    modifier = Modifier.constrainAs(emailField) {
-                        top.linkTo(nameField.bottom, margin = 10.dp)
-                        start.linkTo(nameField.start)
-                    }
-                )
-
-                PasswordRegisterInputField(
-                    modifier = Modifier.constrainAs(passwordField) {
-                        top.linkTo(emailField.bottom, margin = 10.dp)
-                        start.linkTo(emailField.start)
-                    }
-                )
-
-                ConfirmRegisterPasswordInputField(
-                    modifier = Modifier.constrainAs(confirmPasswordField) {
-                        top.linkTo(passwordField.bottom, margin = 10.dp)
-                        start.linkTo(passwordField.start)
-                    }
-                )
-
-                SignUpRegisterButton(
-                    modifier = Modifier.constrainAs(btnSignUp) {
-                        top.linkTo(confirmPasswordField.bottom, margin = 20.dp)
-                        centerHorizontallyTo(parent)
-                    }
-                )
-
-                TvRegisterAlreadyHaveAccount(
-                    modifier = Modifier.constrainAs(tvAccount) {
-                        top.linkTo(btnSignUp.bottom, margin = 10.dp)
-                        centerHorizontallyTo(parent)
-                    }
-                )
-
-                TvRegisterBySigningUp(
-                    modifier = Modifier.constrainAs(tvBySigningUp) {
-                        top.linkTo(tvAccount.bottom, margin = 10.dp)
-                        centerHorizontallyTo(parent)
-                    }
-                )
+        TextRegisterCreateAccount(
+            modifier = Modifier.constrainAs(textCreateAccount) {
+                top.linkTo(parent.top)
+                centerHorizontallyTo(parent)
             }
-        }
+        )
+
+
+        TextRegisterGetStarted(
+            modifier = Modifier.constrainAs(textGetStarted) {
+                top.linkTo(textCreateAccount.bottom, margin = 5.dp)
+                start.linkTo(parent.start)
+            }
+        )
+
+        TextRegisterDescription(
+            modifier = Modifier.constrainAs(textRegisterDescription) {
+                top.linkTo(textGetStarted.bottom, margin = 5.dp)
+                start.linkTo(textRegisterDescription.start)
+            }
+        )
+
+        NameRegisterInputField(
+            modifier = Modifier
+                .constrainAs(nameField) {
+                    top.linkTo(textRegisterDescription.bottom, margin = 20.dp)
+                    start.linkTo(textRegisterDescription.start)
+                }
+        )
+
+
+        EmailRegisterInputField(
+            modifier = Modifier.constrainAs(emailField) {
+                top.linkTo(nameField.bottom, margin = 10.dp)
+                start.linkTo(nameField.start)
+            }
+        )
+
+        PasswordRegisterInputField(
+            modifier = Modifier.constrainAs(passwordField) {
+                top.linkTo(emailField.bottom, margin = 10.dp)
+                start.linkTo(emailField.start)
+            }
+        )
+
+        ConfirmRegisterPasswordInputField(
+            modifier = Modifier.constrainAs(confirmPasswordField) {
+                top.linkTo(passwordField.bottom, margin = 10.dp)
+                start.linkTo(passwordField.start)
+            }
+        )
+
+        SignUpRegisterButton(
+            modifier = Modifier.constrainAs(btnSignUp) {
+                top.linkTo(confirmPasswordField.bottom, margin = 20.dp)
+                centerHorizontallyTo(parent)
+            }
+        )
+
+        TvRegisterAlreadyHaveAccount(
+            modifier = Modifier.constrainAs(tvAccount) {
+                top.linkTo(btnSignUp.bottom, margin = 10.dp)
+                centerHorizontallyTo(parent)
+            }
+        )
+
+        TvRegisterBySigningUp(
+            modifier = Modifier.constrainAs(tvBySigningUp) {
+                top.linkTo(tvAccount.bottom, margin = 10.dp)
+                centerHorizontallyTo(parent)
+            }
+        )
+    }
+}
 
 @Composable
 fun TextRegisterCreateAccount(modifier: Modifier) {
@@ -263,8 +268,8 @@ fun TvRegisterBySigningUp(modifier: Modifier = Modifier) {
 
 @Preview(showBackground = true)
 @Composable
-fun RegisterPreview() {
-    Register()
+fun SignupScreenPreview() {
+    SignupScreen(onSignupComplete = {})
 }
 
 
