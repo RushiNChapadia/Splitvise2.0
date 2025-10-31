@@ -7,10 +7,6 @@ fun SplashScreen(onContinue: () -> Unit) { /* TODO: Implement UI; call onContinu
 }
 
 @Composable
-fun LoginScreen(onLogin: () -> Unit, onSignup: () -> Unit) { /* TODO: Implement */
-}
-
-@Composable
 fun SignupScreen(onSignupComplete: () -> Unit) { /* TODO: Implement */
 }
 

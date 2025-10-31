@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
+import com.code4galaxy.splitvise.presentation.view.feature.login.LoginScreen
 
 @Composable
 fun SplitBuddyNavHost(
