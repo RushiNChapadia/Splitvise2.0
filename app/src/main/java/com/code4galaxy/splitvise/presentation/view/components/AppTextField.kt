@@ -1,4 +1,4 @@
-package com.code4galaxy.splitvise.components
+package com.code4galaxy.splitvise.presentation.view.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
