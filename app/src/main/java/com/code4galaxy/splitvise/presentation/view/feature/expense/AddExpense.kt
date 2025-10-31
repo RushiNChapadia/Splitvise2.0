@@ -1,4 +1,4 @@
-package com.code4galaxy.splitvise
+package com.code4galaxy.splitvise.presentation.view.feature.expense
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,18 +31,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
-
-data class Person(
-    val name: String,
-    val isSelected: Boolean = false
-)
+import com.code4galaxy.splitvise.R
+import com.code4galaxy.splitvise.data.datamodel.Person
 
 @Composable
-fun AddExpense(){
-    var expenseTitle : MutableState<String> = remember { mutableStateOf("") }
-    var amount : MutableState<String> = remember { mutableStateOf("") }
-    var paidBy : MutableState<String> = remember { mutableStateOf("You") }
-    var people : MutableState<List<Person>> = remember {
+fun AddExpense() {
+    var expenseTitle: MutableState<String> = remember { mutableStateOf("") }
+    var amount: MutableState<String> = remember { mutableStateOf("") }
+    var paidBy: MutableState<String> = remember { mutableStateOf("You") }
+    var people: MutableState<List<Person>> = remember {
         mutableStateOf(
             listOf(
                 Person("You", true),
@@ -53,7 +50,12 @@ fun AddExpense(){
         )
     }
 
-    ConstraintLayout(modifier = Modifier.fillMaxSize().background(Color.White).padding(horizontal = 24.dp)) {
+    ConstraintLayout(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.White)
+            .padding(horizontal = 24.dp)
+    ) {
         val (closeIconId, titleId, spacer1, expenseTitleId, textFieldId,
             amountTitleId, amountId, paidTitleId, paidById,
             splitAmongId, selectAllBtnId,
@@ -65,8 +67,9 @@ fun AddExpense(){
             painter = painterResource(id = R.drawable.baseline_close_24),
             contentDescription = "Close Icon",
             tint = Color.Black,
-            modifier = Modifier.size(32.dp)
-                .constrainAs(closeIconId){
+            modifier = Modifier
+                .size(32.dp)
+                .constrainAs(closeIconId) {
                     top.linkTo(parent.top, margin = 20.dp)
                     start.linkTo(parent.start)
                 }
@@ -85,11 +88,12 @@ fun AddExpense(){
                 },
         )
 
-        Spacer(modifier = Modifier
-            .height(40.dp)
-            .constrainAs(spacer1) {
-                top.linkTo(titleId.bottom)
-            }
+        Spacer(
+            modifier = Modifier
+                .height(40.dp)
+                .constrainAs(spacer1) {
+                    top.linkTo(titleId.bottom)
+                }
         )
 
         // Expense Title
@@ -109,10 +113,12 @@ fun AddExpense(){
             value = expenseTitle.value,
             onValueChange = { it -> expenseTitle.value = it },
             minLines = 1,
-            placeholder = { Text(
-                "eg: Dinner with friends",
-                color = Color(0xFF2E7D32)
-            )},
+            placeholder = {
+                Text(
+                    "eg: Dinner with friends",
+                    color = Color(0xFF2E7D32)
+                )
+            },
             leadingIcon = {
                 Icon(
                     painter = painterResource(id = R.drawable.outline_receipt_long_24),
@@ -122,18 +128,20 @@ fun AddExpense(){
                 )
             },
             modifier = Modifier
-                .constrainAs(textFieldId){
+                .constrainAs(textFieldId) {
                     top.linkTo(expenseTitleId.bottom, margin = 10.dp)
                     start.linkTo(parent.start, margin = 8.dp)
                     end.linkTo(parent.end, margin = 8.dp)
-                }.fillMaxWidth(.95f),
-            shape= RoundedCornerShape(50.dp,50.dp,50.dp,50.dp),
+                }
+                .fillMaxWidth(.95f),
+            shape = RoundedCornerShape(50.dp, 50.dp, 50.dp, 50.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = Color(0x85DFFFD6),
                 unfocusedContainerColor = Color(0x99DFFFD6),
                 focusedBorderColor = Color(0xFF4CAF50),
                 unfocusedBorderColor = Color(0xFF81C784),
-                cursorColor = Color(0xFF388E3C))
+                cursorColor = Color(0xFF388E3C)
+            )
         )
 
         // Amount Title
@@ -153,10 +161,12 @@ fun AddExpense(){
             value = amount.value,
             onValueChange = { it -> amount.value = it },
             minLines = 1,
-            placeholder = { Text(
-                "0.00",
-                color = Color(0xFF2E7D32)
-            )},
+            placeholder = {
+                Text(
+                    "0.00",
+                    color = Color(0xFF2E7D32)
+                )
+            },
             leadingIcon = {
                 Icon(
                     painter = painterResource(id = R.drawable.outline_attach_money_24),
@@ -166,17 +176,19 @@ fun AddExpense(){
                 )
             },
             modifier = Modifier
-                .constrainAs(amountId){
+                .constrainAs(amountId) {
                     top.linkTo(amountTitleId.bottom, margin = 10.dp)
                     start.linkTo(parent.start, margin = 8.dp)
-                }.width(180.dp),
-            shape= RoundedCornerShape(50.dp,50.dp,50.dp,50.dp),
+                }
+                .width(180.dp),
+            shape = RoundedCornerShape(50.dp, 50.dp, 50.dp, 50.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = Color(0x85DFFFD6),
                 unfocusedContainerColor = Color(0x99DFFFD6),
                 focusedBorderColor = Color(0xFF4CAF50),
                 unfocusedBorderColor = Color(0xFF81C784),
-                cursorColor = Color(0xFF388E3C)            )
+                cursorColor = Color(0xFF388E3C)
+            )
         )
 
         // PaidBy Title
@@ -196,10 +208,12 @@ fun AddExpense(){
             value = paidBy.value,
             onValueChange = { it -> paidBy.value = it },
             minLines = 1,
-            placeholder = { Text(
-                "0.00",
-                color = Color(0xFF2E7D32)
-            )},
+            placeholder = {
+                Text(
+                    "0.00",
+                    color = Color(0xFF2E7D32)
+                )
+            },
             trailingIcon = {
                 Icon(
                     painter = painterResource(id = R.drawable.outline_keyboard_arrow_down_24),
@@ -209,17 +223,19 @@ fun AddExpense(){
                 )
             },
             modifier = Modifier
-                .constrainAs(paidById){
+                .constrainAs(paidById) {
                     top.linkTo(paidTitleId.bottom, margin = 10.dp)
                     start.linkTo(amountId.end, margin = 8.dp)
-                }.width(160.dp),
-            shape= RoundedCornerShape(50.dp,50.dp,50.dp,50.dp),
+                }
+                .width(160.dp),
+            shape = RoundedCornerShape(50.dp, 50.dp, 50.dp, 50.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = Color(0x85DFFFD6),
                 unfocusedContainerColor = Color(0x99DFFFD6),
                 focusedBorderColor = Color(0xFF4CAF50),
                 unfocusedBorderColor = Color(0xFF81C784),
-                cursorColor = Color(0xFF388E3C)            )
+                cursorColor = Color(0xFF388E3C)
+            )
         )
 
         // Split Amount Title
@@ -307,10 +323,14 @@ fun AddExpense(){
         )
 
         // Save Expense Button
-        Button(onClick = {},
-            modifier = Modifier.fillMaxWidth().height(50.dp).constrainAs(saveExpenseBtnId){
-                bottom.linkTo(parent.bottom, margin = 10.dp)
-            } ,
+        Button(
+            onClick = {},
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp)
+                .constrainAs(saveExpenseBtnId) {
+                    bottom.linkTo(parent.bottom, margin = 10.dp)
+                },
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color(0xFF00E676),
                 contentColor = Color.Black
@@ -359,9 +379,10 @@ fun PersonAvatar(
             Icon(
                 painter = painterResource(id = R.drawable.outline_person_24),
                 contentDescription = "Close Icon",
-                tint =  if (person.isSelected) Color(0xFF2E7D32) else Color.Gray,
-                modifier = Modifier.size(38.dp)
-                    .constrainAs(initial){
+                tint = if (person.isSelected) Color(0xFF2E7D32) else Color.Gray,
+                modifier = Modifier
+                    .size(38.dp)
+                    .constrainAs(initial) {
                         top.linkTo(parent.top)
                         bottom.linkTo(parent.bottom)
                         start.linkTo(parent.start)
