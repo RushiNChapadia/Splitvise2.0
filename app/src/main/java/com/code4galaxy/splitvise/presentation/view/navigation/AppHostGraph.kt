@@ -1,0 +1,152 @@
+package com.code4galaxy.splitvise.presentation.view.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import androidx.navigation.navigation
+
+@Composable
+fun SplitBuddyNavHost(
+    modifier: Modifier = Modifier,
+    startDestination: String = RootRoute.Splash.route
+) {
+    val navController = rememberNavController()
+    NavHost(
+        navController = navController,
+        startDestination = startDestination,
+        modifier = modifier
+    ) {
+        // Splash
+        composable(RootRoute.Splash.route) {
+            SplashScreen(
+                onContinue = {
+                    // After splash, go to Auth or Main depending on auth state
+                    // For UI phase assume unauthenticated -> go to Auth
+                    navController.navigate(RootRoute.Auth.route) {
+                        // no more splash screen, when you press back
+                        popUpTo(RootRoute.Splash.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        // Auth Nested Graph
+        navigation(
+            route = RootRoute.Auth.route,
+            startDestination = AuthScreen.Login.route
+        ) {
+            composable(AuthScreen.Login.route) {
+                LoginScreen(
+                    onLogin = {
+                        // On successful (fake) login, go to Main Graph
+                        navController.navigate(RootRoute.Main.route) {
+                            popUpTo(RootRoute.Auth.route) { inclusive = true }
+                        }
+                    },
+                    onSignup = { navController.navigate(AuthScreen.Signup.route) }
+                )
+            }
+
+            composable(AuthScreen.Signup.route) {
+                SignupScreen(onSignupComplete = {
+                    navController.navigate(RootRoute.Main.route) {
+                        popUpTo(RootRoute.Auth.route) { inclusive = true }
+                    }
+                })
+            }
+        }
+
+        // Main Nested Graph (bottom tabs / side flows)
+        navigation(route = RootRoute.Main.route, startDestination = MainScreen.Home.route) {
+
+            // Home / Groups list
+            composable(MainScreen.Home.route) {
+                HomeScreen(
+                    onOpenGroup = { groupId ->
+                        navController.navigate(MainScreen.GroupDetails.createRoute(groupId))
+                    },
+                    onOpenAddGroup = { /* open create group */ },
+                    onOpenFriends = { navController.navigate(MainScreen.Friends.route) },
+                    onOpenActivity = { navController.navigate(MainScreen.Activity.route) },
+                    onOpenProfile = { navController.navigate(MainScreen.Profile.route) }
+                )
+            }
+
+            // Activity
+            composable(MainScreen.Activity.route) {
+                ActivityScreen(onOpenGroup = { groupId ->
+                    navController.navigate(MainScreen.GroupDetails.createRoute(groupId))
+                })
+            }
+
+            // Friends list and add friend
+            composable(MainScreen.Friends.route) {
+                FriendsScreen(
+                    onAddFriend = { navController.navigate(MainScreen.AddFriend.route) },
+                    onSettleUp = { friendId ->
+                        navController.navigate(
+                            MainScreen.SettleUp.createRoute(
+                                friendId
+                            )
+                        )
+                    }
+                )
+            }
+
+            composable(MainScreen.AddFriend.route) {
+                AddFriendScreen(onSaved = { navController.popBackStack() })
+            }
+
+            // Profile / Settings
+            composable(MainScreen.Profile.route) {
+                ProfileScreen(onEdit = { /* navigate to edit if implemented */ })
+            }
+
+            // About / Help
+            composable(MainScreen.About.route) {
+                AboutScreen()
+            }
+
+            // Group details and inner group flows
+            composable(
+                route = MainScreen.GroupDetails.route,
+                arguments = listOf(navArgument("groupId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
+                GroupDetailsScreen(
+                    groupId = groupId,
+                    onAddExpense = {
+                        navController.navigate(
+                            MainScreen.AddExpense.createRoute(
+                                groupId
+                            )
+                        )
+                    },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            // Add Expense (accepts groupId)
+            composable(
+                route = MainScreen.AddExpense.route,
+                arguments = listOf(navArgument("groupId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
+                AddExpenseScreen(groupId = groupId, onSaved = { navController.popBackStack() })
+            }
+
+            // Settle Up
+            composable(
+                route = MainScreen.SettleUp.route,
+                arguments = listOf(navArgument("friendId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val friendId = backStackEntry.arguments?.getString("friendId") ?: ""
+                SettleUpScreen(friendId = friendId, onSettled = { navController.popBackStack() })
+            }
+        }
+    }
+}
