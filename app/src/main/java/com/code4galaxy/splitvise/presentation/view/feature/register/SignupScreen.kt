@@ -31,7 +31,7 @@ import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.presentation.view.components.AppTextField
 
 @Composable
-fun SignupScreen(onSignupComplete: () -> Unit) {
+fun SignupScreen(onSignupComplete: () -> Unit, onLoginClick: () -> Unit) {
     ConstraintLayout(
         modifier = Modifier
             .fillMaxSize()
@@ -46,7 +46,6 @@ fun SignupScreen(onSignupComplete: () -> Unit) {
                 centerHorizontallyTo(parent)
             }
         )
-
 
         TextRegisterGetStarted(
             modifier = Modifier.constrainAs(textGetStarted) {
@@ -269,7 +268,7 @@ fun TvRegisterBySigningUp(modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 fun SignupScreenPreview() {
-    SignupScreen(onSignupComplete = {})
+    SignupScreen(onSignupComplete = {}, onLoginClick = {})
 }
 
 

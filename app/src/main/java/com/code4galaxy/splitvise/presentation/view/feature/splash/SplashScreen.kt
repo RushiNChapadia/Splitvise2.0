@@ -25,12 +25,10 @@ import kotlinx.coroutines.delay
 @Composable
 fun SplashScreen(onContinue: () -> Unit) {
 
-    // 🔹 Auto navigation after short delay
     LaunchedEffect(Unit) {
-        delay(2000)  // 2 seconds splash delay
+        delay(2000)
         onContinue()
     }
-
 
     Box(
         modifier = Modifier
@@ -38,8 +36,8 @@ fun SplashScreen(onContinue: () -> Unit) {
             .background(
                 brush = Brush.linearGradient(
                     colors = listOf(
-                        Color(0xFFFFF5CC), // light yellow
-                        Color(0xFFD6F8E5)  // soft mint green
+                        Color(0xFFFFF5CC),
+                        Color(0xFFD6F8E5)
                     ),
                     start = Offset.Zero,
                     end = Offset.Infinite

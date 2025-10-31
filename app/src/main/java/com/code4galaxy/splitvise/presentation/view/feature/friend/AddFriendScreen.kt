@@ -1,9 +1,5 @@
 package com.code4galaxy.splitvise.presentation.view.feature.friend
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,7 +21,7 @@ import com.code4galaxy.splitvise.presentation.view.components.AppTextField
 
 
 @Composable
-fun AddFriend() {
+fun AddFriendScreen(onSaved: () -> Unit) {
     ConstraintLayout(
         modifier = Modifier
             .fillMaxSize()
@@ -62,10 +58,10 @@ fun AddFriend() {
             }
         )
 
-        PhoneAddFriendInputField (modifier = Modifier.constrainAs(phoneField) {
-                top.linkTo(emailField.bottom, margin = 20.dp)
-                start.linkTo(emailField.start)
-            }
+        PhoneAddFriendInputField(modifier = Modifier.constrainAs(phoneField) {
+            top.linkTo(emailField.bottom, margin = 20.dp)
+            start.linkTo(emailField.start)
+        }
         )
 
         SaveFriendButton(
@@ -185,6 +181,8 @@ fun SaveFriendButton(modifier: Modifier = Modifier) {
 
 @Preview(showBackground = true)
 @Composable
-fun AddFriendPreview() {
-    AddFriend()
+fun AddFriendScreenPreview() {
+    AddFriendScreen(
+        onSaved = {}
+    )
 }

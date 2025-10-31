@@ -31,13 +31,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.Person
 
 @Composable
-fun AddExpense(groupId: String, navController: NavController) {
+fun AddExpenseScreen(groupId: String, onSaved: () -> Unit) {
     var expenseTitle: MutableState<String> = remember { mutableStateOf("") }
     var amount: MutableState<String> = remember { mutableStateOf("") }
     var paidBy: MutableState<String> = remember { mutableStateOf("You") }
@@ -439,9 +437,9 @@ fun PersonAvatar(
 
 @Preview
 @Composable
-private fun AddExpensePrev() {
-    AddExpense(
+private fun AddExpenseScreenPrev() {
+    AddExpenseScreen(
         groupId = "1",
-        navController = rememberNavController()
+        onSaved = {}
     )
 }

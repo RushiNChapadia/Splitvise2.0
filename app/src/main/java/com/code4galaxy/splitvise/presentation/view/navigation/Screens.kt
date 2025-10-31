@@ -9,10 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 @Composable
-fun SplashScreen(onContinue: () -> Unit) { /* TODO: Implement UI; call onContinue when ready */
-}
-
-@Composable
 fun HomeScreen(
     onOpenGroup: (String) -> Unit,
     onOpenAddGroup: () -> Unit,
@@ -40,23 +36,7 @@ fun HomeScreen(
 }
 
 @Composable
-fun AddExpenseScreen(groupId: String, onSaved: () -> Unit) { /* TODO: Implement */
-}
-
-@Composable
-fun ActivityScreen(onOpenGroup: (String) -> Unit) { /* TODO: Implement */
-}
-
-@Composable
 fun FriendsScreen(onAddFriend: () -> Unit, onSettleUp: (String) -> Unit) { /* TODO: Implement */
-}
-
-@Composable
-fun AddFriendScreen(onSaved: () -> Unit) { /* TODO: Implement */
-}
-
-@Composable
-fun ProfileScreen(onEdit: () -> Unit) { /* TODO: Implement */
 }
 
 @Composable
