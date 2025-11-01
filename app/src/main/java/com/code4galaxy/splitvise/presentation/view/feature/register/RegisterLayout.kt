@@ -25,19 +25,8 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.presentation.view.components.AppTextField
 
-class RegisterLayout : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            RegisterScreen()
-        }
-    }
-}
-
-@Preview(showBackground = true)
 @Composable
-fun RegisterScreen() {
+fun Register() {
    ConstraintLayout(
                 modifier = Modifier
                     .fillMaxSize()
@@ -270,6 +259,12 @@ fun TvRegisterBySigningUp(modifier: Modifier = Modifier) {
         color = Color.Black,
         modifier = modifier.padding(top = 5.dp)
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun RegisterPreview() {
+    Register()
 }
 
 

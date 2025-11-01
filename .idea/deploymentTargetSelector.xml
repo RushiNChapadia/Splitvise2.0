@@ -5,12 +5,12 @@
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
-<<<<<<< HEAD
-=======
       <SelectionState runConfigName="RegisterScreen">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
->>>>>>> d8b4759e0ee0fad5bf2e6d985b9ddaafb6dd5ad9
+      <SelectionState runConfigName="AddFriendScreen">
+        <option name="selectionMode" value="DROPDOWN" />
+      </SelectionState>
     </selectionStates>
   </component>
 </project>
