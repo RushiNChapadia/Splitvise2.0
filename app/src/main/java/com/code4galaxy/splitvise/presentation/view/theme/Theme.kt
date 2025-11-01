@@ -1,6 +1,5 @@
-package com.code4galaxy.splitvise.ui.theme
+package com.code4galaxy.splitvise.presentation.view.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
