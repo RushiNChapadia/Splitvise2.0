@@ -1,4 +1,4 @@
-package com.code4galaxy.splitvise.ui.theme.viewmodel
+package com.code4galaxy.splitvise.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
