@@ -25,11 +25,13 @@ import com.code4galaxy.splitvise.presentation.view.theme.Teal
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GroupDetailsScreen(groupName: String = "Trip to Bali") {
+fun GroupDetailsScreen(groupId: String = "Group Name", onAddExpense: () -> Unit,onBack: () -> Unit
+
+) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(groupName, color = Color.White) },
+                title = { Text(groupId, color = Color.White) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Teal
                 ),
@@ -65,5 +67,5 @@ fun GroupDetailsScreen(groupName: String = "Trip to Bali") {
 @Preview(showBackground = true)
 @Composable
 fun GroupDetailsPreview() {
-    GroupDetailsScreen(groupName = "Goa Trip")
+    GroupDetailsScreen(groupId = "Goa Trip", {}, {})
 }
