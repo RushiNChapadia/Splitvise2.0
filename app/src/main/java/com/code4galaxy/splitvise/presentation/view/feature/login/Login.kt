@@ -34,7 +34,7 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 
 @Composable
-fun login(){
+fun Login(){
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
@@ -239,5 +239,5 @@ fun login(){
 @Preview(showBackground = true)
 @Composable
 fun loginPreview() {
-    login()
+    Login()
 }

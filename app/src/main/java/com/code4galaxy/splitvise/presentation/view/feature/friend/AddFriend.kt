@@ -21,19 +21,9 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.presentation.view.components.AppTextField
 
-class AddFriendLayout : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            AddFriendScreen()
-        }
-    }
-}
 
-@Preview(showBackground = true)
 @Composable
-fun AddFriendScreen() {
+fun AddFriend() {
     ConstraintLayout(
         modifier = Modifier
             .fillMaxSize()
@@ -148,4 +138,10 @@ fun SaveFriendButton(modifier: Modifier = Modifier) {
             fontWeight = FontWeight.Bold
         )
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AddFriendPreview() {
+    AddFriend()
 }
