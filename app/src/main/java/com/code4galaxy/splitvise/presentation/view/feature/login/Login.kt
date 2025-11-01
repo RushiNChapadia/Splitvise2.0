@@ -34,7 +34,10 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 
 @Composable
-fun login(){
+fun LoginScreen(
+    onLogin: () -> Unit,
+    onSignup: () -> Unit
+){
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
@@ -195,7 +198,7 @@ fun login(){
 
         // login button
         Button(
-            onClick = { /* TODO: Handle login */ },
+            onClick = onLogin,
             modifier = Modifier
                 .constrainAs(loginButton) {
                     top.linkTo(forgotText.bottom, margin = 24.dp)
@@ -225,7 +228,7 @@ fun login(){
             fontSize = 14.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier
-                .clickable { /* TODO: Navigate to Sign Up */ }
+                .clickable { onSignup() }
                 .constrainAs(footerText) {
                     top.linkTo(loginButton.bottom, margin = 24.dp)
                     start.linkTo(parent.start)
@@ -238,6 +241,9 @@ fun login(){
 
 @Preview(showBackground = true)
 @Composable
-fun loginPreview() {
-    login()
+fun LoginScreenPreview() {
+    LoginScreen(
+        onLogin = {  },
+        onSignup = {  }
+    )
 }
