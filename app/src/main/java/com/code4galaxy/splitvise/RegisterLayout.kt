@@ -39,13 +39,13 @@ class RegisterLayout : ComponentActivity() {
 fun RegisterScreen() {
    ConstraintLayout(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxSize()
                     .padding(16.dp)
             ) {
                 val (textCreateAccount,textGetStarted, textRegisterDescription, nameField, emailField, passwordField)  = createRefs()
                 val (confirmPasswordField, btnSignUp, tvAccount, tvBySigningUp) = createRefs()
 
-               TextCreateAccount(
+               TextRegisterCreateAccount(
                    modifier = Modifier.constrainAs(textCreateAccount) {
                        top.linkTo(parent.top)
                        centerHorizontallyTo(parent)
@@ -53,7 +53,7 @@ fun RegisterScreen() {
                )
 
 
-               TextGetStarted(
+               TextRegisterGetStarted(
                    modifier = Modifier.constrainAs(textGetStarted) {
                        top.linkTo(textCreateAccount.bottom, margin = 5.dp)
                        start.linkTo(parent.start)
@@ -67,7 +67,7 @@ fun RegisterScreen() {
                    }
                )
 
-       NameInputField(
+       NameRegisterInputField(
            modifier = Modifier
                .constrainAs(nameField) {
                    top.linkTo(textRegisterDescription.bottom, margin = 20.dp)
@@ -76,42 +76,42 @@ fun RegisterScreen() {
        )
 
 
-                EmailInputField(
+                EmailRegisterInputField(
                     modifier = Modifier.constrainAs(emailField) {
                         top.linkTo(nameField.bottom, margin = 10.dp)
                         start.linkTo(nameField.start)
                     }
                 )
 
-                PasswordInputField(
+                PasswordRegisterInputField(
                     modifier = Modifier.constrainAs(passwordField) {
                         top.linkTo(emailField.bottom, margin = 10.dp)
                         start.linkTo(emailField.start)
                     }
                 )
 
-                ConfirmPasswordInputField(
+                ConfirmRegisterPasswordInputField(
                     modifier = Modifier.constrainAs(confirmPasswordField) {
                         top.linkTo(passwordField.bottom, margin = 10.dp)
                         start.linkTo(passwordField.start)
                     }
                 )
 
-                SignUpButton(
+                SignUpRegisterButton(
                     modifier = Modifier.constrainAs(btnSignUp) {
                         top.linkTo(confirmPasswordField.bottom, margin = 20.dp)
                         centerHorizontallyTo(parent)
                     }
                 )
 
-                TvAlreadyHaveAccount(
+                TvRegisterAlreadyHaveAccount(
                     modifier = Modifier.constrainAs(tvAccount) {
                         top.linkTo(btnSignUp.bottom, margin = 10.dp)
                         centerHorizontallyTo(parent)
                     }
                 )
 
-                TvBySigningUp(
+                TvRegisterBySigningUp(
                     modifier = Modifier.constrainAs(tvBySigningUp) {
                         top.linkTo(tvAccount.bottom, margin = 10.dp)
                         centerHorizontallyTo(parent)
@@ -121,7 +121,7 @@ fun RegisterScreen() {
         }
 
 @Composable
-fun TextCreateAccount(modifier: Modifier) {
+fun TextRegisterCreateAccount(modifier: Modifier) {
     Text(
         "Create Account",
         fontSize = 18.sp,
@@ -132,7 +132,7 @@ fun TextCreateAccount(modifier: Modifier) {
 }
 
 @Composable
-fun TextGetStarted(modifier: Modifier) {
+fun TextRegisterGetStarted(modifier: Modifier) {
     Text(
         "Let's Get Started",
         fontSize = 30.sp,
@@ -153,7 +153,7 @@ fun TextRegisterDescription(modifier: Modifier) {
 }
 
 @Composable
-fun NameInputField(modifier: Modifier = Modifier) {
+fun NameRegisterInputField(modifier: Modifier = Modifier) {
     var name by remember { mutableStateOf("") }
     AppTextField(
         label = "Full Name",
@@ -167,7 +167,7 @@ fun NameInputField(modifier: Modifier = Modifier) {
 
 
 @Composable
-fun EmailInputField(modifier: Modifier = Modifier) {
+fun EmailRegisterInputField(modifier: Modifier = Modifier) {
     var email by remember { mutableStateOf("") }
     AppTextField(
         label = "Email",
@@ -180,7 +180,7 @@ fun EmailInputField(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun PasswordInputField(modifier: Modifier = Modifier) {
+fun PasswordRegisterInputField(modifier: Modifier = Modifier) {
     var password by remember { mutableStateOf("") }
     AppTextField(
         label = "Password",
@@ -194,7 +194,7 @@ fun PasswordInputField(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun ConfirmPasswordInputField(modifier: Modifier = Modifier) {
+fun ConfirmRegisterPasswordInputField(modifier: Modifier = Modifier) {
     var confirmPassword by remember { mutableStateOf("") }
     AppTextField(
         label = "Confirm password",
@@ -209,7 +209,7 @@ fun ConfirmPasswordInputField(modifier: Modifier = Modifier) {
 
 
 @Composable
-fun SignUpButton(modifier: Modifier = Modifier) {
+fun SignUpRegisterButton(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .height(55.dp)
@@ -231,7 +231,7 @@ fun SignUpButton(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun TvAlreadyHaveAccount(modifier: Modifier = Modifier) {
+fun TvRegisterAlreadyHaveAccount(modifier: Modifier = Modifier) {
     Text(
         text = buildAnnotatedString {
             append("Already have an account? ")
@@ -252,7 +252,7 @@ fun TvAlreadyHaveAccount(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun TvBySigningUp(modifier: Modifier = Modifier) {
+fun TvRegisterBySigningUp(modifier: Modifier = Modifier) {
     Text(
         text = buildAnnotatedString {
             append("By signing up you agree to our ")
