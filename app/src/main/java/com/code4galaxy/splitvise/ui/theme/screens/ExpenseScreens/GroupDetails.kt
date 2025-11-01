@@ -1,0 +1,69 @@
+package com.code4galaxy.splitvise.ui.theme.screens.ExpenseScreens
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
+import com.code4galaxy.splitvise.model.datamodel.sampleExpenses
+import androidx.compose.foundation.lazy.items
+import com.code4galaxy.splitvise.ui.theme.Teal
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GroupDetailsScreen(groupName: String = "Trip to Bali") {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(groupName, color = Color.White) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Teal
+                ),
+                actions = {
+                    IconButton(onClick = {  }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = "Menu", tint = Color.White)
+                    }
+                }
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {  },
+                containerColor = Teal
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "Add Expense", tint = Color.White)
+            }
+        }
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            items(sampleExpenses) { expense ->
+                ExpenseCard(expense)
+            }
+        }
+    }
+}
+
+
+@Preview(showBackground = true)
+@Composable
+fun GroupDetailsPreview() {
+    GroupDetailsScreen(groupName = "Goa Trip")
+}
