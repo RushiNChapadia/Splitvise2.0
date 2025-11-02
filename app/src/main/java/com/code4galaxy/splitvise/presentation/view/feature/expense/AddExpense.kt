@@ -227,7 +227,7 @@ fun AddExpenseScreen(groupId: String, onSaved: () -> Unit) {
                     top.linkTo(paidTitleId.bottom, margin = 10.dp)
                     start.linkTo(amountId.end, margin = 8.dp)
                 }
-                .width(160.dp),
+                .width(150.dp),
             shape = RoundedCornerShape(50.dp, 50.dp, 50.dp, 50.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 unfocusedBorderColor = Color(0xFF81C784),

@@ -9,6 +9,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import com.code4galaxy.splitvise.presentation.ProfileScreen
+import com.code4galaxy.splitvise.presentation.view.feature.about.AboutScreen
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.AddExpenseScreen
 import com.code4galaxy.splitvise.presentation.view.feature.friend.AddFriendScreen

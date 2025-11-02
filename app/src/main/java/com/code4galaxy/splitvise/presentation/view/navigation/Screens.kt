@@ -43,6 +43,3 @@ fun FriendsScreen(onAddFriend: () -> Unit, onSettleUp: (String) -> Unit) { /* TO
 fun SettleUpScreen(friendId: String, onSettled: () -> Unit) { /* TODO: Implement */
 }
 
-@Composable
-fun AboutScreen() { /* TODO: Implement */
-}
