@@ -1,4 +1,4 @@
-package com.code4galaxy.splitvise.presentation.view
+package com.code4galaxy.splitvise.presentation.view.feature.about
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -285,6 +285,6 @@ fun AboutItem(
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-fun AboutSPrev() {
+fun AboutScreenPrev() {
     AboutScreen()
 }
