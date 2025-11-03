@@ -45,7 +45,7 @@ fun AppTextField(
 
         Text(
             text = label,
-            color = Color.Gray,
+            color = Color.Black,
             fontSize = 14.sp,
             modifier = Modifier.padding(bottom = 2.dp)
         )
@@ -68,7 +68,6 @@ fun AppTextField(
                         tint = Color.Gray,
                         modifier = Modifier
                             .size(22.dp)
-                            .offset(y = (-10).dp)
                     )
                 }
             },
@@ -82,7 +81,7 @@ fun AppTextField(
                     }
                 }
             },
-            shape = RoundedCornerShape(25.dp),
+            shape = RoundedCornerShape(12.dp),
             modifier = modifier
                 .padding(top = innerPadding.dp)
                 .fillMaxWidth(),

@@ -1,10 +1,10 @@
 package com.code4galaxy.splitvise.presentation.view.feature.friend
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,7 +27,7 @@ fun AddFriendScreen(onSaved: () -> Unit) {
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        val (textAddFriend, nameField, emailField, btnSaveFriend, phoneField, btnImportsFriends) = createRefs()
+        val (textAddFriend, nameField, emailField, btnSaveFriend, phoneField, messageField, btnImportsFriends) = createRefs()
 
         TextAddFriend(
             modifier = Modifier.constrainAs(textAddFriend) {
@@ -58,9 +58,15 @@ fun AddFriendScreen(onSaved: () -> Unit) {
             }
         )
 
-        PhoneAddFriendInputField(modifier = Modifier.constrainAs(phoneField) {
-            top.linkTo(emailField.bottom, margin = 20.dp)
-            start.linkTo(emailField.start)
+        PhoneAddFriendInputField (modifier = Modifier.constrainAs(phoneField) {
+                top.linkTo(emailField.bottom, margin = 20.dp)
+                start.linkTo(emailField.start)
+            }
+        )
+
+        MessageAddFriends (modifier = Modifier.constrainAs(messageField) {
+            top.linkTo(phoneField.bottom, margin = 20.dp)
+            start.linkTo(phoneField.start)
         }
         )
 
@@ -77,7 +83,7 @@ fun AddFriendScreen(onSaved: () -> Unit) {
 fun TextAddFriend(modifier: Modifier) {
     Text(
         "Add a friend",
-        fontSize = 30.sp,
+        fontSize = 28.sp,
         color = Color.Black,
         fontWeight = FontWeight.Bold,
         modifier = modifier.padding(top = 30.dp)
@@ -85,34 +91,33 @@ fun TextAddFriend(modifier: Modifier) {
 }
 
 @Composable
-fun ImportFriendsButton(modifier: Modifier = Modifier) {
-    Box(
+fun ImportFriendsButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
+    Button(
+        onClick = onClick,
         modifier = modifier
             .height(55.dp)
-            .width(280.dp)
-            .background(
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                shape = RoundedCornerShape(50)
-            )
-            .clickable {},
-        contentAlignment = Alignment.Center
+            .width(280.dp),
+        shape = RoundedCornerShape(14.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color(0xFF00E676).copy(alpha = 0.3f),
+            contentColor = Color.Black
+        ),
+        contentPadding = PaddingValues(horizontal = 16.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            Image(
+            Icon(
                 painter = painterResource(id = R.drawable.ic_contacts),
                 contentDescription = "Contacts Icon",
-                modifier = Modifier
-                    .size(24.dp)
+                modifier = Modifier.size(24.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "Import from Contacts",
-                color = MaterialTheme.colorScheme.onPrimary,
                 fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Normal
             )
         }
     }
@@ -157,23 +162,58 @@ fun PhoneAddFriendInputField(modifier: Modifier = Modifier) {
     )
 }
 
+
 @Composable
-fun SaveFriendButton(modifier: Modifier = Modifier) {
+fun MessageAddFriends(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .height(55.dp)
-            .width(280.dp)
+            .fillMaxWidth()
             .background(
-                color = MaterialTheme.colorScheme.primary,
-                shape = RoundedCornerShape(50)
-            )
-            .clickable {},
+                color = Color(0xFF00E676).copy(alpha = 0.1f),
+                shape = RoundedCornerShape(14.dp)
+            ),
         contentAlignment = Alignment.Center
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = Icons.Filled.CheckCircle,
+                contentDescription = "Check mark",
+                tint = Color(0xFF00E676),
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "Jane Doe has been added to your friends list",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Normal,
+                color = Color.Gray
+            )
+        }
+    }
+}
+
+
+@Composable
+fun SaveFriendButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
+    Button(
+        onClick = onClick,
+        modifier = modifier
+            .height(55.dp)
+            .width(280.dp),
+        shape = RoundedCornerShape(14.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color(0xFF00E676),
+            contentColor = Color.Black
+        ),
+        contentPadding = PaddingValues(0.dp)
     ) {
         Text(
             text = "Save Friend",
-            color = MaterialTheme.colorScheme.onPrimary,
-            fontSize = 16.sp,
+            fontSize = 18.sp,
             fontWeight = FontWeight.Bold
         )
     }
