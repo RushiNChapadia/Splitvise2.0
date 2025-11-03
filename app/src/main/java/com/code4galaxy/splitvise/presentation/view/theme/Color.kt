@@ -18,3 +18,5 @@ val Orange = Color(0xFFFFA726)
 
 val Green= Color(0xFF66BB6A)
 
+// Primary secondary color -> Trishala
+
