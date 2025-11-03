@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.navigation
 
+import com.code4galaxy.splitvise.presentation.view.feature.home.HomeScreen
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
