@@ -12,6 +12,7 @@ import com.code4galaxy.splitvise.presentation.ProfileScreen
 import com.code4galaxy.splitvise.presentation.view.feature.about.AboutScreen
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.AddExpenseScreen
+import com.code4galaxy.splitvise.presentation.view.feature.expense.SettleUpScreen
 import com.code4galaxy.splitvise.presentation.view.feature.friend.AddFriendScreen
 import com.code4galaxy.splitvise.presentation.view.feature.login.LoginScreen
 import com.code4galaxy.splitvise.presentation.view.feature.register.SignupScreen

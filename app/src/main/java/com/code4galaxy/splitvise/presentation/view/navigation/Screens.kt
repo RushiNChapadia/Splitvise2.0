@@ -39,7 +39,7 @@ fun HomeScreen(
 fun FriendsScreen(onAddFriend: () -> Unit, onSettleUp: (String) -> Unit) { /* TODO: Implement */
 }
 
-@Composable
-fun SettleUpScreen(friendId: String, onSettled: () -> Unit) { /* TODO: Implement */
-}
+/*@Composable
+fun SettleUpScreen(friendId: String, onSettled: () -> Unit) { *//* TODO: Implement *//*
+}*/
 
