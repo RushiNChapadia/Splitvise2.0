@@ -44,7 +44,7 @@ fun SignupScreen(onSignupComplete: () -> Unit, onLoginClick: () -> Unit) {
                TextRegisterDescription(
                    modifier = Modifier.constrainAs(textRegisterDescription) {
                        top.linkTo(textGetStarted.bottom, margin = 5.dp)
-                       start.linkTo(textRegisterDescription.start)
+                       start.linkTo(parent.start)
                    }
                )
 
@@ -52,7 +52,7 @@ fun SignupScreen(onSignupComplete: () -> Unit, onLoginClick: () -> Unit) {
                    modifier = Modifier
                        .constrainAs(nameField) {
                            top.linkTo(textRegisterDescription.bottom, margin = 20.dp)
-                           start.linkTo(textRegisterDescription.start)
+                           start.linkTo(parent.start)
                        }
                )
 
@@ -60,21 +60,21 @@ fun SignupScreen(onSignupComplete: () -> Unit, onLoginClick: () -> Unit) {
                 EmailRegisterInputField(
                     modifier = Modifier.constrainAs(emailField) {
                         top.linkTo(nameField.bottom, margin = 10.dp)
-                        start.linkTo(nameField.start)
+                        start.linkTo(parent.start)
                     }
                 )
 
                 PasswordRegisterInputField(
                     modifier = Modifier.constrainAs(passwordField) {
                         top.linkTo(emailField.bottom, margin = 10.dp)
-                        start.linkTo(emailField.start)
+                        start.linkTo(parent.start)
                     }
                 )
 
                 ConfirmRegisterPasswordInputField(
                     modifier = Modifier.constrainAs(confirmPasswordField) {
                         top.linkTo(passwordField.bottom, margin = 10.dp)
-                        start.linkTo(passwordField.start)
+                        start.linkTo(parent.start)
                     }
                 )
 
