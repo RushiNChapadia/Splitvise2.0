@@ -8,7 +8,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
+import com.code4galaxy.splitvise.presentation.ProfileScreen
+import com.code4galaxy.splitvise.presentation.view.feature.about.AboutScreen
+import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityScreen
+import com.code4galaxy.splitvise.presentation.view.feature.expense.AddExpenseScreen
+import com.code4galaxy.splitvise.presentation.view.feature.friend.AddFriendScreen
 import com.code4galaxy.splitvise.presentation.view.feature.login.LoginScreen
+import com.code4galaxy.splitvise.presentation.view.feature.register.SignupScreen
+import com.code4galaxy.splitvise.presentation.view.feature.splash.SplashScreen
+import com.code4galaxy.splitvise.ui.theme.screens.ExpenseScreens.GroupDetailsScreen
 
 @Composable
 fun SplitBuddyNavHost(
@@ -57,7 +65,9 @@ fun SplitBuddyNavHost(
                     navController.navigate(RootRoute.Main.route) {
                         popUpTo(RootRoute.Auth.route) { inclusive = true }
                     }
-                })
+                },
+                    onLoginClick = { navController.navigate(AuthScreen.Login.route) }
+                )
             }
         }
 

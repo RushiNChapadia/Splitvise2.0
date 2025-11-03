@@ -18,14 +18,13 @@ import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.presentation.view.components.AppTextField
 
 @Composable
-fun Register() {
-   ConstraintLayout(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp)
-            ) {
-                val (textCreateAccount,textGetStarted, textRegisterDescription, nameField, emailField, passwordField)  = createRefs()
-                val (confirmPasswordField, btnSignUp, btnLogin, tvAccount, tvBySigningUp) = createRefs()
+fun SignupScreen(onSignupComplete: () -> Unit, onLoginClick: () -> Unit) {
+    ConstraintLayout(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        val (confirmPasswordField, btnSignUp, tvAccount, tvBySigningUp, textCreateAccount, textGetStarted, textRegisterDescription, nameField, emailField, passwordField) = createRefs()
 
                TextRegisterCreateAccount(
                    modifier = Modifier.constrainAs(textCreateAccount) {
@@ -277,8 +276,8 @@ fun TvRegisterBySigningUp(modifier: Modifier = Modifier, onTermsClick: () -> Uni
 
 @Preview(showBackground = true)
 @Composable
-fun RegisterPreview() {
-    Register()
+fun SignupScreenPreview() {
+    SignupScreen(onSignupComplete = {}, onLoginClick = {})
 }
 
 

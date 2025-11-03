@@ -21,7 +21,7 @@ import com.code4galaxy.splitvise.presentation.view.components.AppTextField
 
 
 @Composable
-fun AddFriend() {
+fun AddFriendScreen(onSaved: () -> Unit) {
     ConstraintLayout(
         modifier = Modifier
             .fillMaxSize()
@@ -123,7 +123,6 @@ fun ImportFriendsButton(modifier: Modifier = Modifier, onClick: () -> Unit = {})
     }
 }
 
-
 @Composable
 fun NameAddFriendInputField(modifier: Modifier = Modifier) {
     var name by remember { mutableStateOf("") }
@@ -222,6 +221,8 @@ fun SaveFriendButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
 
 @Preview(showBackground = true)
 @Composable
-fun AddFriendPreview() {
-    AddFriend()
+fun AddFriendScreenPreview() {
+    AddFriendScreen(
+        onSaved = {}
+    )
 }
