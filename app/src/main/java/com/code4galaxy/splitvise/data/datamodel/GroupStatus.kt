@@ -6,7 +6,7 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Restaurant
 import com.code4galaxy.splitvise.presentation.view.theme.DarkGrayIcon
 import com.code4galaxy.splitvise.presentation.view.theme.PurpleIcon
-import com.code4galaxy.splitvise.presentation.view.theme.TurquoiseIcon
+import com.code4galaxy.splitvise.presentation.view.theme.Teal
 
 sealed class GroupStatus {
     data class YouAreOwed(val amount: Int) : GroupStatus()
@@ -19,7 +19,7 @@ val sampleGroups = listOf(
         id = "1",
         name = "Goa Trip",
         icon = Icons.Default.Place,
-        iconBackgroundColor = TurquoiseIcon,
+        iconBackgroundColor = Teal,
         status = GroupStatus.YouAreOwed(500)
     ),
     Group(

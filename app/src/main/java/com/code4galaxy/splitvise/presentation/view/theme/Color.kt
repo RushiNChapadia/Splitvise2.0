@@ -25,3 +25,6 @@ val TabBackgroundColor = Color(0xFFE8E8E8)
 val GreenOwed = Color(0xFF4CAF50)
 val RedOwe = Color(0xFFF44336)
 val BackgroundLight = Color(0xFFF5F5F5)
+
+val PurpleIcon = Color(0xFF9575CD)
+val DarkGrayIcon = Color(0xFF455A64)

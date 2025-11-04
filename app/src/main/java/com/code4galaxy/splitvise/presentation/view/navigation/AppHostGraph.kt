@@ -82,7 +82,7 @@ fun SplitBuddyNavHost(
                     onOpenGroup = { groupId ->
                         navController.navigate(MainScreen.GroupDetails.createRoute(groupId))
                     },
-                    onOpenAddGroup = { /* open create group */ },
+                    onOpenAddGroup = { navController.navigate(MainScreen.AddExpense.route) },
                     onOpenFriends = { navController.navigate(MainScreen.Friends.route) },
                     onOpenActivity = { navController.navigate(MainScreen.Activity.route) },
                     onOpenProfile = { navController.navigate(MainScreen.Profile.route) }
