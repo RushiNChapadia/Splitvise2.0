@@ -1,4 +1,4 @@
-How much it got finished? Please submit MR
+
 https://stitch.withgoogle.com/projects/3169519258218451700
 
 <img width="706" height="1600" alt="image" src="https://github.com/user-attachments/assets/bb05a6be-e7ae-4c0f-ae93-10dc270432f7" />Clone for Splitvise app but add on feature
