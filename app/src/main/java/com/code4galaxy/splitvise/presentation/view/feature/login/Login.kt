@@ -11,9 +11,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MailOutline
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
@@ -26,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -33,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.code4galaxy.splitvise.presentation.view.components.PasswordTextField
 import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
 
 @Composable
@@ -109,6 +114,7 @@ fun LoginScreen(
             text = "Email",
             color = Color.Black,
             fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
             modifier = Modifier.constrainAs(emailLabel) {
                 top.linkTo(subText.bottom, margin = 40.dp)
                 start.linkTo(parent.start)
@@ -125,14 +131,14 @@ fun LoginScreen(
                     tint = Color(0xFF4B9965)
                 )
             },
-            placeholder = { Text("Enter your email", color = Color(0xFF4B9965))},
+            placeholder = { Text("Enter your email", color = Color.Gray)},
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
-                focusedIndicatorColor = Color(0xFF4B9965),
-                unfocusedIndicatorColor = Color(0xFF4B9965),
+                focusedContainerColor = Color(0xFFF5F5F5),
+                unfocusedContainerColor = Color(0xFFF5F5F5),
+                focusedIndicatorColor = Color(0xFF00E676),
+                unfocusedIndicatorColor = Color(0xFFE0E0E0),
                 focusedTextColor = Color.Black,
                 unfocusedTextColor = Color.Black
             ),
@@ -149,35 +155,17 @@ fun LoginScreen(
             text = "Password",
             color = Color.Black,
             fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
             modifier = Modifier.constrainAs(passwordLabel) {
                 top.linkTo(emailField.bottom, margin = 20.dp)
                 start.linkTo(parent.start)
             }
         )
 
-        // password field
-        OutlinedTextField(
+        PasswordTextField(
             value = password,
             onValueChange = { password = it },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Default.Lock,
-                    contentDescription = "Password Icon",
-                    tint = Color(0xFF4B9965)
-                )
-            },
-            placeholder = { Text("Enter your password", color = Color(0xFF4B9965)) },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            shape = RoundedCornerShape(12.dp),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
-                focusedIndicatorColor = Color(0xFF4B9965),
-                unfocusedIndicatorColor = Color(0xFF4B9965),
-                focusedTextColor = Color.Black,
-                unfocusedTextColor = Color.Black
-            ),
+            placeholder = "Enter your password",
             modifier = Modifier.constrainAs(passwordField) {
                 top.linkTo(passwordLabel.bottom, margin = 8.dp)
                 start.linkTo(parent.start)
@@ -191,6 +179,7 @@ fun LoginScreen(
             text = "Forgot Password?",
             color = Color(0xFF00C853),
             fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
             modifier = Modifier
                 .clickable { /* TODO: Navigate to Forgot Password */ }
                 .constrainAs(forgotText) {
@@ -201,7 +190,10 @@ fun LoginScreen(
 
         // login button
         Button(
-            onClick = onLogin,
+            onClick = {
+                authViewModel.loginUser(email, password)
+                onLogin()
+            },
             modifier = Modifier
                 .constrainAs(loginButton) {
                     top.linkTo(forgotText.bottom, margin = 24.dp)
@@ -226,7 +218,7 @@ fun LoginScreen(
 
         // footer
         Text(
-            text = "Don’t have an account? Sign up",
+            text = "Don't have an account? Sign up",
             color = Color(0xFF4B9965),
             fontSize = 14.sp,
             textAlign = TextAlign.Center,
