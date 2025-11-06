@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
 
 @Composable
 fun LoginScreen(
@@ -40,6 +42,7 @@ fun LoginScreen(
 ){
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    val authViewModel : AuthViewModel = viewModel()
 
     ConstraintLayout(modifier = Modifier.fillMaxSize().background(Color.White).padding(horizontal = 24.dp)) {
         val (logo,title,subtitle,subText,emailLabel,emailField,passwordLabel,passwordField,forgotText,loginButton,footerText) = createRefs()
