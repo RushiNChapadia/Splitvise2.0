@@ -24,7 +24,9 @@ fun SignupScreen(onSignupComplete: () -> Unit, onLoginClick: () -> Unit) {
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        val (confirmPasswordField, btnSignUp, tvAccount, tvBySigningUp, textCreateAccount, textGetStarted, textRegisterDescription, nameField, emailField, passwordField) = createRefs()
+            val (confirmPasswordField, btnSignUp, tvAccount) = createRefs()
+            val (tvBySigningUp, textCreateAccount, textGetStarted) = createRefs()
+            val (textRegisterDescription, nameField, emailField, passwordField) = createRefs()
 
                TextRegisterCreateAccount(
                    modifier = Modifier.constrainAs(textCreateAccount) {
