@@ -1,4 +1,4 @@
-package com.code4galaxy.splitvise.presentation
+package com.code4galaxy.splitvise.presentation.view.feature.profile
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -7,20 +7,108 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
+import com.code4galaxy.splitvise.presentation.view.state.AuthResult
+import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
 
 @Composable
-fun ProfileScreen(onEdit: () -> Unit) {
+fun ProfileScreen(onEdit: () -> Unit, onLogout: () -> Unit = {}) {
     var darkModeEnabled by remember { mutableStateOf(false) }
+    var showLogoutDialog by remember { mutableStateOf(false) }
+    var hasLoggedOut by remember { mutableStateOf(false) }
+    val authViewModel: AuthViewModel = viewModel()
+    val state by authViewModel.state.collectAsStateWithLifecycle()
+
+    // Handle logout state - only trigger when we explicitly logged out
+    LaunchedEffect(state.result, hasLoggedOut) {
+        if (hasLoggedOut && state.result is AuthResult.Idle && state.user == null) {
+            onLogout()
+        }
+    }
+
+    // Logout Confirmation Dialog
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            containerColor = Color.White,
+            shape = RoundedCornerShape(20.dp),
+            icon = {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.Logout,
+                    contentDescription = null,
+                    tint = Color(0xFFE53935),
+                    modifier = Modifier.size(32.dp)
+                )
+            },
+            title = {
+                Text(
+                    text = "Logout",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
+            },
+            text = {
+                Text(
+                    text = "Are you sure you want to logout from your account?",
+                    fontSize = 16.sp,
+                    color = Color.Gray,
+                    lineHeight = 22.sp
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showLogoutDialog = false
+                        hasLoggedOut = true
+                        authViewModel.onEvent(AuthEvent.Logout)
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFE53935),
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.height(48.dp)
+                ) {
+                    Text(
+                        text = "Logout",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    )
+                }
+            },
+            dismissButton = {
+                OutlinedButton(
+                    onClick = { showLogoutDialog = false },
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = Color(0xFF4CAF50)
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.height(48.dp)
+                ) {
+                    Text(
+                        text = "Cancel",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    )
+                }
+            }
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -117,14 +205,16 @@ fun ProfileScreen(onEdit: () -> Unit) {
             colors = CardDefaults.cardColors(containerColor = Color.White),
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { /* TODO: Logout */ }
+                .clickable {
+                    showLogoutDialog = true
+                }
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(16.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Logout,
+                    imageVector = Icons.AutoMirrored.Filled.Logout,
                     contentDescription = null,
                     tint = Color(0xFFE53935),
                     modifier = Modifier.size(24.dp)
@@ -143,7 +233,7 @@ fun ProfileScreen(onEdit: () -> Unit) {
 
 @Composable
 fun SettingRow(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     text: String,
     onClick: (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null
@@ -178,5 +268,5 @@ fun SettingRow(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun ProfileScreenPreview() {
-    ProfileScreen(onEdit = {})
+    ProfileScreen(onEdit = {}, onLogout = {})
 }
