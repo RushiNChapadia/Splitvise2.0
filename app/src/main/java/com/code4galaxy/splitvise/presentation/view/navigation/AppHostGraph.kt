@@ -68,7 +68,8 @@ fun SplitBuddyNavHost(
                         popUpTo(RootRoute.Auth.route) { inclusive = true }
                     }
                 },
-                    onLoginClick = { navController.navigate(AuthScreen.Login.route) }
+                    //onLoginClick = { navController.navigate(AuthScreen.Login.route) }
+                    onLoginClick = {navController.popBackStack()}
                 )
             }
         }
