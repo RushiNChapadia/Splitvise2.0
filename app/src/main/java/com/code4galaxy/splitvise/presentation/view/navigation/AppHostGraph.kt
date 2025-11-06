@@ -1,6 +1,5 @@
 package com.code4galaxy.splitvise.presentation.view.navigation
 
-import com.code4galaxy.splitvise.presentation.view.feature.home.HomeScreen
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
@@ -15,6 +14,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityScre
 import com.code4galaxy.splitvise.presentation.view.feature.expense.AddExpenseScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.SettleUpScreen
 import com.code4galaxy.splitvise.presentation.view.feature.friend.AddFriendScreen
+import com.code4galaxy.splitvise.presentation.view.feature.home.HomeScreen
 import com.code4galaxy.splitvise.presentation.view.feature.login.LoginScreen
 import com.code4galaxy.splitvise.presentation.view.feature.register.SignupScreen
 import com.code4galaxy.splitvise.presentation.view.feature.splash.SplashScreen
@@ -52,24 +52,30 @@ fun SplitBuddyNavHost(
         ) {
             composable(AuthScreen.Login.route) {
                 LoginScreen(
-                    onLogin = {
-                        // On successful (fake) login, go to Main Graph
+                    onLoginSuccess = {
+                        // After successful login → navigate to Main graph
                         navController.navigate(RootRoute.Main.route) {
                             popUpTo(RootRoute.Auth.route) { inclusive = true }
                         }
                     },
-                    onSignup = { navController.navigate(AuthScreen.Signup.route) }
+                    onSignupClick = {
+                        // Navigate to Signup screen
+                        navController.navigate(AuthScreen.Signup.route)
+                    },
+                    onForgotPassword = {
+                    }
                 )
             }
 
             composable(AuthScreen.Signup.route) {
-                SignupScreen(onSignupComplete = {
-                    navController.navigate(RootRoute.Main.route) {
-                        popUpTo(RootRoute.Auth.route) { inclusive = true }
-                    }
-                },
+                SignupScreen(
+                    onSignupComplete = {
+                        navController.navigate(RootRoute.Main.route) {
+                            popUpTo(RootRoute.Auth.route) { inclusive = true }
+                        }
+                    },
                     //onLoginClick = { navController.navigate(AuthScreen.Login.route) }
-                    onLoginClick = {navController.popBackStack()}
+                    onLoginClick = { navController.popBackStack() }
                 )
             }
         }

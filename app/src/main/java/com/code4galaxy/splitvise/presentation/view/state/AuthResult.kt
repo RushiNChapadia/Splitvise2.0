@@ -1,0 +1,10 @@
+package com.code4galaxy.splitvise.presentation.view.state
+
+import com.google.firebase.auth.FirebaseUser
+
+sealed class AuthResult {
+    object Idle : AuthResult()
+    object Loading : AuthResult()
+    data class Success(val user: FirebaseUser?) : AuthResult()
+    data class Error(val message: String) : AuthResult()
+}
