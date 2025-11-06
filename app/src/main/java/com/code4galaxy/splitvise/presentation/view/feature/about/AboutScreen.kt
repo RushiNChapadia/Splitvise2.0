@@ -2,18 +2,13 @@ package com.code4galaxy.splitvise.presentation.view.feature.about
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -28,15 +23,39 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import com.code4galaxy.splitvise.R
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AboutScreen(){
-    ConstraintLayout(modifier = Modifier.fillMaxSize().padding(24.dp,10.dp)) {
-        val (backButtonIconId, aboutTitleId, splitBuddyTitleId, versionTextId, logoId, descriptionTextId, spacerId1, spacerId2, copyRightId, privacyId, termsId, contactSupportId, ratingId) = createRefs()
+fun AboutScreen() {
+    // Bottom sheet state
+    val showBottomSheet = remember { mutableStateOf(false) }
 
-        // Back Button Icon
+
+    if (showBottomSheet.value) {
+        ModalBottomSheet(
+            onDismissRequest = { showBottomSheet.value = false },
+            containerColor = Color.White,
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ) {
+            ContactSupportSheet(onDismiss = { showBottomSheet.value = false })
+        }
+    }
+
+
+    ConstraintLayout(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp, 10.dp)
+    ) {
+        val (
+            backButtonIconId, aboutTitleId, SplitViseTitleId,
+            versionTextId, logoId, descriptionTextId, spacerId1,
+            spacerId2, copyRightId, privacyId, termsId, contactSupportId, ratingId
+        ) = createRefs()
+
+
         Icon(
             painter = painterResource(id = R.drawable.baseline_arrow_back_24),
-            contentDescription = "Close Icon",
+            contentDescription = "Back",
             tint = Color.Black,
             modifier = Modifier
                 .size(28.dp)
@@ -46,77 +65,78 @@ fun AboutScreen(){
                 }
         )
 
-        // Add New Expense Title
+
         Text(
-            "About & Help",
+            text = "About & Help",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier
-                .constrainAs(aboutTitleId) {
-                    top.linkTo(parent.top, margin = 20.dp)
-                    start.linkTo(backButtonIconId.end, margin = -35.dp)
-                    end.linkTo(parent.end)
-                },
+            modifier = Modifier.constrainAs(aboutTitleId) {
+                top.linkTo(parent.top, margin = 20.dp)
+                start.linkTo(backButtonIconId.end, margin = -35.dp)
+                end.linkTo(parent.end)
+            },
         )
 
-        Spacer(modifier = Modifier.heightIn(54.dp).constrainAs(spacerId1){
-            top.linkTo(aboutTitleId.bottom)
-        })
+        Spacer(
+            modifier = Modifier
+                .heightIn(54.dp)
+                .constrainAs(spacerId1) {
+                    top.linkTo(aboutTitleId.bottom)
+                })
 
-        // App Logo
+
         Icon(
             painter = painterResource(id = R.drawable.ic_logo),
-            contentDescription = "SplitBuddy Icon",
+            contentDescription = "SplitVise Logo",
             tint = Color(0xFF00E676),
             modifier = Modifier
-                .size(120.dp,120.dp)
+                .size(120.dp)
                 .constrainAs(logoId) {
                     top.linkTo(spacerId1.bottom)
                     start.linkTo(parent.start)
-                    end.linkTo(parent.end, margin = 20.dp)
-                }.clip(RoundedCornerShape(10.dp)).background(
-                    color = Color(0xFF00E676).copy(alpha = 0.1f),
-                    shape = RoundedCornerShape(50)
-        )
-            .padding(16.dp)
+                    end.linkTo(parent.end)
+                }
+                .clip(RoundedCornerShape(50))
+                .background(Color(0xFF00E676).copy(alpha = 0.1f))
+                .padding(16.dp)
         )
 
-        Spacer(modifier = Modifier.heightIn(36.dp).constrainAs(spacerId2){
-            top.linkTo(logoId.bottom)
-        })
+        Spacer(
+            modifier = Modifier
+                .heightIn(36.dp)
+                .constrainAs(spacerId2) {
+                    top.linkTo(logoId.bottom)
+                })
 
-        // SplitBuddy Title
+
         Text(
-            "SplitBuddy",
+            text = "SplitVise",
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier
-                .constrainAs(splitBuddyTitleId) {
-                    top.linkTo(spacerId2.bottom)
-                    start.linkTo(parent.start)
-                    end.linkTo(parent.end)
-                },
-            letterSpacing = 1.sp
+            letterSpacing = 1.sp,
+            modifier = Modifier.constrainAs(SplitViseTitleId) {
+                top.linkTo(spacerId2.bottom)
+                start.linkTo(parent.start)
+                end.linkTo(parent.end)
+            },
         )
 
-        // Version Text
+
         Text(
-            "Version 1.0.2",
+            text = "Version 1.0.2",
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
             color = Color(0xC900E676),
-            modifier = Modifier
-                .constrainAs(versionTextId) {
-                    top.linkTo(splitBuddyTitleId.bottom, margin = 5.dp)
-                    start.linkTo(parent.start)
-                    end.linkTo(parent.end)
-                },
+            modifier = Modifier.constrainAs(versionTextId) {
+                top.linkTo(SplitViseTitleId.bottom, margin = 5.dp)
+                start.linkTo(parent.start)
+                end.linkTo(parent.end)
+            },
         )
 
 
-        // Description Text
         Text(
-            "Making it easy to share expenses with \nfriends and family, So you can focus on the \nnmoments that matter.",
+            text = "Making it easy to share expenses with \nfriends and family, so you can focus on the \nmoments that matter.",
             fontSize = 14.sp,
             fontWeight = FontWeight.W300,
             lineHeight = 20.sp,
@@ -126,28 +146,17 @@ fun AboutScreen(){
                     top.linkTo(versionTextId.bottom, margin = 15.dp)
                     start.linkTo(parent.start)
                     end.linkTo(parent.end)
-                }.clip(RoundedCornerShape(20.dp)).background(Color.White).padding(22.dp),
-            )
-
-        // CopyRight SplitBuddy Text
-        Text(
-            "© 2024 SplitBuddy",
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier
-                .constrainAs(copyRightId) {
-                    bottom.linkTo(parent.bottom, margin = 10.dp)
-                    start.linkTo(parent.start)
-                    end.linkTo(parent.end)
-                },
-            letterSpacing = 1.sp
+                }
+                .clip(RoundedCornerShape(20.dp))
+                .background(Color.White)
+                .padding(22.dp)
         )
 
-        // Terms & Conditions
+
         AboutItem(
             painterResource(R.drawable.outline_privacy_tip_24),
             title = "Privacy Policy",
-            onClick = { /*Action*/ },
+            onClick = { /* TODO */ },
             modifier = Modifier.constrainAs(privacyId) {
                 top.linkTo(descriptionTextId.bottom, margin = 30.dp)
                 start.linkTo(parent.start)
@@ -156,10 +165,11 @@ fun AboutScreen(){
             }
         )
 
+
         AboutItem(
             painterResource(R.drawable.outline_contract_24),
             title = "Terms of Service",
-            onClick = { /*Action*/ },
+            onClick = { /* TODO */ },
             modifier = Modifier.constrainAs(termsId) {
                 top.linkTo(privacyId.bottom, margin = 8.dp)
                 start.linkTo(parent.start)
@@ -168,11 +178,11 @@ fun AboutScreen(){
             }
         )
 
-        // Contact Support Item
+
         AboutItem(
             painterResource(R.drawable.outline_contact_support_24),
             title = "Contact Support",
-            onClick = { /*Action*/ },
+            onClick = { showBottomSheet.value = true },
             modifier = Modifier.constrainAs(contactSupportId) {
                 top.linkTo(termsId.bottom, margin = 8.dp)
                 start.linkTo(parent.start)
@@ -181,16 +191,29 @@ fun AboutScreen(){
             }
         )
 
-        // Rate Split Buddy
+
         AboutItem(
             painterResource(R.drawable.outline_star_24),
-            title = "Rate SplitBuddy",
-            onClick = { /*Action*/ },
+            title = "Rate SplitVise",
+            onClick = { /* TODO */ },
             modifier = Modifier.constrainAs(ratingId) {
                 top.linkTo(contactSupportId.bottom, margin = 8.dp)
                 start.linkTo(parent.start)
                 end.linkTo(parent.end)
                 width = Dimension.fillToConstraints
+            }
+        )
+
+
+        Text(
+            text = "© 2024 SplitVise",
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 1.sp,
+            modifier = Modifier.constrainAs(copyRightId) {
+                bottom.linkTo(parent.bottom, margin = 10.dp)
+                start.linkTo(parent.start)
+                end.linkTo(parent.end)
             }
         )
     }
@@ -202,7 +225,7 @@ fun AboutItem(
     title: String,
     onClick: () -> Unit,
     modifier: Modifier
-){
+) {
     ConstraintLayout(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
@@ -212,20 +235,6 @@ fun AboutItem(
     ) {
         val (iconBg, itemIcon, itemText, chevron) = createRefs()
 
-        // Icon Background
-        Spacer(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(Color(0xFF00E676).copy(alpha = 0.1f))
-                .constrainAs(iconBg) {
-                    top.linkTo(parent.top)
-                    bottom.linkTo(parent.bottom)
-                    start.linkTo(parent.start)
-                }
-        )
-
-        // Circle background
         Spacer(
             modifier = Modifier
                 .size(40.dp)
@@ -238,9 +247,8 @@ fun AboutItem(
                 }
         )
 
-        // Icon on top of circular bg
         Icon(
-            iconPainter,
+            painter = iconPainter,
             contentDescription = title,
             tint = Color(0xFF00E676),
             modifier = Modifier
@@ -253,7 +261,6 @@ fun AboutItem(
                 }
         )
 
-        // Title Text
         Text(
             text = title,
             fontSize = 16.sp,
@@ -267,9 +274,8 @@ fun AboutItem(
             },
         )
 
-        // Chevron Icon
         Icon(
-            Icons.Default.ChevronRight,
+            imageVector = Icons.Default.ChevronRight,
             contentDescription = "Navigate",
             tint = Color.Gray,
             modifier = Modifier
@@ -285,6 +291,8 @@ fun AboutItem(
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-fun AboutScreenPrev() {
-    AboutScreen()
+fun AboutScreenPreview() {
+    MaterialTheme {
+        AboutScreen()
+    }
 }
