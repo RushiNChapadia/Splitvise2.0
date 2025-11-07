@@ -34,11 +34,13 @@ fun SplitBuddyNavHost(
         // Splash
         composable(RootRoute.Splash.route) {
             SplashScreen(
-                onContinue = {
-                    // After splash, go to Auth or Main depending on auth state
-                    // For UI phase assume unauthenticated -> go to Auth
+                onNavigateToMain = {
+                    navController.navigate(RootRoute.Main.route) {
+                        popUpTo(RootRoute.Splash.route) { inclusive = true }
+                    }
+                },
+                onNavigateToAuth = {
                     navController.navigate(RootRoute.Auth.route) {
-                        // no more splash screen, when you press back
                         popUpTo(RootRoute.Splash.route) { inclusive = true }
                     }
                 }
