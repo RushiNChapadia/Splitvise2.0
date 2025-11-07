@@ -3,16 +3,37 @@ package com.code4galaxy.splitvise.presentation.view.feature.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,21 +43,24 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.code4galaxy.splitvise.R
-import com.code4galaxy.splitvise.data.datamodel.*
+import com.code4galaxy.splitvise.data.datamodel.Group
+import com.code4galaxy.splitvise.data.datamodel.GroupStatus
+import com.code4galaxy.splitvise.data.datamodel.dummyExpenses
+import com.code4galaxy.splitvise.data.datamodel.sampleGroups
 import com.code4galaxy.splitvise.domain.Expense
-import com.code4galaxy.splitvise.domain.ExpenseCategory
 import com.code4galaxy.splitvise.domain.Friend
-import com.code4galaxy.splitvise.domain.sampleExpenses
 import com.code4galaxy.splitvise.domain.sampleFriends
 import com.code4galaxy.splitvise.presentation.view.components.CustomPillTab
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItem
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItemCard
 import com.code4galaxy.splitvise.presentation.view.feature.friend.FriendCard
-import com.code4galaxy.splitvise.presentation.view.theme.*
-import com.code4galaxy.splitvise.presentation.viewmodel.GroupDetailsViewModel
+import com.code4galaxy.splitvise.presentation.view.theme.BackgroundLight
+import com.code4galaxy.splitvise.presentation.view.theme.GreenOwed
+import com.code4galaxy.splitvise.presentation.view.theme.RedOwe
+import com.code4galaxy.splitvise.presentation.view.theme.SplitBuddyBlue
+import com.code4galaxy.splitvise.presentation.view.theme.SplitViseTheme
+import com.code4galaxy.splitvise.presentation.view.theme.TabBackgroundColor
 
 @Composable
 fun SplitBuddyHeader(
@@ -111,8 +135,10 @@ fun GroupCard(
     val (statusText, statusColor) = when (group.status) {
         is GroupStatus.YouAreOwed ->
             "You are owed $${group.status.amount}" to GreenOwed
+
         is GroupStatus.YouOwe ->
             "You owe $${group.status.amount}" to RedOwe
+
         GroupStatus.SettledUp ->
             "Settled up" to Color.Gray
     }
@@ -250,7 +276,7 @@ fun GroupsScreenContent(
             )
         }
 
-        if(groups.isEmpty()){
+        if (groups.isEmpty()) {
             item {
                 Spacer(modifier = Modifier.height(8.dp))
                 EmptyStateCard(onAddGroupClick = onAddGroupClick)
@@ -370,10 +396,12 @@ fun HomeScreen(
                     onGroupClick = onOpenGroup,
                     onAddGroupClick = onOpenAddGroup
                 )
+
                 1 -> FriendsScreenContent(
                     friends = sampleFriends,
                     onFriendClick = onOpenFriends
                 )
+
                 2 -> ActivityScreenContent(
                     expenses = dummyExpenses,
                     onExpenseClick = onOpenActivity
