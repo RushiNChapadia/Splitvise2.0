@@ -27,8 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.code4galaxy.splitvise.data.datamodel.Expense
-import com.code4galaxy.splitvise.data.datamodel.ExpenseCategory
+import com.code4galaxy.splitvise.domain.Expense
+import com.code4galaxy.splitvise.domain.ExpenseCategory
 import com.code4galaxy.splitvise.presentation.view.theme.Blue
 import com.code4galaxy.splitvise.presentation.view.theme.Green
 import com.code4galaxy.splitvise.presentation.view.theme.Orange

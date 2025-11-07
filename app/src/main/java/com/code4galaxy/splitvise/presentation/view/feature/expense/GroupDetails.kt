@@ -18,7 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
-import com.code4galaxy.splitvise.data.datamodel.sampleExpenses
+import com.code4galaxy.splitvise.domain.sampleExpenses
 import androidx.compose.foundation.lazy.items
 import com.code4galaxy.splitvise.presentation.view.theme.Teal
 

@@ -1,14 +1,15 @@
-package com.code4galaxy.splitvise.data.datamodel
-
-
+package com.code4galaxy.splitvise.domain
 
 data class Expense(
+    val id: String = "",
     val title: String,
     val description: String,
     val paidBy: String,
     val amount: Double,
-    val category: ExpenseCategory
+    val category: ExpenseCategory,
+    val createdAt: Long = System.currentTimeMillis()
 )
+
 enum class ExpenseCategory {
     FLIGHT, FOOD, SHOPPING, MOVIE
 }
