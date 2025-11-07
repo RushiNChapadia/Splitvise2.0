@@ -2,6 +2,7 @@ package com.code4galaxy.splitvise.presentation.view.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -170,7 +171,13 @@ fun SplitBuddyNavHost(
                 val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
 //                AddExpenseScreen(groupId = groupId, onSaved = { navController.popBackStack() })
                 //euk
-                AddFriendScreen ( onFriendAdded = { navController.popBackStack() })
+                AddFriendScreen(
+                    viewModel = hiltViewModel(),
+                    onFriendAdded = {
+                        // Optional: Navigate back or show message
+                        navController.popBackStack()
+                    }
+                )
             }
 
             // Settle Up

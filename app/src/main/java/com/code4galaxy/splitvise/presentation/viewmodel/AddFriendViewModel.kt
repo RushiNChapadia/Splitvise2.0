@@ -8,6 +8,7 @@ import com.code4galaxy.splitvise.domain.usecase.AddFriendUseCase
 import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
 import com.code4galaxy.splitvise.presentation.view.state.AddFriendState
 import com.code4galaxy.splitvise.presentation.view.state.FriendUiEvent
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@HiltViewModel
 class AddFriendViewModel @Inject constructor(
     private val addFriendUseCase: AddFriendUseCase
 ) : ViewModel() {

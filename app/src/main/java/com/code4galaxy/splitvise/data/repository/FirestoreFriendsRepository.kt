@@ -6,8 +6,11 @@ import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.repository.FriendsRepository
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class FirestoreFriendsRepository(
+@Singleton
+class FirestoreFriendsRepository @Inject constructor(
     private val firestore: FirebaseFirestore
 ) : FriendsRepository {
     private fun friendsCollection() = firestore.collection("friends")
