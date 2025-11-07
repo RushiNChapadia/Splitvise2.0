@@ -14,6 +14,8 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import com.code4galaxy.splitvise.data.repository.FirestoreSettlementRepository
+import com.code4galaxy.splitvise.domain.repository.SettlementRepository
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -30,6 +32,9 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
+    abstract fun bindFirestoreSettlementRepository(
+        firestoreSettlementRepository: FirestoreSettlementRepository
+    ): SettlementRepository
     abstract fun bindFriendsRepository(
         firestoreFriendsRepository: FirestoreFriendsRepository
     ): FriendsRepository
