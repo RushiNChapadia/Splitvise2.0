@@ -23,18 +23,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.*
 import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.domain.ExpenseCategory
+import com.code4galaxy.splitvise.domain.model.Group
 import com.code4galaxy.splitvise.domain.sampleExpenses
 import com.code4galaxy.splitvise.presentation.view.components.CustomPillTab
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItem
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItemCard
 import com.code4galaxy.splitvise.presentation.view.feature.friend.FriendCard
+import com.code4galaxy.splitvise.presentation.view.feature.group.GroupScreenContent
+import com.code4galaxy.splitvise.presentation.view.intent.GroupIntent
 import com.code4galaxy.splitvise.presentation.view.theme.*
-import com.code4galaxy.splitvise.presentation.viewmodel.GroupDetailsViewModel
+import com.code4galaxy.splitvise.presentation.viewmodel.GroupViewModel
+import com.google.firebase.auth.FirebaseAuth
 
 @Composable
 fun SplitBuddyHeader(
@@ -229,35 +232,6 @@ fun EmptyStateCard(
 }
 
 @Composable
-fun GroupsScreenContent(
-    groups: List<Group>,
-    onGroupClick: (String) -> Unit,
-    onAddGroupClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .background(BackgroundLight),
-        contentPadding = PaddingValues(vertical = 8.dp)
-    ) {
-        items(groups.size) { index ->
-            GroupCard(
-                group = groups[index],
-                onClick = { onGroupClick(groups[index].id) }
-            )
-        }
-
-        if(groups.isEmpty()){
-            item {
-                Spacer(modifier = Modifier.height(8.dp))
-                EmptyStateCard(onAddGroupClick = onAddGroupClick)
-            }
-        }
-    }
-}
-
-@Composable
 fun FriendsScreenContent(
     friends: List<Friend>,
     onFriendClick: () -> Unit,
@@ -344,24 +318,38 @@ fun HomeScreen(
     onOpenFriends: () -> Unit,
     onOpenActivity: () -> Unit,
     onOpenProfile: () -> Unit,
-    modifier: Modifier = Modifier
+    groupViewModel: GroupViewModel = hiltViewModel()
 ) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
+    val groupState by groupViewModel.state.collectAsState()
+
+    // Get userId directly from FirebaseAuth - this is the most reliable way
+    val userId = remember { FirebaseAuth.getInstance().currentUser?.uid ?: "" }
+
+    // Load groups when component mounts or userId changes
+    LaunchedEffect(userId) {
+        if (userId.isNotEmpty()) {
+            groupViewModel.handleIntent(GroupIntent.LoadGroups(userId))
+        }
+    }
 
     Scaffold(
-        modifier = modifier,
+        modifier = Modifier,
         containerColor = Color.White,
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = onOpenAddGroup,
-                containerColor = SplitBuddyBlue,
-                contentColor = Color.White
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Add Group",
-                    modifier = Modifier.size(28.dp)
-                )
+            // Only show FAB for Friends and Activity tabs
+            if (selectedTabIndex != 0) {
+                FloatingActionButton(
+                    onClick = {},
+                    containerColor = SplitBuddyBlue,
+                    contentColor = Color.White
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Add Group",
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
             }
         }
     ) { paddingValues ->
@@ -377,11 +365,16 @@ fun HomeScreen(
             )
 
             when (selectedTabIndex) {
-                0 -> GroupsScreenContent(
-                    groups = sampleGroups,
-                    onGroupClick = onOpenGroup,
-                    onAddGroupClick = onOpenAddGroup
-                )
+                0 -> {
+                    // Use the GroupScreenContent
+                    GroupScreenContent(
+                        state = groupState,
+                        onAddGroupClick = onOpenAddGroup,
+                        onDeleteGroupClick = { groupId ->
+                            groupViewModel.handleIntent(GroupIntent.DeleteGroup(groupId))
+                        }
+                    )
+                }
                 1 -> FriendsScreenContent(
                     friends = sampleFriends,
                     onFriendClick = onOpenFriends
