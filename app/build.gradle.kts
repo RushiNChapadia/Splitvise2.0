@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     id("com.google.devtools.ksp") version "2.0.21-1.0.25"
     alias(libs.plugins.google.gms.google.services)
+    kotlin("kapt")
+    id("com.google.dagger.hilt.android") version "2.57.2"
 }
 
 android {
@@ -78,4 +80,7 @@ dependencies {
 
 
     implementation("androidx.navigation:navigation-compose:2.8.3")
+
+    implementation("com.google.dagger:hilt-android:2.57.2")
+    kapt("com.google.dagger:hilt-android-compiler:2.48")
 }

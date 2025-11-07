@@ -26,7 +26,9 @@ import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.*
 import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.domain.ExpenseCategory
+import com.code4galaxy.splitvise.domain.Friend
 import com.code4galaxy.splitvise.domain.sampleExpenses
+import com.code4galaxy.splitvise.domain.sampleFriends
 import com.code4galaxy.splitvise.presentation.view.components.CustomPillTab
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItem
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItemCard

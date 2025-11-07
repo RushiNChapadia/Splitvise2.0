@@ -1,80 +1,70 @@
 package com.code4galaxy.splitvise.presentation.viewmodel
 
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.code4galaxy.splitvise.data.datamodel.Friend
-import com.code4galaxy.splitvise.presentation.view.feature.friend.*
-import com.code4galaxy.splitvise.presentation.view.intent.AddFriendEvent
-import com.code4galaxy.splitvise.presentation.view.state.AddFriendResult
+import com.code4galaxy.splitvise.domain.Friend
+import com.code4galaxy.splitvise.domain.ResultWrapper
+import com.code4galaxy.splitvise.domain.usecase.AddFriendUseCase
+import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
 import com.code4galaxy.splitvise.presentation.view.state.AddFriendState
-import com.code4galaxy.splitvise.presentation.view.theme.GreenOwed
+import com.code4galaxy.splitvise.presentation.view.state.FriendUiEvent
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class AddFriendViewModel : ViewModel() {
-
+class AddFriendViewModel @Inject constructor(
+    private val addFriendUseCase: AddFriendUseCase
+) : ViewModel() {
     private val _state = MutableStateFlow(AddFriendState())
     val state: StateFlow<AddFriendState> = _state
 
-    fun onEvent(event: AddFriendEvent) {
-        when (event) {
-            is AddFriendEvent.AddFriend -> addFriend(event.name, event.email, event.phone)
-            is AddFriendEvent.ImportFromContacts -> importFromContacts()
-//            is AddFriendEvent.ClearMessage -> clearMessage()
-        }
-    }
+    private val _events = Channel<FriendUiEvent>(Channel.BUFFERED)
+    val events = _events.receiveAsFlow()
 
-    private fun addFriend(name: String, email: String, phone: String?) {
-        _state.value = AddFriendState(result = AddFriendResult.Loading)
+    private val intents = Channel< AddFriendIntent>(Channel.UNLIMITED)
+
+    private fun processIntents() {
         viewModelScope.launch {
-            try {
-               val newFriend = Friend(
-                   imageUrl = name,
-                   name = name,
-                   statusText = "",
-                   amount = "",
-                   statusColor = GreenOwed
-               )
-
-//                val userRef = firestore.collection("friends").document(userId)
-//                userRef.set(newFriend)
-//                    .addOnSuccessListener {
-                        _state.value = AddFriendState(
-                            result = AddFriendResult.Success,
-                            friend = newFriend)
-//                    }
-//                    .addOnFailureListener {
-//                        _state.value = AddFriendState(
-//                            result = AddFriendResult.Error("Failed to add friend")
-//                        )
-//                    }
-
-
-
-            } catch (e: Exception) {
-                _state.value = AddFriendState(
-                    result = AddFriendResult.Error(e.message ?: "Failed to add friend")
-                )
+            for (intent in intents) {
+                when (intent) {
+                    is AddFriendIntent.AddFriend -> {
+                        handleAddFriend(intent.friendId, intent.friend)
+                    }
+                }
             }
         }
     }
 
-    private fun importFromContacts() {
+    private fun handleAddFriend(friendId: String, friend: Friend) {
         viewModelScope.launch {
-            _state.value = AddFriendState(result = AddFriendResult.Loading)
-            try {
-                // Simulate import success
-                _state.value = AddFriendState(
-                    result = AddFriendResult.Success,
-                )
-            } catch (e: Exception) {
-                _state.value = AddFriendState(
-                    result = AddFriendResult.Error(e.message ?: "Failed to import contacts")
-                )
+            _state.update { it.copy(isLoading = true, error = null) }
+            when (val res = addFriendUseCase(friendId, friend)) {
+                is ResultWrapper.Success -> {
+                    _state.update { it.copy(isLoading = false) }
+                    _events.send(FriendUiEvent.FriendAdded)
+                    _events.send(FriendUiEvent.ShowMessage("Friend added"))
+                }
+
+                is ResultWrapper.Error -> {
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            error = res.throwable.message ?: "Error adding"
+                        )
+                    }
+                    _events.send(FriendUiEvent.ShowMessage(res.throwable.message ?: "Error"))
+                }
+
+                else -> {
+                    _state.update { it.copy(isLoading = false) }
+                }
             }
         }
     }
+
 
 }

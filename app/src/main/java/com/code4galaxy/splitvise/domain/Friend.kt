@@ -1,52 +1,61 @@
-package com.code4galaxy.splitvise.data.datamodel
+package com.code4galaxy.splitvise.domain
 
 import androidx.compose.ui.graphics.Color
 import com.code4galaxy.splitvise.presentation.view.theme.GreenOwed
 import com.code4galaxy.splitvise.presentation.view.theme.RedOwe
+import kotlin.String
 
 data class Friend(
+    val id: String,
     val name: String,
+    val email: String = "",
     val imageUrl: String,
     val statusText: String,
-    val amount: String,
-    val statusColor: Color
+    val amount: Double,
+    val statusColor: Color,
+    val createdAt: Long = System.currentTimeMillis()
 )
 
 
 val sampleFriends = listOf(
     Friend(
+        id = "1",
         name = "Rahul Kumar",
         imageUrl = "",
         statusText = "owes you",
-        amount = "₹300",
+        amount = 300.00,
         statusColor = GreenOwed
     ),
     Friend(
+        id = "2",
         name = "Priya Sharma",
         imageUrl = "",
         statusText = "you owe",
-        amount = "₹150",
+        amount = 150.00,
         statusColor = RedOwe
     ),
     Friend(
+        id = "3",
         name = "Amit Patel",
         imageUrl = "",
         statusText = "settled up",
-        amount = "₹0",
+        amount = 0.00,
         statusColor = Color.Gray
     ),
     Friend(
+        id = "4",
         name = "Sneha Reddy",
         imageUrl = "",
         statusText = "owes you",
-        amount = "₹200",
+        amount = 200.00,
         statusColor = GreenOwed
     ),
     Friend(
+        id = "5",
         name = "Vikram Singh",
         imageUrl = "",
         statusText = "you owe",
-        amount = "₹450",
+        amount = 450.00,
         statusColor = RedOwe
     )
 )

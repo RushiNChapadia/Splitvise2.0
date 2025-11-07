@@ -21,7 +21,7 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.presentation.view.components.AppTextField
-import com.code4galaxy.splitvise.presentation.view.intent.AddFriendEvent
+import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
 import com.code4galaxy.splitvise.presentation.view.state.AddFriendResult
 import com.code4galaxy.splitvise.presentation.viewmodel.AddFriendViewModel
 
@@ -113,7 +113,7 @@ fun AddFriendScreen(
             },
             onClick = {
                 if (name.isNotEmpty() && email.isNotEmpty()) {
-                    addFriendViewModel.onEvent(AddFriendEvent.AddFriend(name, email, phone.takeIf { it.isNotEmpty() }))
+                    addFriendViewModel.onEvent(AddFriendIntent.AddFriend(name, email, phone.takeIf { it.isNotEmpty() }))
                 } else {
                     Toast.makeText(context, "Please fill name and email", Toast.LENGTH_SHORT).show()
                 }
