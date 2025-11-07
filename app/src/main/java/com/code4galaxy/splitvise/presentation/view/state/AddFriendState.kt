@@ -3,7 +3,7 @@ import com.code4galaxy.splitvise.domain.Friend
 
 data class AddFriendState(
     val isLoading: Boolean = false,
-    val expenses: List<Friend> = emptyList(),
+    val fiends: List<Friend> = emptyList(),
     val error: String? = null
 
 )

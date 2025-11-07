@@ -50,10 +50,10 @@ import com.code4galaxy.splitvise.presentation.view.theme.Teal
 
 
 val friends = listOf(
-    Friend("Jane", "", "Owes you", "$22.00", Color(0xFF2ECC71),),
-    Friend("Mark", "", "You owe", "$15.50", Color(0xFFE74C3C),),
-    Friend("Sam", "", "Settled up", "$0.00", Color.Gray,),
-    Friend("Trisha", "", "Owes you", "$5.00", Color(0xFF2ECC71),)
+    Friend("Jane", "", "","","Owes you", 22.00, Color(0xFF2ECC71),),
+    Friend("Mark", "", "","","You owe", 15.50, Color(0xFFE74C3C),),
+    Friend("Sam", "", "","","Settled up", 0.00, Color.Gray,),
+    Friend("Trisha", "", "","","Owes you", 5.00, Color(0xFF2ECC71),)
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -164,7 +164,7 @@ fun FriendCard(friend: Friend) {
             }
 
             Text(
-                text = friend.amount,
+                text = friend.amount.toString(),
                 color = friend.statusColor,
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp

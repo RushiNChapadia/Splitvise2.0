@@ -118,7 +118,9 @@ fun SplitBuddyNavHost(
             }
 
             composable(MainScreen.AddFriend.route) {
-                AddFriendScreen(onSaved = { navController.popBackStack() })
+                AddFriendScreen(onFriendAdded = {
+                    navController.popBackStack()
+                })
             }
 
             // Profile / Settings
@@ -164,7 +166,9 @@ fun SplitBuddyNavHost(
                 arguments = listOf(navArgument("groupId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
-                AddExpenseScreen(groupId = groupId, onSaved = { navController.popBackStack() })
+//                AddExpenseScreen(groupId = groupId, onSaved = { navController.popBackStack() })
+                //euk
+                AddFriendScreen ( onFriendAdded = { navController.popBackStack() })
             }
 
             // Settle Up

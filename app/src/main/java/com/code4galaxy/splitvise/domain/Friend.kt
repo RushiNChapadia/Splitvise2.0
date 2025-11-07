@@ -9,10 +9,10 @@ data class Friend(
     val id: String,
     val name: String,
     val email: String = "",
-    val imageUrl: String,
-    val statusText: String,
-    val amount: Double,
-    val statusColor: Color,
+    val imageUrl: String = "",
+    val statusText: String = "settled up",
+    val amount: Double = 0.00,
+    val statusColor: Color = Color.Gray,
     val createdAt: Long = System.currentTimeMillis()
 )
 

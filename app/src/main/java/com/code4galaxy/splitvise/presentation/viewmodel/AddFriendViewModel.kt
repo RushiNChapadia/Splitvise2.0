@@ -25,7 +25,11 @@ class AddFriendViewModel @Inject constructor(
     private val _events = Channel<FriendUiEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
-    private val intents = Channel< AddFriendIntent>(Channel.UNLIMITED)
+    val intents = Channel< AddFriendIntent>(Channel.UNLIMITED)
+
+    init {
+        processIntents()
+    }
 
     private fun processIntents() {
         viewModelScope.launch {
