@@ -22,6 +22,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.*
 import com.code4galaxy.splitvise.domain.Expense
@@ -32,6 +34,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItem
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItemCard
 import com.code4galaxy.splitvise.presentation.view.feature.friend.FriendCard
 import com.code4galaxy.splitvise.presentation.view.theme.*
+import com.code4galaxy.splitvise.presentation.viewmodel.GroupDetailsViewModel
 
 @Composable
 fun SplitBuddyHeader(
