@@ -1,6 +1,7 @@
 package com.code4galaxy.splitvise.presentation.view.feature.expense
 
 import android.app.Activity
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,6 +30,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,10 +46,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.Person
+import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.view.navigation.MainScreen
+import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiEvent
+import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseInputUiModel
+import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseViewModel
 
 //data class DropdownItem(
 //    val name: String
@@ -62,6 +69,23 @@ fun AddExpenseScreen(
     groupId: String,
     onSaved: () -> Unit
 ) {
+    val context = LocalContext.current
+    val viewModel: ExpenseViewModel = hiltViewModel()
+
+    LaunchedEffect(Unit) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is ExpenseUiEvent.ShowMessage -> {
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                }
+                is ExpenseUiEvent.ExpenseAdded -> {
+                    onSaved()
+                }
+            }
+        }
+    }
+
+
     var expenseTitle: MutableState<String> = remember { mutableStateOf("") }
     var amount: MutableState<String> = remember { mutableStateOf("") }
     var paidBy: MutableState<String> = remember { mutableStateOf("You") }
@@ -236,41 +260,6 @@ fun AddExpenseScreen(
                 },
         )
 
-        // Paid By Placeholder
-//        OutlinedTextField(
-//            value = paidBy.value,
-//            onValueChange = { it -> paidBy.value = it },
-//            minLines = 1,
-//            placeholder = {
-//                Text(
-//                    "0.00",
-//                    color = Color(0xFF2E7D32)
-//                )
-//            },
-//            trailingIcon = {
-//                Icon(
-//                    painter = painterResource(id = R.drawable.outline_keyboard_arrow_down_24),
-//                    contentDescription = "Paid By",
-//                    tint = Color(0xFF2E7D32),
-//                    modifier = Modifier.padding(4.dp)
-//                )
-//            },
-//            modifier = Modifier
-//                .constrainAs(paidById) {
-//                    top.linkTo(paidTitleId.bottom, margin = 10.dp)
-//                    start.linkTo(amountId.end, margin = 8.dp)
-//                }
-//                .width(150.dp),
-//            shape = RoundedCornerShape(50.dp, 50.dp, 50.dp, 50.dp),
-//            colors = OutlinedTextFieldDefaults.colors(
-//                unfocusedBorderColor = Color(0xFF81C784),
-//                focusedContainerColor = Color(0x85DFFFD6),
-//                unfocusedContainerColor = Color(0x99DFFFD6),
-//                focusedBorderColor = Color(0xFF4CAF50),
-//                cursorColor = Color(0xFF388E3C)
-//            )
-//        )
-
 
         ExposedDropdownMenuBox(
             modifier = Modifier
@@ -433,7 +422,33 @@ fun AddExpenseScreen(
 
         // Save Expense Button
         Button(
-            onClick = {},
+            onClick = {
+                val selectedPeople = people.value.filter { it.isSelected }.map { it.name }
+
+                if (selectedPeople.isEmpty() || expenseTitle.value.isBlank() || amount.value.isBlank()) {
+                    Toast.makeText(context, "Please fill all fields", Toast.LENGTH_SHORT).show()
+                    return@Button
+                }
+
+                val totalAmount = amount.value.toDoubleOrNull()
+                if (totalAmount == null || totalAmount <= 0) {
+                    Toast.makeText(context, "Enter a valid amount", Toast.LENGTH_SHORT).show()
+                    return@Button
+                }
+
+                val input = ExpenseInputUiModel(
+                    title = expenseTitle.value,
+                    amount = totalAmount,
+                    paidBy = selectedItem.value.name,
+                    selectedPeople = selectedPeople,
+                    groupId = groupId
+                )
+
+                // Send user intent to ViewModel
+                viewModel.submitIntent(ExpenseIntent.AddExpense(input))
+
+
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)
@@ -544,12 +559,12 @@ fun PersonAvatar(
     }
 }
 
-@Preview
-@Composable
-private fun AddExpenseScreenPrev() {
-    val navController = NavHostController(LocalContext.current)
-    AddExpenseScreen(
-        groupId = "1",
-        onSaved = {}
-    )
-}
+//@Preview
+//@Composable
+//private fun AddExpenseScreenPrev() {
+//    val navController = NavHostController(LocalContext.current)
+//    AddExpenseScreen(
+//        groupId = "1",
+//        onSaved = {}
+//    )
+//}

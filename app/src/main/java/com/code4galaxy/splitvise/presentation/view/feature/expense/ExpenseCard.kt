@@ -1,24 +1,14 @@
-package com.code4galaxy.splitvise.ui.theme.screens.ExpenseScreens
+package com.code4galaxy.splitvise.presentation.view.feature.expense
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Flight
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.AttachMoney
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,21 +18,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.code4galaxy.splitvise.domain.Expense
-import com.code4galaxy.splitvise.domain.ExpenseCategory
-import com.code4galaxy.splitvise.presentation.view.theme.Blue
-import com.code4galaxy.splitvise.presentation.view.theme.Green
-import com.code4galaxy.splitvise.presentation.view.theme.Orange
-import com.code4galaxy.splitvise.presentation.view.theme.Purple40
-
+import java.text.SimpleDateFormat
+import java.util.*
 
 @Composable
 fun ExpenseCard(expense: Expense) {
-    val (icon, iconColor) = when (expense.category) {
-        ExpenseCategory.FLIGHT -> Icons.Default.Flight to Blue
-        ExpenseCategory.FOOD -> Icons.Default.Restaurant to Orange
-        ExpenseCategory.SHOPPING -> Icons.Default.ShoppingCart to Green
-        ExpenseCategory.MOVIE -> Icons.Default.Movie to Purple40
-    }
+    val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+    val formattedDate = dateFormat.format(Date(expense.date))
 
     Card(
         modifier = Modifier
@@ -58,26 +40,38 @@ fun ExpenseCard(expense: Expense) {
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Circular Icon Box
             Box(
                 modifier = Modifier
                     .size(48.dp)
-                    .background(iconColor, shape = CircleShape),
+                    .background(Color(0xFF00E676), shape = CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(imageVector = icon, contentDescription = expense.title, tint = Color.White)
+                Icon(
+                    imageVector = Icons.Default.AttachMoney,
+                    contentDescription = expense.title,
+                    tint = Color.White
+                )
             }
 
             Spacer(modifier = Modifier.width(16.dp))
 
+            // Expense Details
             Column(Modifier.weight(1f)) {
                 Text(expense.title, fontWeight = FontWeight.Bold)
-                Text(expense.description, color = Color.Gray)
+                if (expense.notes.isNotBlank()) {
+                    Text(expense.notes, color = Color.Gray)
+                }
                 Text("Paid by ${expense.paidBy}", color = Color.Gray)
+                Text("Split among ${expense.splitAmong.size} people", color = Color.Gray)
+                Text(formattedDate, color = Color.Gray, fontWeight = FontWeight.Light)
             }
 
+            // Amount on right side
             Text(
                 text = "$${String.format("%.2f", expense.amount)}",
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF2E7D32)
             )
         }
     }
