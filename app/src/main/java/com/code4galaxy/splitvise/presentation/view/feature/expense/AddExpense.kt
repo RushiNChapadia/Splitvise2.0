@@ -290,19 +290,27 @@ fun AddExpenseScreen(
         ) {
 
             TextField(
-                modifier = Modifier.menuAnchor(),
+                modifier = Modifier
+                    .menuAnchor()
+                    .background(Color(0xFF00E676), shape = RoundedCornerShape(50.dp)),
                 value = selectedItem.value.name,
-                onValueChange = {
-//                    selectedItem.value = it
-                },
+                onValueChange = {},
                 readOnly = true,
                 trailingIcon = {
-                    ExposedDropdownMenuDefaults.TrailingIcon(
-                        true // experimental
-                    )
+                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedDropDown.value)
                 },
-
+                colors = ExposedDropdownMenuDefaults.textFieldColors(
+                    focusedContainerColor = Color(0xFF00E676),
+                    unfocusedContainerColor = Color(0xFF00E676),
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    cursorColor = Color.White
+                ),
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = Color.White)
             )
+
 
 
             ExposedDropdownMenu(
@@ -318,15 +326,22 @@ fun AddExpenseScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(item.name)
+                                Text(
+                                    item.name,
+                                    color = if (item == selectedItem.value) Color(0xFF2E7D32) else Color.Black
+                                )
                             }
                         },
                         onClick = {
                             selectedItem.value = item
                             expandedDropDown.value = false
                         },
-                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                        modifier = Modifier.background(
+                            if (item == selectedItem.value) Color(0xFFDFFFD6) else Color.White
+                        )
                     )
+
                 }
             }
         }
