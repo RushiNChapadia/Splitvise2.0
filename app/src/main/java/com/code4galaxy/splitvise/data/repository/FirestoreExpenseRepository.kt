@@ -2,6 +2,7 @@ package com.code4galaxy.splitvise.data.repository
 
 
 import com.code4galaxy.splitvise.data.datamodel.ExpenseDto
+import com.code4galaxy.splitvise.data.datamodel.GroupDto
 import com.code4galaxy.splitvise.data.mapper.toDomain
 import com.code4galaxy.splitvise.data.mapper.toDto
 import com.code4galaxy.splitvise.domain.Expense
@@ -13,8 +14,10 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
+import javax.inject.Inject
 
-class FirestoreExpenseRepository(
+
+class FirestoreExpenseRepository @Inject constructor(
     private val firestore: FirebaseFirestore
 ) : ExpenseRepository {
 
@@ -73,4 +76,5 @@ class FirestoreExpenseRepository(
             ResultWrapper.Error(e)
         }
     }
+
 }

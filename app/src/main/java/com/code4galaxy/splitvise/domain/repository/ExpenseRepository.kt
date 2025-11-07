@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.domain.repository
 
+import com.code4galaxy.splitvise.data.datamodel.GroupDto
 import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import kotlinx.coroutines.flow.Flow

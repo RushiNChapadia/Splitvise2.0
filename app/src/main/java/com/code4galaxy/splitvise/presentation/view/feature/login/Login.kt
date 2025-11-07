@@ -33,8 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.code4galaxy.splitvise.presentation.view.components.PasswordTextField
 import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
@@ -47,7 +47,7 @@ fun LoginScreen(
     onForgotPassword: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val authViewModel: AuthViewModel = viewModel()
+    val authViewModel: AuthViewModel = hiltViewModel()
     val state by authViewModel.state.collectAsStateWithLifecycle()
 
     var email by remember { mutableStateOf("") }

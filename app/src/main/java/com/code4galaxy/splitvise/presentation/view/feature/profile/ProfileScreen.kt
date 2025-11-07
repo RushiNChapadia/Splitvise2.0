@@ -19,8 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
 import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
@@ -30,7 +30,7 @@ fun ProfileScreen(onEdit: () -> Unit, onLogout: () -> Unit = {}) {
     var darkModeEnabled by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
     var hasLoggedOut by remember { mutableStateOf(false) }
-    val authViewModel: AuthViewModel = viewModel()
+    val authViewModel: AuthViewModel = hiltViewModel()
     val state by authViewModel.state.collectAsStateWithLifecycle()
 
     // Handle logout state - only trigger when we explicitly logged out
@@ -140,7 +140,7 @@ fun ProfileScreen(onEdit: () -> Unit, onLogout: () -> Unit = {}) {
 
         Spacer(modifier = Modifier.height(40.dp))
 
-        // User info
+        // UserDto info
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
             Text("Jane Doe", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.Black)
             Text("jane.doe@email.com", fontSize = 14.sp, color = Color.Gray)
