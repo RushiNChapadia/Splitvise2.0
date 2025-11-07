@@ -3,10 +3,12 @@ package com.code4galaxy.splitvise.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.code4galaxy.splitvise.domain.repository.UserRepository
+import com.code4galaxy.splitvise.domain.usecase.UserPreferencesManager
 import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
 import com.code4galaxy.splitvise.presentation.view.state.AuthState
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,8 +19,8 @@ import javax.inject.Inject
 class AuthViewModel @Inject constructor(
     private val auth: FirebaseAuth,
     private val userRepository: UserRepository
-)  : ViewModel() {
-
+    private val userPrefs: UserPreferencesManager
+) : ViewModel() {
 
     private val _state = MutableStateFlow(AuthState())
     val state: StateFlow<AuthState> = _state
@@ -30,8 +32,36 @@ class AuthViewModel @Inject constructor(
             is AuthEvent.ForgotPassword -> forgotPassword(event.email)
             is AuthEvent.SendEmailVerification -> sendEmailVerification()
             is AuthEvent.Logout -> logoutUser()
+            is AuthEvent.SignInWithGoogle -> signInWithGoogle(event.idToken)
         }
     }
+
+    private fun signInWithGoogle(idToken: String) {
+        _state.value = AuthState(result = AuthResult.Loading)
+        viewModelScope.launch {
+            val credential = GoogleAuthProvider.getCredential(idToken, null)
+            auth.signInWithCredential(credential)
+                .addOnCompleteListener { task ->
+                    if (task.isSuccessful) {
+                        val user = auth.currentUser
+                        _state.value = AuthState(
+                            result = AuthResult.Success(user),
+                            user = user
+                        )
+                        viewModelScope.launch {
+                            user?.uid?.let { userPrefs.saveUserSession(it) }
+                        }
+                    } else {
+                        _state.value = AuthState(
+                            result = AuthResult.Error(
+                                task.exception?.message ?: "Google sign-in failed"
+                            )
+                        )
+                    }
+                }
+        }
+    }
+
 
     private fun loginUser(email: String, password: String) {
         _state.value = AuthState(result = AuthResult.Loading)
@@ -45,6 +75,9 @@ class AuthViewModel @Inject constructor(
                                 result = AuthResult.Success(currentUser),
                                 user = currentUser
                             )
+                            viewModelScope.launch {
+                                userPrefs.saveUserSession(currentUser.uid)
+                            }
                         } else {
                             _state.value =
                                 AuthState(result = AuthResult.Error("Please verify your email first"))
@@ -69,7 +102,6 @@ class AuthViewModel @Inject constructor(
                     if (task.isSuccessful) {
                         val newUser = auth.currentUser
                         sendEmailVerification()
-
                         //  Create Firestore user document
                         if (newUser != null) {
                             val userDto = com.code4galaxy.splitvise.data.datamodel.UserDto(
@@ -85,11 +117,11 @@ class AuthViewModel @Inject constructor(
                                 userRepository.addUser(userDto)
                             }
                         }
-
-                        _state.value = AuthState(
-                            result = AuthResult.Success(newUser),
-                            user = newUser
-                        )
+                        _state.value =
+                            AuthState(result = AuthResult.Success(newUser), user = newUser)
+                        viewModelScope.launch {
+                            newUser?.uid?.let { userPrefs.saveUserSession(it) }
+                        }
                     } else {
                         _state.value = AuthState(
                             result = AuthResult.Error(
@@ -144,6 +176,9 @@ class AuthViewModel @Inject constructor(
 
     private fun logoutUser() {
         auth.signOut()
+        viewModelScope.launch {
+            userPrefs.clearUserSession()
+        }
         _state.value = AuthState(result = AuthResult.Idle, user = null)
     }
 }
