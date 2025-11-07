@@ -4,6 +4,9 @@ import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,16 +18,24 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -38,6 +49,14 @@ import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.Person
 import com.code4galaxy.splitvise.presentation.view.navigation.MainScreen
 
+//data class DropdownItem(
+//    val name: String
+//)
+
+//one to track the expanded state of the dropdown and
+// another to store the selected item.
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddExpenseScreen(
     groupId: String,
@@ -56,6 +75,9 @@ fun AddExpenseScreen(
             )
         )
     }
+
+    var expandedDropDown = remember { mutableStateOf(false) }
+    val selectedItem = remember { mutableStateOf(Person("You", isPaid = true)) }
 
     ConstraintLayout(
         modifier = Modifier
@@ -79,11 +101,12 @@ fun AddExpenseScreen(
                 .constrainAs(closeIconId) {
                     top.linkTo(parent.top, margin = 20.dp)
                     start.linkTo(parent.start)
-                }.clickable{
+                }
+                .clickable {
                     onSaved()
                 },
 
-        )
+            )
 
         // Add New Expense Title
         Text(
@@ -190,7 +213,7 @@ fun AddExpenseScreen(
                     top.linkTo(amountTitleId.bottom, margin = 10.dp)
                     start.linkTo(parent.start, margin = 8.dp)
                 }
-                .width(180.dp),
+                .width(160.dp),
             shape = RoundedCornerShape(50.dp, 50.dp, 50.dp, 50.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = Color(0x85DFFFD6),
@@ -214,39 +237,100 @@ fun AddExpenseScreen(
         )
 
         // Paid By Placeholder
-        OutlinedTextField(
-            value = paidBy.value,
-            onValueChange = { it -> paidBy.value = it },
-            minLines = 1,
-            placeholder = {
-                Text(
-                    "0.00",
-                    color = Color(0xFF2E7D32)
-                )
-            },
-            trailingIcon = {
-                Icon(
-                    painter = painterResource(id = R.drawable.outline_keyboard_arrow_down_24),
-                    contentDescription = "Paid By",
-                    tint = Color(0xFF2E7D32),
-                    modifier = Modifier.padding(4.dp)
-                )
-            },
+//        OutlinedTextField(
+//            value = paidBy.value,
+//            onValueChange = { it -> paidBy.value = it },
+//            minLines = 1,
+//            placeholder = {
+//                Text(
+//                    "0.00",
+//                    color = Color(0xFF2E7D32)
+//                )
+//            },
+//            trailingIcon = {
+//                Icon(
+//                    painter = painterResource(id = R.drawable.outline_keyboard_arrow_down_24),
+//                    contentDescription = "Paid By",
+//                    tint = Color(0xFF2E7D32),
+//                    modifier = Modifier.padding(4.dp)
+//                )
+//            },
+//            modifier = Modifier
+//                .constrainAs(paidById) {
+//                    top.linkTo(paidTitleId.bottom, margin = 10.dp)
+//                    start.linkTo(amountId.end, margin = 8.dp)
+//                }
+//                .width(150.dp),
+//            shape = RoundedCornerShape(50.dp, 50.dp, 50.dp, 50.dp),
+//            colors = OutlinedTextFieldDefaults.colors(
+//                unfocusedBorderColor = Color(0xFF81C784),
+//                focusedContainerColor = Color(0x85DFFFD6),
+//                unfocusedContainerColor = Color(0x99DFFFD6),
+//                focusedBorderColor = Color(0xFF4CAF50),
+//                cursorColor = Color(0xFF388E3C)
+//            )
+//        )
+
+
+        ExposedDropdownMenuBox(
             modifier = Modifier
+                .padding(10.dp)
+                .width(160.dp)
+                .clip(RoundedCornerShape(50.dp))
+                .background(Color(0xFF2E7D32))
                 .constrainAs(paidById) {
-                    top.linkTo(paidTitleId.bottom, margin = 10.dp)
-                    start.linkTo(amountId.end, margin = 8.dp)
-                }
-                .width(150.dp),
-            shape = RoundedCornerShape(50.dp, 50.dp, 50.dp, 50.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                unfocusedBorderColor = Color(0xFF81C784),
-                focusedContainerColor = Color(0x85DFFFD6),
-                unfocusedContainerColor = Color(0x99DFFFD6),
-                focusedBorderColor = Color(0xFF4CAF50),
-                cursorColor = Color(0xFF388E3C)
+                    top.linkTo(paidTitleId.bottom)
+                    start.linkTo(amountId.end)
+                },
+            expanded = expandedDropDown.value,
+            onExpandedChange = {
+                expandedDropDown.value = !expandedDropDown.value
+            },
+
+        ) {
+
+            TextField(
+                modifier = Modifier.menuAnchor(),
+                value = selectedItem.value.name,
+                onValueChange = {
+//                    selectedItem.value = it
+                },
+                readOnly = true,
+                trailingIcon = {
+                    ExposedDropdownMenuDefaults.TrailingIcon(
+                        true // experimental
+                    )
+                },
+
             )
-        )
+
+
+            ExposedDropdownMenu(
+                expanded = expandedDropDown.value,
+                onDismissRequest = {
+                    expandedDropDown.value = false
+                }
+            ) {
+                people.value.forEachIndexed { index, item ->
+                    DropdownMenuItem(
+                        text = {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(item.name)
+                            }
+                        },
+                        onClick = {
+                            selectedItem.value = item
+                            expandedDropDown.value = false
+                        },
+                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                    )
+                }
+            }
+        }
+
 
         // Split Amount Title
         Text(
