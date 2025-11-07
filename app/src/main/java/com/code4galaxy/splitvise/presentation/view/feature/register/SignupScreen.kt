@@ -25,6 +25,7 @@ import com.code4galaxy.splitvise.presentation.view.components.PasswordTextField
 import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
 import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
+import com.code4galaxy.splitvise.R
 
 @Composable
 fun SignupScreen(
