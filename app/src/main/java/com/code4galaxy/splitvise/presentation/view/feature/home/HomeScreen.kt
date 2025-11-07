@@ -24,6 +24,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.*
+import com.code4galaxy.splitvise.domain.Expense
+import com.code4galaxy.splitvise.domain.ExpenseCategory
+import com.code4galaxy.splitvise.domain.sampleExpenses
 import com.code4galaxy.splitvise.presentation.view.components.CustomPillTab
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItem
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItemCard

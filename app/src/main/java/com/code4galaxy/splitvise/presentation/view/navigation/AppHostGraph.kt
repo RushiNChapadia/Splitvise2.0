@@ -8,7 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
-import com.code4galaxy.splitvise.presentation.ProfileScreen
+import com.code4galaxy.splitvise.presentation.view.feature.profile.ProfileScreen
 import com.code4galaxy.splitvise.presentation.view.feature.about.AboutScreen
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.AddExpenseScreen
@@ -123,7 +123,15 @@ fun SplitBuddyNavHost(
 
             // Profile / Settings
             composable(MainScreen.Profile.route) {
-                ProfileScreen(onEdit = { /* navigate to edit if implemented */ })
+                ProfileScreen(
+                    onEdit = { /* navigate to edit if implemented */ },
+                    onLogout = {
+                        // Navigate back to auth and clear backstack
+                        navController.navigate(RootRoute.Auth.route) {
+                            popUpTo(RootRoute.Main.route) { inclusive = true }
+                        }
+                    }
+                )
             }
 
             // About / Help
