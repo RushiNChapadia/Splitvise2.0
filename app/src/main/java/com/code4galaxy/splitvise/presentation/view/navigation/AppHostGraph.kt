@@ -169,15 +169,7 @@ fun SplitBuddyNavHost(
                 arguments = listOf(navArgument("groupId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
-//                AddExpenseScreen(groupId = groupId, onSaved = { navController.popBackStack() })
-                //euk
-                AddFriendScreen(
-                    viewModel = hiltViewModel(),
-                    onFriendAdded = {
-                        // Optional: Navigate back or show message
-                        navController.popBackStack()
-                    }
-                )
+                AddExpenseScreen(groupId = groupId, onSaved = { navController.popBackStack() })
             }
 
             // Settle Up
