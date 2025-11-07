@@ -18,8 +18,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
-import com.code4galaxy.splitvise.domain.sampleExpenses
 import androidx.compose.foundation.lazy.items
+import com.code4galaxy.splitvise.domain.Expense
+import com.code4galaxy.splitvise.presentation.view.feature.expense.ExpenseCard
 import com.code4galaxy.splitvise.presentation.view.theme.Teal
 
 
@@ -27,7 +28,26 @@ import com.code4galaxy.splitvise.presentation.view.theme.Teal
 @Composable
 fun GroupDetailsScreen(groupId: String = "Group Name", onAddExpense: () -> Unit,onBack: () -> Unit
 
-) {
+) {val dummyExpenses = listOf(
+    Expense(
+        expenseId = "1",
+        title = "Dinner",
+        amount = 60.0,
+        paidBy = "You",
+        splitAmong = listOf("You", "Alex", "Sarah"),
+        notes = "Dinner at BBQ",
+        groupId = "GoaTrip"
+    ),
+    Expense(
+        expenseId = "2",
+        title = "Cab Ride",
+        amount = 30.0,
+        paidBy = "Alex",
+        splitAmong = listOf("You", "Alex"),
+        notes = "Airport pickup",
+        groupId = "GoaTrip"
+    )
+)
     Scaffold(
         topBar = {
             TopAppBar(
@@ -56,7 +76,7 @@ fun GroupDetailsScreen(groupId: String = "Group Name", onAddExpense: () -> Unit,
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            items(sampleExpenses) { expense ->
+            items(dummyExpenses) { expense ->
                 ExpenseCard(expense)
             }
         }
