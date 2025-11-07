@@ -2,6 +2,7 @@ package com.code4galaxy.splitvise.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.code4galaxy.splitvise.domain.repository.UserRepository
 import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
 import com.code4galaxy.splitvise.presentation.view.state.AuthState
@@ -14,7 +15,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val auth: FirebaseAuth
+    private val auth: FirebaseAuth,
+    private val userRepository: UserRepository
 )  : ViewModel() {
 
 
@@ -60,14 +62,34 @@ class AuthViewModel @Inject constructor(
 
     private fun registerUser(email: String, password: String, name: String) {
         _state.value = AuthState(result = AuthResult.Loading)
+
         viewModelScope.launch {
             auth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener { task ->
                     if (task.isSuccessful) {
                         val newUser = auth.currentUser
-                        sendEmailVerification() // automatically send verification
-                        _state.value =
-                            AuthState(result = AuthResult.Success(newUser), user = newUser)
+                        sendEmailVerification()
+
+                        //  Create Firestore user document
+                        if (newUser != null) {
+                            val userDto = com.code4galaxy.splitvise.data.datamodel.UserDto(
+                                userId = newUser.uid,
+                                name = name, // from signup form
+                                email = newUser.email ?: "",
+                                profileImage = "", // empty for now
+                                isPremiumUser = false
+                            )
+
+                            // Call suspend addUser inside coroutine
+                            viewModelScope.launch {
+                                userRepository.addUser(userDto)
+                            }
+                        }
+
+                        _state.value = AuthState(
+                            result = AuthResult.Success(newUser),
+                            user = newUser
+                        )
                     } else {
                         _state.value = AuthState(
                             result = AuthResult.Error(

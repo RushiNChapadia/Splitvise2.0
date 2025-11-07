@@ -12,7 +12,8 @@ import javax.inject.Inject
 
 class FirestoreUserRepository @Inject constructor(
     private val firestore: FirebaseFirestore
-): UserRepository {
+) : UserRepository {
+
     private val usersCollection = firestore.collection("users")
 
     override suspend fun addUser(user: UserDto): ResultWrapper<Unit> {
