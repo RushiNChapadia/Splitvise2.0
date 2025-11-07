@@ -27,7 +27,7 @@ class FirestoreExpenseRepository @Inject constructor(
     override fun observeExpenses(groupId: String): Flow<ResultWrapper<List<Expense>>> = callbackFlow {
         trySend(ResultWrapper.Loading) // initial
         val registration: ListenerRegistration = expensesCollection(groupId)
-            .orderBy("createdAt")
+            .orderBy("date")
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     trySend(ResultWrapper.Error(error))
@@ -37,7 +37,7 @@ class FirestoreExpenseRepository @Inject constructor(
                     val list = snapshot.documents.mapNotNull { doc ->
                         try {
                             val dto = doc.toObject(ExpenseDto::class.java)
-                            dto?.id = doc.id
+                            dto?.expenseId = doc.id
                             dto?.toDomain()
                         } catch (e: Exception) {
                             null
@@ -57,11 +57,11 @@ class FirestoreExpenseRepository @Inject constructor(
             // convert to DTO and add
             val dto = expense.toDto()
             // Use collection add to generate id, then set createdAt and id fields
-            val ref = expensesCollection(groupId).document() // create new doc with id
-            dto.id = ref.id
+            val docRef = expensesCollection(groupId).document() // create new doc with id
+            dto.expenseId = docRef.id
             // Ensure createdAt is present
-            if (dto.createdAt == null) dto.createdAt = expense.createdAt
-            ref.set(dto).await()
+            if (dto.date == null) dto.date = System.currentTimeMillis()
+            docRef.set(dto).await()
             ResultWrapper.Success(Unit)
         } catch (e: Exception) {
             ResultWrapper.Error(e)
