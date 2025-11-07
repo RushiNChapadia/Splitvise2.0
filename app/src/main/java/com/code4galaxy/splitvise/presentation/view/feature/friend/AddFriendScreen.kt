@@ -296,6 +296,7 @@ fun SaveFriendButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
     Button(
         onClick = onClick,
         modifier = modifier
+            .padding(bottom = 30.dp)
             .height(55.dp)
             .width(280.dp),
         shape = RoundedCornerShape(14.dp),
