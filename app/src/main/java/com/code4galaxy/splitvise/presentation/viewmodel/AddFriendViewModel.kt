@@ -1,0 +1,76 @@
+package com.code4galaxy.splitvise.presentation.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.code4galaxy.splitvise.domain.Friend
+import com.code4galaxy.splitvise.domain.ResultWrapper
+import com.code4galaxy.splitvise.domain.usecase.AddFriendUseCase
+import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
+import com.code4galaxy.splitvise.presentation.view.state.AddFriendState
+import com.code4galaxy.splitvise.presentation.view.state.FriendUiEvent
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class AddFriendViewModel @Inject constructor(
+    private val addFriendUseCase: AddFriendUseCase
+) : ViewModel() {
+    private val _state = MutableStateFlow(AddFriendState())
+    val state: StateFlow<AddFriendState> = _state
+
+    private val _events = Channel<FriendUiEvent>(Channel.BUFFERED)
+    val events = _events.receiveAsFlow()
+
+    val intents = Channel< AddFriendIntent>(Channel.UNLIMITED)
+
+    init {
+        processIntents()
+    }
+
+    private fun processIntents() {
+        viewModelScope.launch {
+            for (intent in intents) {
+                when (intent) {
+                    is AddFriendIntent.AddFriend -> {
+                        handleAddFriend(intent.friendId, intent.friend)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun handleAddFriend(friendId: String, friend: Friend) {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+            when (val res = addFriendUseCase(friendId, friend)) {
+                is ResultWrapper.Success -> {
+                    _state.update { it.copy(isLoading = false) }
+                    _events.send(FriendUiEvent.FriendAdded)
+                    _events.send(FriendUiEvent.ShowMessage("Friend added"))
+                }
+
+                is ResultWrapper.Error -> {
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            error = res.throwable.message ?: "Error adding"
+                        )
+                    }
+                    _events.send(FriendUiEvent.ShowMessage(res.throwable.message ?: "Error"))
+                }
+
+                else -> {
+                    _state.update { it.copy(isLoading = false) }
+                }
+            }
+        }
+    }
+
+
+}

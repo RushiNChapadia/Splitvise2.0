@@ -28,7 +28,9 @@ import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.*
 import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.domain.ExpenseCategory
+import com.code4galaxy.splitvise.domain.Friend
 import com.code4galaxy.splitvise.domain.sampleExpenses
+import com.code4galaxy.splitvise.domain.sampleFriends
 import com.code4galaxy.splitvise.presentation.view.components.CustomPillTab
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItem
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItemCard
@@ -287,27 +289,13 @@ fun ActivityScreenContent(
 ) {
 
     val activities = expenses.take(6).mapIndexed { index, expense ->
-        val (iconRes, iconBgColor) = when (expense.category) {
-            ExpenseCategory.FLIGHT -> R.drawable.ic_wallet to Color(0xFF64B5F6)
-            ExpenseCategory.FOOD -> R.drawable.ic_wallet to Color(0xFFFF9800)
-            ExpenseCategory.SHOPPING -> R.drawable.ic_wallet to Color(0xFF4CAF50)
-            ExpenseCategory.MOVIE -> R.drawable.ic_wallet to Color(0xFF9C27B0)
-        }
+        val iconRes = R.drawable.ic_wallet
+        val iconBgColor = Color(0xFF64B5F6)
+        val groupName = expense.groupId.ifBlank { "Group ${index + 1}" }
+        val date = "Today"
 
-        val groupName = when (index % 3) {
-            0 -> "Goa Trip"
-            1 -> "Apartment Rent"
-            else -> "Weekend Dinner"
-        }
 
-        val date = when (index) {
-            0 -> "Today"
-            1 -> "Yesterday"
-            2 -> "2 days ago"
-            3 -> "3 days ago"
-            4 -> "4 days ago"
-            else -> "5 days ago"
-        }
+
 
         ActivityItem(
             icon = iconRes,
@@ -387,7 +375,7 @@ fun HomeScreen(
                     onFriendClick = onOpenFriends
                 )
                 2 -> ActivityScreenContent(
-                    expenses = sampleExpenses,
+                    expenses = dummyExpenses,
                     onExpenseClick = onOpenActivity
                 )
             }

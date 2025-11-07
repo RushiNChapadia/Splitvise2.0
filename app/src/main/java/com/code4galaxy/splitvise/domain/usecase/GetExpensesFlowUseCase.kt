@@ -3,8 +3,8 @@ package com.code4galaxy.splitvise.domain.usecase
 import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.repository.ExpenseRepository
-import jakarta.inject.Inject
 import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
 
 class GetExpensesFlowUseCase @Inject constructor(
     private val repo: ExpenseRepository

@@ -21,17 +21,37 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
 import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
+import com.code4galaxy.splitvise.presentation.viewmodel.UserViewModel
 
 @Composable
-fun ProfileScreen(onEdit: () -> Unit, onLogout: () -> Unit = {}) {
+fun ProfileScreen(
+    onEdit: () -> Unit,
+    onLogout: () -> Unit = {},
+    userId: String = "currentUserId")
+{
     var darkModeEnabled by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
     var hasLoggedOut by remember { mutableStateOf(false) }
     val authViewModel: AuthViewModel = hiltViewModel()
     val state by authViewModel.state.collectAsStateWithLifecycle()
+
+    val userViewModel: UserViewModel = hiltViewModel()
+    val userState by userViewModel.userState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(userId) {
+        userViewModel.loadUser(userId)
+    }
+
+    val user = when (userState) {
+        is ResultWrapper.Success -> (userState as ResultWrapper.Success).data
+        else -> null
+    }
+
+
 
     // Handle logout state - only trigger when we explicitly logged out
     LaunchedEffect(state.result, hasLoggedOut) {
@@ -142,8 +162,11 @@ fun ProfileScreen(onEdit: () -> Unit, onLogout: () -> Unit = {}) {
 
         // UserDto info
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            Text("Jane Doe", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.Black)
-            Text("jane.doe@email.com", fontSize = 14.sp, color = Color.Gray)
+            Text(user?.name ?: "Loading...", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+            Text(user?.email ?: "", fontSize = 14.sp, color = Color.Gray)
+            if (user?.isPremiumUser == true) {
+                Text("⭐ Premium User", color = Color(0xFFFFD700), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            }
         }
 
         Spacer(modifier = Modifier.height(40.dp))
