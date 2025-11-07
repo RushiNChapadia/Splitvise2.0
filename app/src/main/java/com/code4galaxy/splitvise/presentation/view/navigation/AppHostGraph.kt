@@ -2,6 +2,7 @@ package com.code4galaxy.splitvise.presentation.view.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -120,7 +121,9 @@ fun SplitBuddyNavHost(
             }
 
             composable(MainScreen.AddFriend.route) {
-                AddFriendScreen(onSaved = { navController.popBackStack() })
+                AddFriendScreen(onFriendAdded = {
+                    navController.popBackStack()
+                })
             }
 
             // Profile / Settings
