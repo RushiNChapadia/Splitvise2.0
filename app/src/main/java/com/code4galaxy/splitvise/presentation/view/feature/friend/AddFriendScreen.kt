@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.feature.friend
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -10,24 +11,55 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.presentation.view.components.AppTextField
+import com.code4galaxy.splitvise.presentation.view.intent.AddFriendEvent
+import com.code4galaxy.splitvise.presentation.view.state.AddFriendResult
+import com.code4galaxy.splitvise.presentation.viewmodel.AddFriendViewModel
 
 
 @Composable
-fun AddFriendScreen(onSaved: () -> Unit) {
+fun AddFriendScreen(
+    onSaved: () -> Unit
+) {
+    val context = LocalContext.current
+    val addFriendViewModel: AddFriendViewModel = viewModel()
+    val state by addFriendViewModel.state.collectAsState()
+
+    var name by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
+
+
+    LaunchedEffect(state.result) {
+        when (val result = state.result) {
+            is AddFriendResult.Success -> {
+                Toast.makeText(context, "Friend added successfully!", Toast.LENGTH_SHORT).show()
+                onSaved()
+            }
+            is AddFriendResult.Error -> {
+                Toast.makeText(context, result.message, Toast.LENGTH_LONG).show()
+            }
+            AddFriendResult.Loading -> {
+
+            }
+            else -> Unit
+        }
+    }
+
     ConstraintLayout(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
-    ) {
-        val (textAddFriend, nameField, emailField, btnSaveFriend, phoneField, messageField, btnImportsFriends) = createRefs()
+    ) {val (textAddFriend, nameField, emailField, btnSaveFriend, phoneField, messageField, btnImportsFriends) = createRefs()
 
         TextAddFriend(
             modifier = Modifier.constrainAs(textAddFriend) {
@@ -44,6 +76,8 @@ fun AddFriendScreen(onSaved: () -> Unit) {
         )
 
         NameAddFriendInputField(
+            name = name,
+            onNameChange = { name = it },
             modifier = Modifier
                 .constrainAs(nameField) {
                     top.linkTo(btnImportsFriends.bottom, margin = 20.dp)
@@ -52,6 +86,8 @@ fun AddFriendScreen(onSaved: () -> Unit) {
         )
 
         EmailAddFriendInputField(
+            email = email,
+            onEmailChange = { email = it },
             modifier = Modifier.constrainAs(emailField) {
                 top.linkTo(nameField.bottom, margin = 10.dp)
                 start.linkTo(nameField.start)
@@ -74,7 +110,15 @@ fun AddFriendScreen(onSaved: () -> Unit) {
             modifier = Modifier.constrainAs(btnSaveFriend) {
                 bottom.linkTo(parent.bottom, margin = 16.dp)
                 centerHorizontallyTo(parent)
+            },
+            onClick = {
+                if (name.isNotEmpty() && email.isNotEmpty()) {
+                    addFriendViewModel.onEvent(AddFriendEvent.AddFriend(name, email, phone.takeIf { it.isNotEmpty() }))
+                } else {
+                    Toast.makeText(context, "Please fill name and email", Toast.LENGTH_SHORT).show()
+                }
             }
+
         )
     }
 }
@@ -124,12 +168,11 @@ fun ImportFriendsButton(modifier: Modifier = Modifier, onClick: () -> Unit = {})
 }
 
 @Composable
-fun NameAddFriendInputField(modifier: Modifier = Modifier) {
-    var name by remember { mutableStateOf("") }
+fun NameAddFriendInputField(name: String, onNameChange: (String) -> Unit, modifier: Modifier = Modifier) {
     AppTextField(
         label = "Full Name",
         value = name,
-        onValueChange = { name = it },
+        onValueChange = onNameChange,
         placeholder = "e.g Jane Doe",
         leadingIcon = R.drawable.ic_person,
         modifier = modifier
@@ -137,12 +180,11 @@ fun NameAddFriendInputField(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun EmailAddFriendInputField(modifier: Modifier = Modifier) {
-    var email by remember { mutableStateOf("") }
+fun EmailAddFriendInputField(email: String, onEmailChange: (String) -> Unit, modifier: Modifier = Modifier) {
     AppTextField(
         label = "Email Address",
         value = email,
-        onValueChange = { email = it },
+        onValueChange = onEmailChange,
         placeholder = "jane.doe@example.com",
         leadingIcon = R.drawable.ic_mail,
         modifier = modifier

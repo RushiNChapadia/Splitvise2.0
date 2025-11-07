@@ -1,7 +1,5 @@
 package com.code4galaxy.splitvise.presentation.view.feature.friend
 
-import android.R.attr.contentDescription
-import android.R.attr.fontWeight
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -47,16 +45,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.rememberAsyncImagePainter
 import com.code4galaxy.splitvise.data.datamodel.Friend
 import com.code4galaxy.splitvise.presentation.view.theme.Teal
 
 
 val friends = listOf(
-    Friend("Jane", "", "Owes you", "$22.00", Color(0xFF2ECC71)),
-    Friend("Mark", "", "You owe", "$15.50", Color(0xFFE74C3C)),
-    Friend("Sam", "", "Settled up", "$0.00", Color.Gray),
-    Friend("Trisha", "", "Owes you", "$5.00", Color(0xFF2ECC71))
+    Friend("Jane", "", "Owes you", "$22.00", Color(0xFF2ECC71),),
+    Friend("Mark", "", "You owe", "$15.50", Color(0xFFE74C3C),),
+    Friend("Sam", "", "Settled up", "$0.00", Color.Gray,),
+    Friend("Trisha", "", "Owes you", "$5.00", Color(0xFF2ECC71),)
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
