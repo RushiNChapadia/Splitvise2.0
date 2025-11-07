@@ -3,12 +3,14 @@ package com.code4galaxy.splitvise.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.code4galaxy.splitvise.domain.Expense
+import com.code4galaxy.splitvise.domain.ParticipantShare
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.usecase.AddExpenseUseCase
 import com.code4galaxy.splitvise.domain.usecase.GetExpensesFlowUseCase
 import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiEvent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiState
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,6 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@HiltViewModel
 class ExpenseViewModel @Inject constructor(
     private val getExpensesFlowUseCase: GetExpensesFlowUseCase,
     private val addExpenseUseCase: AddExpenseUseCase
@@ -48,7 +51,7 @@ class ExpenseViewModel @Inject constructor(
                     }
 
                     is ExpenseIntent.AddExpense -> {
-                        handleAddExpense(intent.groupId, intent.expense)
+                        handleAddExpense(intent.expenseInput)
                     }
 
                     is ExpenseIntent.DeleteExpense -> {
@@ -93,31 +96,53 @@ class ExpenseViewModel @Inject constructor(
                 }
         }
     }
-
-    private fun handleAddExpense(groupId: String, expense: Expense) {
+    private fun handleAddExpense(input: ExpenseInputUiModel) {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, error = null) }
-            when (val res = addExpenseUseCase(groupId, expense)) {
-                is ResultWrapper.Success -> {
-                    _state.update { it.copy(isLoading = false) }
-                    _events.send(ExpenseUiEvent.ExpenseAdded)
-                    _events.send(ExpenseUiEvent.ShowMessage("Expense added"))
+
+            try {
+                // Split the amount equally among all selected participants
+                val splitAmount = input.amount / input.selectedPeople.size
+
+                val shares = input.selectedPeople.map {
+                    ParticipantShare(
+                        userId = it,
+                        amountOwed = splitAmount,
+                        status = if (it == input.paidBy) "SETTLED" else "PENDING"
+                    )
                 }
 
-                is ResultWrapper.Error -> {
-                    _state.update {
-                        it.copy(
-                            isLoading = false,
-                            error = res.throwable.message ?: "Error adding"
-                        )
+                val expense = Expense(
+                    title = input.title,
+                    amount = input.amount,
+                    paidBy = input.paidBy,
+                    splitAmong = input.selectedPeople,
+                    groupId = input.groupId,
+                    shares = shares
+                )
+
+                when (val res = addExpenseUseCase(input.groupId, expense)) {
+                    is ResultWrapper.Success -> {
+                        _state.update { it.copy(isLoading = false) }
+                        _events.send(ExpenseUiEvent.ExpenseAdded)
+                        _events.send(ExpenseUiEvent.ShowMessage("Expense added successfully"))
                     }
-                    _events.send(ExpenseUiEvent.ShowMessage(res.throwable.message ?: "Error"))
+
+                    is ResultWrapper.Error -> {
+                        _state.update { it.copy(isLoading = false, error = res.throwable.message) }
+                        _events.send(ExpenseUiEvent.ShowMessage("Error: ${res.throwable.message}"))
+                    }
+
+                    else -> {}
                 }
 
-                else -> {
-                    _state.update { it.copy(isLoading = false) }
-                }
+            } catch (e: Exception) {
+                _state.update { it.copy(isLoading = false, error = e.message) }
+                _events.send(ExpenseUiEvent.ShowMessage("Invalid input"))
             }
         }
     }
+
+
+
 }
