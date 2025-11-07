@@ -1,0 +1,12 @@
+package com.code4galaxy.splitvise.domain.repository
+
+import com.code4galaxy.splitvise.data.datamodel.GroupDto
+import com.code4galaxy.splitvise.domain.Expense
+import com.code4galaxy.splitvise.domain.ResultWrapper
+import kotlinx.coroutines.flow.Flow
+
+interface ExpenseRepository {
+    fun observeExpenses(groupId: String): Flow<ResultWrapper<List<Expense>>>
+    suspend fun addExpense(groupId: String, expense: Expense): ResultWrapper<Unit>
+    suspend fun deleteExpense(groupId: String, expenseId: String): ResultWrapper<Unit>
+}
