@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.feature.expense
 
+import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,17 +26,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.navigation.NavHostController
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.Person
+import com.code4galaxy.splitvise.presentation.view.navigation.MainScreen
 
 @Composable
-fun AddExpenseScreen(groupId: String, onSaved: () -> Unit) {
+fun AddExpenseScreen(
+    groupId: String,
+    onSaved: () -> Unit
+) {
     var expenseTitle: MutableState<String> = remember { mutableStateOf("") }
     var amount: MutableState<String> = remember { mutableStateOf("") }
     var paidBy: MutableState<String> = remember { mutableStateOf("You") }
@@ -54,7 +61,7 @@ fun AddExpenseScreen(groupId: String, onSaved: () -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
-            .padding(horizontal = 24.dp)
+            .padding(24.dp)
     ) {
         val (closeIconId, titleId, spacer1, expenseTitleId, textFieldId,
             amountTitleId, amountId, paidTitleId, paidById,
@@ -72,7 +79,10 @@ fun AddExpenseScreen(groupId: String, onSaved: () -> Unit) {
                 .constrainAs(closeIconId) {
                     top.linkTo(parent.top, margin = 20.dp)
                     start.linkTo(parent.start)
-                }
+                }.clickable{
+                    onSaved()
+                },
+
         )
 
         // Add New Expense Title
@@ -329,7 +339,7 @@ fun AddExpenseScreen(groupId: String, onSaved: () -> Unit) {
                 .fillMaxWidth()
                 .height(50.dp)
                 .constrainAs(saveExpenseBtnId) {
-                    bottom.linkTo(parent.bottom, margin = 10.dp)
+                    bottom.linkTo(parent.bottom, margin = 15.dp)
                 },
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color(0xFF00E676),
@@ -438,6 +448,7 @@ fun PersonAvatar(
 @Preview
 @Composable
 private fun AddExpenseScreenPrev() {
+    val navController = NavHostController(LocalContext.current)
     AddExpenseScreen(
         groupId = "1",
         onSaved = {}
