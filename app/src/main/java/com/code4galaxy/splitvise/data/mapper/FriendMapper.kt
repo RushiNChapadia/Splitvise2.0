@@ -22,9 +22,10 @@ fun FriendDto.toFriend(): Friend {
     }
 
     return Friend(
-        id = id,
+        id = id ?: "",
         name = name,
         email = email,
+        phone = phone,
         imageUrl = profileImage,
         statusText = statusText,
         amount = netAmount,
@@ -37,9 +38,10 @@ fun Friend.toDto(): FriendDto {
     val owedAmount = if (amount > 0) amount else 0.0
 
     return FriendDto(
-        id = id,
+        id = id.ifBlank { null },
         email = email,
         name = name,
+        phone = phone,
         profileImage = imageUrl,
         oweAmount = oweAmount,
         owedAmount = owedAmount

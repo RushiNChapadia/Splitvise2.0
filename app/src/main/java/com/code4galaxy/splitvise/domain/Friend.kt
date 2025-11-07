@@ -9,6 +9,7 @@ data class Friend(
     val id: String,
     val name: String,
     val email: String = "",
+    val phone: String = "",
     val imageUrl: String = "",
     val statusText: String = "settled up",
     val amount: Double = 0.00,

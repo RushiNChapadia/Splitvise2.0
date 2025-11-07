@@ -25,7 +25,6 @@ import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
 import com.code4galaxy.splitvise.presentation.view.state.AddFriendState
 import com.code4galaxy.splitvise.presentation.view.state.FriendUiEvent
 import com.code4galaxy.splitvise.presentation.viewmodel.AddFriendViewModel
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -68,12 +67,14 @@ fun AddFriendScreen(
                 Toast.makeText(context, "Please fill name and email", Toast.LENGTH_SHORT).show()
             } else {
                 coroutineScope.launch {
-                    viewModel.intents.send(
-                        AddFriendIntent.AddFriend(
-                            UUID.randomUUID().toString(),
-                            Friend(name, email, phone)
-                        )
+                    val friendId = UUID.randomUUID().toString()
+                    val newFriend = Friend(
+                        id = friendId,
+                        name = name,
+                        email = email,
+                        phone = phone
                     )
+                    viewModel.intents.send(AddFriendIntent.AddFriend(friendId, newFriend))
                 }
             }
         },
