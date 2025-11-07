@@ -1,6 +1,10 @@
 package com.code4galaxy.splitvise.presentation.view.feature.login
 
+import android.app.Activity
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,10 +40,13 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.presentation.view.components.PasswordTextField
 import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
 import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
+import com.google.android.gms.auth.api.identity.GetSignInIntentRequest
+import com.google.android.gms.auth.api.identity.Identity
 
 @Composable
 fun LoginScreen(
@@ -52,6 +60,23 @@ fun LoginScreen(
 
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val credential = Identity.getSignInClient(context)
+                .getSignInCredentialFromIntent(result.data)
+            val googleIdToken = credential.googleIdToken
+            if (googleIdToken != null) {
+                authViewModel.onEvent(AuthEvent.SignInWithGoogle(googleIdToken))
+            } else {
+                Toast.makeText(context, "Google ID Token is null", Toast.LENGTH_SHORT).show()
+            }
+        } else {
+            Toast.makeText(context, "Google Sign-In canceled", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     // React to state changes (Success, Error, Loading)
     LaunchedEffect(state.result) {
@@ -78,8 +103,52 @@ fun LoginScreen(
     ) {
         val (
             logo, title, subtitle, subText, emailLabel, emailField,
-            passwordLabel, passwordField, forgotText, loginButton, footerText
+            passwordLabel, passwordField, forgotText, loginButton, footerText,
+            googleButton
         ) = createRefs()
+
+        Button(
+            onClick = {
+                val signInRequest = GetSignInIntentRequest.builder()
+                    .setServerClientId(CLIENT_KEY)
+                    .build()
+                Identity.getSignInClient(context)
+                    .getSignInIntent(signInRequest)
+                    .addOnSuccessListener { pendingIntent ->
+                        launcher.launch(
+                            IntentSenderRequest.Builder(pendingIntent.intentSender).build()
+                        )
+                    }
+                    .addOnFailureListener {
+                        Toast.makeText(context, "Google sign-in failed: ${it.message}", Toast.LENGTH_LONG).show()
+                    }
+            },
+            modifier = Modifier
+                .constrainAs(googleButton) {
+                    top.linkTo(loginButton.bottom, margin = 16.dp)
+                    start.linkTo(parent.start)
+                    end.linkTo(parent.end)
+                }
+                .height(55.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.White,
+                contentColor = Color.Black
+            ),
+            contentPadding = PaddingValues(horizontal = 12.dp)
+        ) {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_logo),
+                contentDescription = "Google Icon",
+                tint = Color.Unspecified
+            )
+            Text(
+                text = "Continue with Google",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
 
         // logo
         Icon(
@@ -273,3 +342,5 @@ fun LoginScreenPreview() {
         onForgotPassword = {}
     )
 }
+
+const val CLIENT_KEY = "529196893949-djo5a7fujq7ski7l23tv2otj7edg7q0a.apps.googleusercontent.com"

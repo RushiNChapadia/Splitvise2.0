@@ -83,4 +83,6 @@ dependencies {
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+
+    implementation ("com.google.android.gms:play-services-auth:21.2.0")
 }

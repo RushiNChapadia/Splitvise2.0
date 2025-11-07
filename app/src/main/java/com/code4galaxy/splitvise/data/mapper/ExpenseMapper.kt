@@ -18,7 +18,7 @@ fun ExpenseDto.toDomain(): Expense {
 
 fun Expense.toDto(): ExpenseDto {
     return ExpenseDto(
-        id = if (id.isBlank()) null else id,
+        id = id.ifBlank { null },
         title = title,
         description = description,
         paidBy = paidBy,
