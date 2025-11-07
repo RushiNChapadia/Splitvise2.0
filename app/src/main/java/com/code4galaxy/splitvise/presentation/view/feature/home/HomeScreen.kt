@@ -23,21 +23,20 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.*
 import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.domain.ExpenseCategory
-import com.code4galaxy.splitvise.domain.model.Group
+import com.code4galaxy.splitvise.domain.Friend
 import com.code4galaxy.splitvise.domain.sampleExpenses
+import com.code4galaxy.splitvise.domain.sampleFriends
 import com.code4galaxy.splitvise.presentation.view.components.CustomPillTab
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItem
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItemCard
 import com.code4galaxy.splitvise.presentation.view.feature.friend.FriendCard
-import com.code4galaxy.splitvise.presentation.view.feature.group.GroupScreenContent
-import com.code4galaxy.splitvise.presentation.view.intent.GroupIntent
 import com.code4galaxy.splitvise.presentation.view.theme.*
-import com.code4galaxy.splitvise.presentation.viewmodel.GroupViewModel
-import com.google.firebase.auth.FirebaseAuth
+import com.code4galaxy.splitvise.presentation.viewmodel.GroupDetailsViewModel
 
 @Composable
 fun SplitBuddyHeader(
@@ -232,6 +231,35 @@ fun EmptyStateCard(
 }
 
 @Composable
+fun GroupsScreenContent(
+    groups: List<Group>,
+    onGroupClick: (String) -> Unit,
+    onAddGroupClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .background(BackgroundLight),
+        contentPadding = PaddingValues(vertical = 8.dp)
+    ) {
+        items(groups.size) { index ->
+            GroupCard(
+                group = groups[index],
+                onClick = { onGroupClick(groups[index].id) }
+            )
+        }
+
+        if(groups.isEmpty()){
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+                EmptyStateCard(onAddGroupClick = onAddGroupClick)
+            }
+        }
+    }
+}
+
+@Composable
 fun FriendsScreenContent(
     friends: List<Friend>,
     onFriendClick: () -> Unit,
@@ -261,27 +289,13 @@ fun ActivityScreenContent(
 ) {
 
     val activities = expenses.take(6).mapIndexed { index, expense ->
-        val (iconRes, iconBgColor) = when (expense.category) {
-            ExpenseCategory.FLIGHT -> R.drawable.ic_wallet to Color(0xFF64B5F6)
-            ExpenseCategory.FOOD -> R.drawable.ic_wallet to Color(0xFFFF9800)
-            ExpenseCategory.SHOPPING -> R.drawable.ic_wallet to Color(0xFF4CAF50)
-            ExpenseCategory.MOVIE -> R.drawable.ic_wallet to Color(0xFF9C27B0)
-        }
+        val iconRes = R.drawable.ic_wallet
+        val iconBgColor = Color(0xFF64B5F6)
+        val groupName = expense.groupId.ifBlank { "Group ${index + 1}" }
+        val date = "Today"
 
-        val groupName = when (index % 3) {
-            0 -> "Goa Trip"
-            1 -> "Apartment Rent"
-            else -> "Weekend Dinner"
-        }
 
-        val date = when (index) {
-            0 -> "Today"
-            1 -> "Yesterday"
-            2 -> "2 days ago"
-            3 -> "3 days ago"
-            4 -> "4 days ago"
-            else -> "5 days ago"
-        }
+
 
         ActivityItem(
             icon = iconRes,
@@ -318,38 +332,24 @@ fun HomeScreen(
     onOpenFriends: () -> Unit,
     onOpenActivity: () -> Unit,
     onOpenProfile: () -> Unit,
-    groupViewModel: GroupViewModel = hiltViewModel()
+    modifier: Modifier = Modifier
 ) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
-    val groupState by groupViewModel.state.collectAsState()
-
-    // Get userId directly from FirebaseAuth - this is the most reliable way
-    val userId = remember { FirebaseAuth.getInstance().currentUser?.uid ?: "" }
-
-    // Load groups when component mounts or userId changes
-    LaunchedEffect(userId) {
-        if (userId.isNotEmpty()) {
-            groupViewModel.handleIntent(GroupIntent.LoadGroups(userId))
-        }
-    }
 
     Scaffold(
-        modifier = Modifier,
+        modifier = modifier,
         containerColor = Color.White,
         floatingActionButton = {
-            // Only show FAB for Friends and Activity tabs
-            if (selectedTabIndex != 0) {
-                FloatingActionButton(
-                    onClick = {},
-                    containerColor = SplitBuddyBlue,
-                    contentColor = Color.White
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = "Add Group",
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
+            FloatingActionButton(
+                onClick = onOpenAddGroup,
+                containerColor = SplitBuddyBlue,
+                contentColor = Color.White
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Add Group",
+                    modifier = Modifier.size(28.dp)
+                )
             }
         }
     ) { paddingValues ->
@@ -365,22 +365,17 @@ fun HomeScreen(
             )
 
             when (selectedTabIndex) {
-                0 -> {
-                    // Use the GroupScreenContent
-                    GroupScreenContent(
-                        state = groupState,
-                        onAddGroupClick = onOpenAddGroup,
-                        onDeleteGroupClick = { groupId ->
-                            groupViewModel.handleIntent(GroupIntent.DeleteGroup(groupId))
-                        }
-                    )
-                }
+                0 -> GroupsScreenContent(
+                    groups = sampleGroups,
+                    onGroupClick = onOpenGroup,
+                    onAddGroupClick = onOpenAddGroup
+                )
                 1 -> FriendsScreenContent(
                     friends = sampleFriends,
                     onFriendClick = onOpenFriends
                 )
                 2 -> ActivityScreenContent(
-                    expenses = sampleExpenses,
+                    expenses = dummyExpenses,
                     onExpenseClick = onOpenActivity
                 )
             }
