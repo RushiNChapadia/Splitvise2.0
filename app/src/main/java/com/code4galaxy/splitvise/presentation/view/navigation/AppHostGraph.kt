@@ -105,19 +105,19 @@ fun SplitBuddyNavHost(
                 })
             }
 
-            // Friends list and add friend
-            composable(MainScreen.Friends.route) {
-                FriendsScreen(
-                    onAddFriend = { navController.navigate(MainScreen.AddFriend.route) },
-                    onSettleUp = { friendId ->
-                        navController.navigate(
-                            MainScreen.SettleUp.createRoute(
-                                friendId
+                // Friends list and add friend
+                composable(MainScreen.Friends.route) {
+                    FriendsScreen(
+                        onAddFriend = { navController.navigate(MainScreen.AddFriend.route) },
+                        onSettleUp = { friendId ->
+                            navController.navigate(
+                                MainScreen.SettleUp.createRoute(
+                                    friendId
+                                )
                             )
-                        )
-                    }
-                )
-            }
+                        }
+                    )
+                }
 
             composable(MainScreen.AddFriend.route) {
                 AddFriendScreen(onSaved = { navController.popBackStack() })

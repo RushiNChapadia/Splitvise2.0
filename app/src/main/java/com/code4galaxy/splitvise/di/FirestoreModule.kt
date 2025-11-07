@@ -22,4 +22,6 @@ object FirestoreModule {
     fun getFireAuth(): FirebaseAuth{
         return FirebaseAuth.getInstance()
     }
+
+
 }
