@@ -7,7 +7,6 @@ import com.code4galaxy.splitvise.data.datamodel.GroupDto
 import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.data.repository.FirestoreGroupRepository
-import com.google.firebase.firestore.auth.User
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -65,7 +64,6 @@ class GroupDetailsViewModel @Inject constructor(
                 )
             )
         }
-
     }
 }
 

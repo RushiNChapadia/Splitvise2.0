@@ -17,6 +17,7 @@ abstract class RepositoryModule {
     @Singleton
     abstract fun bindFirestoreExpenseRepository(firestoreExpenseRepository: FirestoreExpenseRepository): ExpenseRepository
 
+
     @Binds
     @Singleton
     abstract fun bindFirestoreGroupRepository(firestoreGroupRepository: FirestoreGroupRepository): GroupRepository
