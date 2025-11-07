@@ -2,6 +2,7 @@ package com.code4galaxy.splitvise.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.code4galaxy.splitvise.domain.usecase.UserPreferencesManager
 import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
 import com.code4galaxy.splitvise.presentation.view.state.AuthState
@@ -15,9 +16,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val auth: FirebaseAuth
-)  : ViewModel() {
-
+    private val auth: FirebaseAuth,
+    private val userPrefs: UserPreferencesManager
+) : ViewModel() {
 
     private val _state = MutableStateFlow(AuthState())
     val state: StateFlow<AuthState> = _state
@@ -45,6 +46,9 @@ class AuthViewModel @Inject constructor(
                             result = AuthResult.Success(user),
                             user = user
                         )
+                        viewModelScope.launch {
+                            user?.uid?.let { userPrefs.saveUserSession(it) }
+                        }
                     } else {
                         _state.value = AuthState(
                             result = AuthResult.Error(
@@ -69,6 +73,9 @@ class AuthViewModel @Inject constructor(
                                 result = AuthResult.Success(currentUser),
                                 user = currentUser
                             )
+                            viewModelScope.launch {
+                                userPrefs.saveUserSession(currentUser.uid)
+                            }
                         } else {
                             _state.value =
                                 AuthState(result = AuthResult.Error("Please verify your email first"))
@@ -91,9 +98,12 @@ class AuthViewModel @Inject constructor(
                 .addOnCompleteListener { task ->
                     if (task.isSuccessful) {
                         val newUser = auth.currentUser
-                        sendEmailVerification() // automatically send verification
+                        sendEmailVerification()
                         _state.value =
                             AuthState(result = AuthResult.Success(newUser), user = newUser)
+                        viewModelScope.launch {
+                            newUser?.uid?.let { userPrefs.saveUserSession(it) }
+                        }
                     } else {
                         _state.value = AuthState(
                             result = AuthResult.Error(
@@ -148,6 +158,9 @@ class AuthViewModel @Inject constructor(
 
     private fun logoutUser() {
         auth.signOut()
+        viewModelScope.launch {
+            userPrefs.clearUserSession()
+        }
         _state.value = AuthState(result = AuthResult.Idle, user = null)
     }
 }

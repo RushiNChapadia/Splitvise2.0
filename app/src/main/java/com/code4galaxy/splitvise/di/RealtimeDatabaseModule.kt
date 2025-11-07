@@ -1,6 +1,5 @@
 package com.code4galaxy.splitvise.di
 
-import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 import dagger.Module
 import dagger.Provides
@@ -18,11 +17,5 @@ object RealtimeDatabaseModule {
         val database = FirebaseDatabase.getInstance()
         database.setPersistenceEnabled(true)
         return database
-    }
-
-    @Provides
-    @Singleton
-    fun provideFirebaseAuth(): FirebaseAuth {
-        return FirebaseAuth.getInstance()
     }
 }
