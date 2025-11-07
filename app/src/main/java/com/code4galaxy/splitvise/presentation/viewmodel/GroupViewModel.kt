@@ -30,43 +30,39 @@ class GroupDetailsViewModel @Inject constructor(
         }*/
     }
 
-    private fun addGroup() {
-        viewModelScope.launch {
-            groupRepository.addGroup(
-                GroupDto(
-                    groupId = "1",
-                    groupName = "Test",
-                    createdBy = "Sid",
-                    createdAt = System.currentTimeMillis(),
-                    members = listOf(
-                        UserDto(
-                            userId = "1",
-                            name = "Sid",
-                            email = "si@exampl.com",
-                            phone = "123456",
-                            profileImage = "",
-                            totalOwe = 100.0,
-                            totalOwed = 50.0,
-                            emptyList()
-                        ),
-                        UserDto(
-                            userId = "2",
-                            name = "Sid2",
-                            email = "si2@exampl.com",
-                            phone = "12322456",
-                            profileImage = "",
-                            totalOwe = 100.0,
-                            totalOwed = 50.0,
-                            emptyList()
-                        ),
-                    ),
-                    totalBalance = 100.0,
-                    groupImage = ""
-                )
-            )
-        }
-
-    }
+//    private fun addGroup() {
+//        viewModelScope.launch {
+//            groupRepository.addGroup(
+//                GroupDto(
+//                    groupId = "1",
+//                    groupName = "Test",
+//                    createdBy = "Sid",
+//                    createdAt = System.currentTimeMillis(),
+//                    members = listOf(
+//                        UserDto(
+//                            userId = "1",
+//                            name = "Sid",
+//                            email = "si@exampl.com",
+//                            phone = "123456",
+//                            profileImage = "",
+//                            totalOwe = 100.0,
+//                            totalOwed = 50.0,
+//                            emptyList()
+//                        ),
+//                        UserDto(
+//                            userId = "2",
+//                            name = "Sid2",
+//                            email = "si2@exampl.com",
+//
+//                    ),
+//                    totalBalance = 100.0,
+//                    groupImage = ""
+//                )
+//            )
+//            )
+//        }
+//
+//    }
 }
 
 
