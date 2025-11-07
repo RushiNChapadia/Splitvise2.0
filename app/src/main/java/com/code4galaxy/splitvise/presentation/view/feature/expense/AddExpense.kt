@@ -438,7 +438,7 @@ fun AddExpenseScreen(
                 .fillMaxWidth()
                 .height(50.dp)
                 .constrainAs(saveExpenseBtnId) {
-                    bottom.linkTo(parent.bottom, margin = 15.dp)
+                    bottom.linkTo(parent.bottom, margin = 35.dp)
                 },
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color(0xFF00E676),
