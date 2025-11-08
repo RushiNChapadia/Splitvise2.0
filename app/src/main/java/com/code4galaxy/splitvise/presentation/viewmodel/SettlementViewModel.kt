@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.Settlement
-import com.code4galaxy.splitvise.domain.usecase.AddSettlementUseCase
-import com.code4galaxy.splitvise.domain.usecase.GetAllSettlementsUseCase
+import com.code4galaxy.splitvise.domain.usecase.expense.AddSettlementUseCase
+import com.code4galaxy.splitvise.domain.usecase.expense.GetAllSettlementsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

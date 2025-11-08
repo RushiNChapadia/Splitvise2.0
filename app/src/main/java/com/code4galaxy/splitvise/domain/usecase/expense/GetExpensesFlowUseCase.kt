@@ -1,4 +1,4 @@
-package com.code4galaxy.splitvise.domain.usecase
+package com.code4galaxy.splitvise.domain.usecase.expense
 
 import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.domain.ResultWrapper

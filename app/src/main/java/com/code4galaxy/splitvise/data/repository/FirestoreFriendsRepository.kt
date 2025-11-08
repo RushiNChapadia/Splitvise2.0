@@ -1,6 +1,8 @@
 package com.code4galaxy.splitvise.data.repository
 
+import com.code4galaxy.splitvise.data.datamodel.FriendDto
 import com.code4galaxy.splitvise.data.mapper.toDto
+import com.code4galaxy.splitvise.data.mapper.toFriend
 import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.repository.FriendsRepository
@@ -22,6 +24,23 @@ class FirestoreFriendsRepository @Inject constructor(
             if (dto.createdAt == null) dto.createdAt = friend.createdAt
             ref.set(dto).await()
             ResultWrapper.Success(Unit)
+        } catch (e: Exception) {
+            ResultWrapper.Error(e)
+        }
+    }
+
+    override suspend fun getFriends(userId: String): ResultWrapper<List<Friend>> {
+        return try {
+            val snapshot = friendsCollection()
+                .whereEqualTo("userId", userId)
+                .get()
+                .await()
+
+            val friends = snapshot.documents.mapNotNull { doc ->
+                doc.toObject(FriendDto::class.java)?.toFriend()
+            }
+
+            ResultWrapper.Success(friends)
         } catch (e: Exception) {
             ResultWrapper.Error(e)
         }

@@ -1,4 +1,4 @@
-package com.code4galaxy.splitvise.domain.usecase
+package com.code4galaxy.splitvise.domain.usecase.friend
 
 import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.domain.ResultWrapper

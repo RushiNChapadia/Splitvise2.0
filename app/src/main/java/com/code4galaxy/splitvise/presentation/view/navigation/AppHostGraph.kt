@@ -184,7 +184,6 @@ fun SplitBuddyNavHost(
 
             composable(MainScreen.CreateGroup.route) {
                 CreateGroupScreen(
-                    friends = emptyList(),
                     onBackClick = { navController.popBackStack() },
                     onGroupCreated = { navController.popBackStack() }
                 )

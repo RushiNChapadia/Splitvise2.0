@@ -18,20 +18,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.presentation.view.components.AppTextField
 import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
 import com.code4galaxy.splitvise.presentation.view.state.AddFriendState
 import com.code4galaxy.splitvise.presentation.view.state.FriendUiEvent
-import com.code4galaxy.splitvise.presentation.viewmodel.AddFriendViewModel
+import com.code4galaxy.splitvise.presentation.viewmodel.FriendViewModel
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 import java.util.UUID
+import com.code4galaxy.splitvise.R
 
 @Composable
 fun AddFriendScreen(
-    viewModel: AddFriendViewModel = hiltViewModel(),
+    viewModel: FriendViewModel = hiltViewModel(),
     onFriendAdded: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
@@ -61,6 +61,8 @@ fun AddFriendScreen(
                     Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 FriendUiEvent.FriendAdded ->
                     onFriendAdded()
+
+                FriendUiEvent.FriendsLoaded -> {}
             }
         }
     }
