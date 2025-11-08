@@ -6,7 +6,7 @@ import com.code4galaxy.splitvise.presentation.view.theme.RedOwe
 import kotlin.String
 
 data class Friend(
-    val id: String,
+    val id: String = "",
     val name: String,
     val email: String = "",
     val phone: String = "",

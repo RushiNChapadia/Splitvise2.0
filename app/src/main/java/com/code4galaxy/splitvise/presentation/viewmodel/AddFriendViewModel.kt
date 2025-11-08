@@ -38,17 +38,17 @@ class AddFriendViewModel @Inject constructor(
             for (intent in intents) {
                 when (intent) {
                     is AddFriendIntent.AddFriend -> {
-                        handleAddFriend(intent.friendId, intent.friend)
+                        handleAddFriend(intent.friend)
                     }
                 }
             }
         }
     }
 
-    private fun handleAddFriend(friendId: String, friend: Friend) {
+    private fun handleAddFriend(friend: Friend) {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, error = null) }
-            when (val res = addFriendUseCase(friendId, friend)) {
+            when (val res = addFriendUseCase(friend)) {
                 is ResultWrapper.Success -> {
                     _state.update { it.copy(isLoading = false) }
                     _events.send(FriendUiEvent.FriendAdded)

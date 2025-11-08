@@ -8,6 +8,6 @@ import javax.inject.Inject
 class AddFriendUseCase @Inject constructor(
     private val repo: FriendsRepository
 ) {
-    suspend operator fun invoke(friendId: String, friend: Friend): ResultWrapper<Unit> =
-        repo.addFriend(friendId, friend)
+    suspend operator fun invoke(friend: Friend): ResultWrapper<Unit> =
+        repo.addFriend(friend)
 }

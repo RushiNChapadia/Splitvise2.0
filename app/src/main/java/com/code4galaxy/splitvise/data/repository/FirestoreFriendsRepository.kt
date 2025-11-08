@@ -14,7 +14,7 @@ class FirestoreFriendsRepository @Inject constructor(
     private val firestore: FirebaseFirestore
 ) : FriendsRepository {
     private fun friendsCollection() = firestore.collection("friends")
-    override suspend fun addFriend(friendId: String, friend: Friend): ResultWrapper<Unit> {
+    override suspend fun addFriend(friend: Friend): ResultWrapper<Unit> {
         return try {
             val dto = friend.toDto()
             val ref = friendsCollection().document()
