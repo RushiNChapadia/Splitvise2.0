@@ -82,13 +82,13 @@ fun AddFriendScreen(
                 coroutineScope.launch {
                     val friendId = UUID.randomUUID().toString()
                     val newFriend = Friend(
-                        id = friendId,
+//                        id = friendId,
                         name = name,
                         email = email,
                         phone = phone,
                         userId = userId
                     )
-                    viewModel.intents.send(AddFriendIntent.AddFriend(friendId, newFriend))
+                    viewModel.intents.send(AddFriendIntent.AddFriend(newFriend))
                 }
             }
         },

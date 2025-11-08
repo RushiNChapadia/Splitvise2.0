@@ -4,5 +4,5 @@ import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.domain.ResultWrapper
 
 interface FriendsRepository {
-    suspend fun addFriend(friendId: String, friend: Friend): ResultWrapper<Unit>
+    suspend fun addFriend(friend: Friend): ResultWrapper<Unit>
 }
