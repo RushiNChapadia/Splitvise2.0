@@ -76,5 +76,4 @@ class FirestoreExpenseRepository @Inject constructor(
             ResultWrapper.Error(e)
         }
     }
-
 }

@@ -13,6 +13,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,6 +25,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.code4galaxy.splitvise.R
+import com.code4galaxy.splitvise.domain.ResultWrapper
+import com.code4galaxy.splitvise.presentation.viewmodel.Activities
+import com.code4galaxy.splitvise.presentation.viewmodel.ActivityViewModel
 
 
 data class ActivityItem(
@@ -34,7 +40,7 @@ data class ActivityItem(
     val iconBgColor: Color
 )
 
-
+// handle titles based on dates
 @Composable
 fun SectionTitle(title: String) {
     Text(
@@ -46,6 +52,54 @@ fun SectionTitle(title: String) {
     )
 }
 
+@Composable
+fun ActivityScreen(
+    viewModel: ActivityViewModel,
+    userId: String,
+    onOpenGroup: (String) -> Unit
+) {
+    // Collect state from ViewModel
+    val activityState by viewModel.activitiesState.collectAsState()
+
+    // Trigger fetching activities
+    LaunchedEffect(userId) {
+        viewModel.observeActivities(userId)
+    }
+
+    // Map Activities -> ActivityItem
+    val activityItems = when (activityState) {
+        is ResultWrapper.Loading -> emptyList<ActivityItem>() // need to  handle errors
+        is ResultWrapper.Error -> emptyList<ActivityItem>()
+        is ResultWrapper.Success -> {
+            (activityState as ResultWrapper.Success<List<Activities>>).data.map { activity ->
+                ActivityItem(
+                    icon = R.drawable.ic_wallet, // you can set different icons based on activity.type
+                    title = activity.message,
+                    subtitle = if (activity.groupId.isNotEmpty()) "Group: ${activity.groupId}" else "Personal",
+                    amount = "", // you can parse amount from message or add it to Activities model
+                    time = java.text.SimpleDateFormat("hh:mm a").format(java.util.Date(activity.createdAt)),
+                    amountColor = if (activity.type == "SETTLE_UP") Color(0xFF00A86B) else Color(0xFFD93025),
+                    iconBgColor = Color(0xFFE0E0E0)
+                )
+            }
+        }
+    }
+
+    // Optional: group by day (Today, Yesterday, older). For simplicity, showing as one list
+    LazyColumn(modifier = Modifier.fillMaxSize()) {
+        item {
+            Text(
+                text = "Activity",
+                fontWeight = FontWeight.Bold,
+                fontSize = 24.sp,
+                modifier = Modifier.padding(16.dp),
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
+
+        items(activityItems) { ActivityItemCard(it) }
+    }
+}
 
 @Composable
 fun ActivityItemCard(item: ActivityItem) {
@@ -115,85 +169,85 @@ fun ActivityItemCard(item: ActivityItem) {
 }
 
 
-@Composable
-fun ActivityScreen(onOpenGroup: (String) -> Unit) {
+//@Composable
+//fun ActivityScreen(onOpenGroup: (String) -> Unit) {
 
 
-    val todayItems = listOf(
-        ActivityItem(
-            R.drawable.ic_wallet,
-            "You added ₹500 for Lunch",
-            "Group: Goa Trip",
-            "+₹500.00",
-            "10:45 AM",
-            Color(0xFF00A86B),
-            Color(0xFFD9F9E7)
-        ),
-        ActivityItem(
-            R.drawable.ic_wallet,
-            "Ravi settled ₹200 with you",
-            "Settled up",
-            "+₹200.00",
-            "9:30 AM",
-            Color(0xFF00A86B),
-            Color(0xFFD9E4FF)
-        )
-    )
-
-    val yesterdayItems = listOf(
-        ActivityItem(
-            R.drawable.ic_wallet,
-            "You paid for 'Dinner'",
-            "Group: Friends Hangout",
-            "-₹1250.00",
-            "8:15 PM",
-            Color(0xFFD93025),
-            Color(0xFFFFE0E0)
-        )
-    )
-
-    val october15Items = listOf(
-        ActivityItem(
-            R.drawable.ic_wallet,
-            "You created the group 'Monthly Expenses'",
-            "Group creation",
-            "",
-            "Oct 15",
-            Color.Gray,
-            Color(0xFFD9E4FF)
-        ),
-        ActivityItem(
-            R.drawable.ic_wallet,
-            "You added Priya to 'Monthly Expenses'",
-            "Member added",
-            "",
-            "Oct 15",
-            Color.Gray,
-            Color(0xFFD9E4FF)
-        )
-    )
-
-
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
-        item {
-            Text(
-                text = "Activity",
-                fontWeight = FontWeight.Bold,
-                fontSize = 24.sp,
-                modifier = Modifier.padding(16.dp),
-                color = MaterialTheme.colorScheme.onBackground
-            )
-        }
-
-        item { SectionTitle("TODAY") }
-        items(todayItems) { ActivityItemCard(it) }
-
-        // Section: Yesterday
-        item { SectionTitle("YESTERDAY") }
-        items(yesterdayItems) { ActivityItemCard(it) }
-
-        // Section: Oct 15
-        item { SectionTitle("OCTOBER 15") }
-        items(october15Items) { ActivityItemCard(it) }
-    }
-}
+//    val todayItems = listOf(
+//        ActivityItem(
+//            R.drawable.ic_wallet,
+//            "You added ₹500 for Lunch",
+//            "Group: Goa Trip",
+//            "+₹500.00",
+//            "10:45 AM",
+//            Color(0xFF00A86B),
+//            Color(0xFFD9F9E7)
+//        ),
+//        ActivityItem(
+//            R.drawable.ic_wallet,
+//            "Ravi settled ₹200 with you",
+//            "Settled up",
+//            "+₹200.00",
+//            "9:30 AM",
+//            Color(0xFF00A86B),
+//            Color(0xFFD9E4FF)
+//        )
+//    )
+//
+//    val yesterdayItems = listOf(
+//        ActivityItem(
+//            R.drawable.ic_wallet,
+//            "You paid for 'Dinner'",
+//            "Group: Friends Hangout",
+//            "-₹1250.00",
+//            "8:15 PM",
+//            Color(0xFFD93025),
+//            Color(0xFFFFE0E0)
+//        )
+//    )
+//
+//    val october15Items = listOf(
+//        ActivityItem(
+//            R.drawable.ic_wallet,
+//            "You created the group 'Monthly Expenses'",
+//            "Group creation",
+//            "",
+//            "Oct 15",
+//            Color.Gray,
+//            Color(0xFFD9E4FF)
+//        ),
+//        ActivityItem(
+//            R.drawable.ic_wallet,
+//            "You added Priya to 'Monthly Expenses'",
+//            "Member added",
+//            "",
+//            "Oct 15",
+//            Color.Gray,
+//            Color(0xFFD9E4FF)
+//        )
+//    )
+//
+//
+//    LazyColumn(modifier = Modifier.fillMaxSize()) {
+//        item {
+//            Text(
+//                text = "Activity",
+//                fontWeight = FontWeight.Bold,
+//                fontSize = 24.sp,
+//                modifier = Modifier.padding(16.dp),
+//                color = MaterialTheme.colorScheme.onBackground
+//            )
+//        }
+//
+//        item { SectionTitle("TODAY") }
+//        items(todayItems) { ActivityItemCard(it) }
+//
+//        // Section: Yesterday
+//        item { SectionTitle("YESTERDAY") }
+//        items(yesterdayItems) { ActivityItemCard(it) }
+//
+//        // Section: Oct 15
+//        item { SectionTitle("OCTOBER 15") }
+//        items(october15Items) { ActivityItemCard(it) }
+//    }
+//}
