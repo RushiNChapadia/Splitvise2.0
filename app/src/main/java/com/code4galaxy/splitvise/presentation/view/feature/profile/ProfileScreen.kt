@@ -26,12 +26,13 @@ import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
 import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
 import com.code4galaxy.splitvise.presentation.viewmodel.UserViewModel
+import com.google.firebase.auth.FirebaseAuth
 
 @Composable
 fun ProfileScreen(
     onEdit: () -> Unit,
     onLogout: () -> Unit = {},
-    userId: String = "currentUserId")
+    )
 {
     var darkModeEnabled by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
@@ -41,17 +42,16 @@ fun ProfileScreen(
 
     val userViewModel: UserViewModel = hiltViewModel()
     val userState by userViewModel.userState.collectAsStateWithLifecycle()
+    val userData = state.userData
 
-    LaunchedEffect(userId) {
-        userViewModel.loadUser(userId)
+    LaunchedEffect(state.user?.uid) {
+        state.user?.uid?.let { uid ->
+            userViewModel.loadUser(uid)   // <-- important
+        }
     }
-
-    val user = when (userState) {
-        is ResultWrapper.Success -> (userState as ResultWrapper.Success).data
-        else -> null
-    }
-
-
+    val userFromAuth = state.userData
+    val userFromFlow = (userState as? ResultWrapper.Success)?.data
+    val displayUser = userFromAuth ?: userFromFlow
 
     // Handle logout state - only trigger when we explicitly logged out
     LaunchedEffect(state.result, hasLoggedOut) {
@@ -162,9 +162,9 @@ fun ProfileScreen(
 
         // UserDto info
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            Text(user?.name ?: "Loading...", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.Black)
-            Text(user?.email ?: "", fontSize = 14.sp, color = Color.Gray)
-            if (user?.isPremiumUser == true) {
+            Text(text = displayUser?.name ?: "Loading...", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+            Text(text = displayUser?.email ?: "", fontSize = 14.sp, color = Color.Gray)
+            if (displayUser?.isPremiumUser == true) {
                 Text("⭐ Premium User", color = Color(0xFFFFD700), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
         }

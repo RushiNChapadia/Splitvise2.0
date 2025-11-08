@@ -15,6 +15,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityScre
 import com.code4galaxy.splitvise.presentation.view.feature.expense.AddExpenseScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.SettleUpScreen
 import com.code4galaxy.splitvise.presentation.view.feature.friend.AddFriendScreen
+import com.code4galaxy.splitvise.presentation.view.feature.group.CreateGroupScreen
 import com.code4galaxy.splitvise.presentation.view.feature.home.HomeScreen
 import com.code4galaxy.splitvise.presentation.view.feature.login.LoginScreen
 import com.code4galaxy.splitvise.presentation.view.feature.register.SignupScreen
@@ -89,11 +90,11 @@ fun SplitBuddyNavHost(
             // Home / Groups list
             composable(MainScreen.Home.route) {
                 HomeScreen(
-                    onOpenGroup = { groupId ->
-                        navController.navigate(MainScreen.GroupDetails.createRoute(groupId))
-                    },
-                    onOpenAddGroup = { navController.navigate(MainScreen.AddExpense.route) },
-                    onOpenFriends = { navController.navigate(MainScreen.Friends.route) },
+                    onOpenGroup = { groupId -> navController.navigate(MainScreen.GroupDetails.createRoute(groupId)) },
+                    onOpenAddGroup = { navController.navigate(MainScreen.CreateGroup.route) },
+                    onOpenFriends = { },
+                    onOpenAddFriend = { navController.navigate(MainScreen.AddFriend.route) },
+                    onOpenSettleUp = { friendId -> navController.navigate(MainScreen.SettleUp.createRoute(friendId)) },
                     onOpenActivity = { navController.navigate(MainScreen.Activity.route) },
                     onOpenProfile = { navController.navigate(MainScreen.Profile.route) }
                 )
@@ -179,6 +180,14 @@ fun SplitBuddyNavHost(
             ) { backStackEntry ->
                 val friendId = backStackEntry.arguments?.getString("friendId") ?: ""
                 SettleUpScreen(friendId = friendId, onSettled = { navController.popBackStack() })
+            }
+
+            composable(MainScreen.CreateGroup.route) {
+                CreateGroupScreen(
+                    friends = emptyList(),
+                    onBackClick = { navController.popBackStack() },
+                    onGroupCreated = { navController.popBackStack() }
+                )
             }
         }
     }

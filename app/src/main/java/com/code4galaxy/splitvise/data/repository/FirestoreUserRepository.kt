@@ -43,8 +43,9 @@ class FirestoreUserRepository @Inject constructor(
                     trySend(ResultWrapper.Error(e))
                     return@addSnapshotListener
                 }
-                snapshot?.toObject(UserDto::class.java)?.let {
-                    trySend(ResultWrapper.Success(it))
+                val user = snapshot?.toObject(UserDto::class.java)
+                if (user != null) {
+                    trySend(ResultWrapper.Success(user))
                 }
             }
         awaitClose { listener.remove() }

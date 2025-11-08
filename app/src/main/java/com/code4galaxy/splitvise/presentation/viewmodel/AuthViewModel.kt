@@ -2,10 +2,12 @@ package com.code4galaxy.splitvise.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.repository.UserRepository
 import com.code4galaxy.splitvise.domain.usecase.UserPreferencesManager
 import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
+import com.code4galaxy.splitvise.presentation.view.state.AuthResult.*
 import com.code4galaxy.splitvise.presentation.view.state.AuthState
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
@@ -71,10 +73,28 @@ class AuthViewModel @Inject constructor(
                     if (task.isSuccessful) {
                         val currentUser = auth.currentUser
                         if (currentUser != null && currentUser.isEmailVerified) {
-                            _state.value = AuthState(
-                                result = AuthResult.Success(currentUser),
-                                user = currentUser
-                            )
+                            // 🔥 Fetch Firestore user profile
+                            viewModelScope.launch {
+                                when (val result = userRepository.getUser(currentUser.uid)) {
+                                    is ResultWrapper.Success -> {
+                                        _state.value = AuthState(
+                                            result = Success(currentUser),
+                                            user = currentUser,
+                                            userData = result.data,
+                                            // store Firestore data
+                                        )
+                                    }
+                                    is ResultWrapper.Error -> {
+                                        _state.value = AuthState(
+                                            result = Error("Failed to load user data: ${result.throwable.message}"),
+                                            user = currentUser
+                                        )
+                                    }
+
+                                    ResultWrapper.Loading -> TODO()
+                                }
+                            }
+
                             viewModelScope.launch {
                                 userPrefs.saveUserSession(currentUser.uid)
                             }
