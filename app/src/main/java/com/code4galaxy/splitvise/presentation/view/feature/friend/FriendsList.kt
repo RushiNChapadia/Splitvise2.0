@@ -88,7 +88,7 @@ fun FriendsScreen(onAddFriend: () -> Unit, onSettleUp: (String) -> Unit){
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { /* Add Friend */ },
+                onClick = { onAddFriend() },
                 containerColor = Color(0xFF4285F4)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add Friend", tint = Color.White)
