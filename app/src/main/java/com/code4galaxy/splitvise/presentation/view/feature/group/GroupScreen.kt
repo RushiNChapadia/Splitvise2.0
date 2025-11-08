@@ -1,6 +1,7 @@
 package com.code4galaxy.splitvise.presentation.view.feature.group
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,45 +18,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
-import com.code4galaxy.splitvise.data.datamodel.Friend
 import com.code4galaxy.splitvise.data.datamodel.GroupDto
-import com.code4galaxy.splitvise.data.datamodel.UserDto
-import com.code4galaxy.splitvise.presentation.view.intent.GroupIntent
 import com.code4galaxy.splitvise.presentation.view.state.GroupScreenState
 import com.code4galaxy.splitvise.presentation.view.state.GroupUiState
-import com.code4galaxy.splitvise.presentation.viewmodel.GroupViewModel
-import java.util.UUID
-
-@Composable
-fun GroupScreen(
-    viewModel: GroupViewModel = hiltViewModel(),
-    userId: String,
-    onNavigateToCreateGroup: () -> Unit
-) {
-    val state by viewModel.state.collectAsState()
-
-    LaunchedEffect(userId) {
-        viewModel.handleIntent(GroupIntent.LoadGroups(userId))
-    }
-
-    GroupScreenContent(
-        state = state,
-        onAddGroupClick = onNavigateToCreateGroup,
-        onDeleteGroupClick = { groupId ->
-            viewModel.handleIntent(GroupIntent.DeleteGroup(groupId))
-        }
-    )
-}
 
 @Composable
 fun GroupScreenContent(
     state: GroupScreenState,
     onAddGroupClick: () -> Unit,
-    onDeleteGroupClick: (String) -> Unit
+    onDeleteGroupClick: (String) -> Unit,
+    onOpenGroup: (String) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -123,7 +99,8 @@ fun GroupScreenContent(
                             items(groupsState.groups) { group ->
                                 GroupItem(
                                     group = group,
-                                    onDeleteClick = { onDeleteGroupClick(group.groupId) }
+                                    onDeleteClick = { onDeleteGroupClick(group.groupId) },
+                                    onOpenGroup = { onOpenGroup(group.groupId) }
                                 )
                             }
                             item {
@@ -185,7 +162,7 @@ fun EmptyGroupsState(
             text = "Create your first group and start\nsplitting expenses with friends",
             fontSize = 14.sp,
             color = Color.Gray,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            textAlign = TextAlign.Center,
             lineHeight = 20.sp
         )
 
@@ -235,7 +212,7 @@ fun ErrorState(
             text = message,
             fontSize = 16.sp,
             color = Color.Red,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
     }
 }
@@ -243,10 +220,13 @@ fun ErrorState(
 @Composable
 fun GroupItem(
     group: GroupDto,
-    onDeleteClick: () -> Unit
+    onDeleteClick: () -> Unit,
+    onOpenGroup: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onOpenGroup() },
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         shape = RoundedCornerShape(12.dp)
@@ -313,65 +293,6 @@ fun GroupItem(
     }
 }
 
-private val fakeGroupsList = listOf(
-    GroupDto(
-        groupId = "1",
-        groupName = "Roommates",
-        createdBy = "user1",
-        createdAt = 0L,
-        members = listOf(
-            UserDto(
-                userId = "0",
-                name = "Sid",
-                email = "sid@example",
-                phone = "1234567890",
-                profileImage = "",
-                totalOwe = 100.0,
-                totalOwed = 50.0,
-                friends = listOf(
-                    Friend(
-                        name = "Friend",
-                        imageUrl = "",
-                        statusText = "Owes",
-                        amount = "10.0",
-                        statusColor = Color.Red
-                    )
-                )
-            )
-        )
-    ),
-    GroupDto(
-        groupId = "2",
-        groupName = "Weekend Trip",
-        createdBy = "user1",
-        createdAt = 0L,
-        members = listOf(
-            UserDto(
-                userId = "1",
-                name = "John",
-                email = "john@example",
-                phone = "1234567890",
-                profileImage = "",
-                totalOwe = 200.0,
-                totalOwed = 150.0,
-                friends = emptyList()
-            )
-        )
-    )
-)
-
-@Preview(name = "Success with Data", showBackground = true)
-@Composable
-private fun GroupScreenPreview_Success() {
-    GroupScreenContent(
-        state = GroupScreenState(
-            groupsState = GroupUiState.Success(fakeGroupsList)
-        ),
-        onAddGroupClick = {},
-        onDeleteGroupClick = {}
-    )
-}
-
 @Preview(name = "Loading State", showBackground = true)
 @Composable
 private fun GroupScreenPreview_Loading() {
@@ -380,7 +301,8 @@ private fun GroupScreenPreview_Loading() {
             groupsState = GroupUiState.Loading
         ),
         onAddGroupClick = {},
-        onDeleteGroupClick = {}
+        onDeleteGroupClick = {},
+        onOpenGroup = {}
     )
 }
 
@@ -392,7 +314,8 @@ private fun GroupScreenPreview_Empty() {
             groupsState = GroupUiState.Success(emptyList())
         ),
         onAddGroupClick = {},
-        onDeleteGroupClick = {}
+        onDeleteGroupClick = {},
+        onOpenGroup = {}
     )
 }
 
@@ -404,6 +327,7 @@ private fun GroupScreenPreview_Error() {
             groupsState = GroupUiState.Error("Failed to load groups. Please try again.")
         ),
         onAddGroupClick = {},
-        onDeleteGroupClick = {}
+        onDeleteGroupClick = {},
+        onOpenGroup = {}
     )
 }

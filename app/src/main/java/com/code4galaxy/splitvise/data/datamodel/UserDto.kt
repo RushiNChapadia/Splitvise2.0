@@ -7,5 +7,9 @@ data class UserDto(
     val name: String = "",
     val email: String = "",
     val profileImage: String = "",
-    val isPremiumUser: Boolean = false
+    val isPremiumUser: Boolean = false,
+    val phone: String = "",
+    val totalOwe: Double = 0.0,
+    val totalOwed: Double = 0.0,
+    val friends: List<Friend>? = null
 )

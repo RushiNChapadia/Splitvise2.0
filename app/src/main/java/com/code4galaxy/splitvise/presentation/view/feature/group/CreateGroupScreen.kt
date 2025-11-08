@@ -23,11 +23,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.code4galaxy.splitvise.data.datamodel.Friend
 import com.code4galaxy.splitvise.data.datamodel.GroupDto
 import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.presentation.view.intent.GroupIntent
+import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
 import com.code4galaxy.splitvise.presentation.viewmodel.GroupViewModel
+import com.google.firebase.auth.FirebaseAuth
 import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,14 +38,14 @@ fun CreateGroupScreen(
     onBackClick: () -> Unit,
     onGroupCreated: () -> Unit,
     viewModel: GroupViewModel = hiltViewModel(),
-    authViewModel: com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel = hiltViewModel()
+    authViewModel: AuthViewModel = hiltViewModel()
 ) {
     var groupName by remember { mutableStateOf("") }
     var selectedFriends by remember { mutableStateOf<Set<String>>(emptySet()) }
     val state by viewModel.state.collectAsState()
     val authState by authViewModel.state.collectAsState()
 
-    val userId = authState.user?.uid ?: ""
+    val userId = remember { FirebaseAuth.getInstance().currentUser?.uid ?: "" }
 
     LaunchedEffect(state.isAddingGroup) {
         if (!state.isAddingGroup && !state.showAddDialog && groupName.isNotEmpty()) {
