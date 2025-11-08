@@ -21,7 +21,10 @@ val Green= Color(0xFF66BB6A)
 // Primary secondary color -> Trishala
 
 val SplitBuddyBlue = Color(0xFF007AFF)
-val TabBackgroundColor = Color(0xFFE8E8E8)
+val TabBackgroundColor = Color(0xFFE8F5E9)
+val SelectedTabColor = Color(0xFF00E676)
+val UnselectedTabColor = Color.Transparent
+val UnselectedTextColor = Color(0xFF4B9965)
 val GreenOwed = Color(0xFF4CAF50)
 val RedOwe = Color(0xFFF44336)
 val BackgroundLight = Color(0xFFF5F5F5)

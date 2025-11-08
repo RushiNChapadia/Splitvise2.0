@@ -64,19 +64,12 @@ fun SignupScreen(
             .padding(16.dp)
     ) {
         val (confirmPasswordField, btnSignUp, tvAccount) = createRefs()
-        val (tvBySigningUp, textCreateAccount, textGetStarted) = createRefs()
+        val (tvBySigningUp, textGetStarted) = createRefs()
         val (textRegisterDescription, nameField, emailField, passwordField) = createRefs()
-
-        TextRegisterCreateAccount(
-            modifier = Modifier.constrainAs(textCreateAccount) {
-                top.linkTo(parent.top)
-                centerHorizontallyTo(parent)
-            }
-        )
 
         TextRegisterGetStarted(
             modifier = Modifier.constrainAs(textGetStarted) {
-                top.linkTo(textCreateAccount.bottom, margin = 5.dp)
+                top.linkTo(parent.top, margin = 40.dp)
                 start.linkTo(parent.start)
             }
         )
@@ -168,17 +161,6 @@ fun SignupScreen(
             )
         }
     }
-}
-
-@Composable
-fun TextRegisterCreateAccount(modifier: Modifier) {
-    Text(
-        "Create Account",
-        fontSize = 18.sp,
-        color = Color.Black,
-        fontWeight = FontWeight.Bold,
-        modifier = modifier.padding(top = 10.dp)
-    )
 }
 
 @Composable

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
@@ -103,52 +104,8 @@ fun LoginScreen(
     ) {
         val (
             logo, title, subtitle, subText, emailLabel, emailField,
-            passwordLabel, passwordField, forgotText, loginButton, footerText,
-            googleButton
+            passwordLabel, passwordField, forgotText, loginButton, googleButton, footerText
         ) = createRefs()
-
-        Button(
-            onClick = {
-                val signInRequest = GetSignInIntentRequest.builder()
-                    .setServerClientId(CLIENT_KEY)
-                    .build()
-                Identity.getSignInClient(context)
-                    .getSignInIntent(signInRequest)
-                    .addOnSuccessListener { pendingIntent ->
-                        launcher.launch(
-                            IntentSenderRequest.Builder(pendingIntent.intentSender).build()
-                        )
-                    }
-                    .addOnFailureListener {
-                        Toast.makeText(context, "Google sign-in failed: ${it.message}", Toast.LENGTH_LONG).show()
-                    }
-            },
-            modifier = Modifier
-                .constrainAs(googleButton) {
-                    top.linkTo(loginButton.bottom, margin = 16.dp)
-                    start.linkTo(parent.start)
-                    end.linkTo(parent.end)
-                }
-                .height(55.dp),
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.White,
-                contentColor = Color.Black
-            ),
-            contentPadding = PaddingValues(horizontal = 12.dp)
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_logo),
-                contentDescription = "Google Icon",
-                tint = Color.Unspecified
-            )
-            Text(
-                text = "Continue with Google",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.padding(start = 8.dp)
-            )
-        }
 
         // logo
         Icon(
@@ -316,6 +273,52 @@ fun LoginScreen(
             )
         }
 
+        // Google sign-in button
+        Button(
+            onClick = {
+                val signInRequest = GetSignInIntentRequest.builder()
+                    .setServerClientId(CLIENT_KEY)
+                    .build()
+                Identity.getSignInClient(context)
+                    .getSignInIntent(signInRequest)
+                    .addOnSuccessListener { pendingIntent ->
+                        launcher.launch(
+                            IntentSenderRequest.Builder(pendingIntent.intentSender).build()
+                        )
+                    }
+                    .addOnFailureListener {
+                        Toast.makeText(context, "Google sign-in failed: ${it.message}", Toast.LENGTH_LONG).show()
+                    }
+            },
+            modifier = Modifier
+                .constrainAs(googleButton) {
+                    top.linkTo(loginButton.bottom, margin = 16.dp)
+                    start.linkTo(parent.start)
+                    end.linkTo(parent.end)
+                    width = Dimension.fillToConstraints
+                }
+                .height(55.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.White,
+                contentColor = Color.Black
+            ),
+            contentPadding = PaddingValues(horizontal = 12.dp)
+        ) {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_google),
+                contentDescription = "Google Icon",
+                tint = Color.Unspecified,
+                modifier = Modifier.size(24.dp)
+            )
+            Text(
+                text = "Continue with Google",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
+
         // footer
         Text(
             text = "Don't have an account? Sign up",
@@ -325,7 +328,7 @@ fun LoginScreen(
             modifier = Modifier
                 .clickable { onSignupClick() }
                 .constrainAs(footerText) {
-                    top.linkTo(loginButton.bottom, margin = 24.dp)
+                    top.linkTo(googleButton.bottom, margin = 24.dp)
                     start.linkTo(parent.start)
                     end.linkTo(parent.end)
                 }
