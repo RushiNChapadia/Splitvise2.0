@@ -36,9 +36,20 @@ fun AddFriendScreen(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
 
+
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
+
+
+    // Added The link to Contact Picker
+    // 👇 Add this here
+    val pickContact = rememberContactPicker { contact ->
+        name = contact.name
+        email = contact.email
+        phone = contact.phone
+    }
+
 
     val coroutineScope = rememberCoroutineScope()
 
@@ -79,7 +90,7 @@ fun AddFriendScreen(
             }
         },
         onImportClick = {
-//            viewModel.handleIntent(AddFriendIntent.ImportFromContacts)
+            pickContact()
         }
     )
 }
