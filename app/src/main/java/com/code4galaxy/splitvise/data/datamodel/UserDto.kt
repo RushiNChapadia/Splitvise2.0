@@ -1,6 +1,6 @@
 package com.code4galaxy.splitvise.data.datamodel
 
-import com.code4galaxy.splitvise.domain.Friend
+import com.code4galaxy.splitvise.domain.model.Friend
 
 data class UserDto(
     val userId: String = "",

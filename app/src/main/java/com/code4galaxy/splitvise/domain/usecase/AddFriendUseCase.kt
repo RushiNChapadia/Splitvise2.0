@@ -1,6 +1,6 @@
 package com.code4galaxy.splitvise.domain.usecase
 
-import com.code4galaxy.splitvise.domain.Friend
+import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.repository.FriendsRepository
 import javax.inject.Inject
