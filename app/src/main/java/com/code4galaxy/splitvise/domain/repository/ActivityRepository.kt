@@ -7,5 +7,5 @@ import kotlinx.coroutines.flow.Flow
 
 interface ActivityRepository {
     fun observeUserActivities (userId: String): Flow<ResultWrapper<List<Activities>>>
-    fun addActivity(userId: String): ResultWrapper<Unit>
+    suspend fun addActivity(userId: String, activity: Activities): ResultWrapper<Unit>
 }

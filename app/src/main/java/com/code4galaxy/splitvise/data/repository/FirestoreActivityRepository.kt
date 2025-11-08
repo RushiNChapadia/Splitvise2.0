@@ -5,9 +5,11 @@ import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.presentation.viewmodel.Activities
 import com.code4galaxy.splitvise.domain.repository.ActivityRepository
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
 class FirestoreActivityRepository @Inject constructor
@@ -15,16 +17,17 @@ class FirestoreActivityRepository @Inject constructor
     private val firestore: FirebaseFirestore
 ) : ActivityRepository {
 
+    private fun activitiesCollection(userId: String) =
+        firestore.collection("users").document(userId).collection("activities")
+
     override fun observeUserActivities(userId: String): Flow<ResultWrapper<List<Activities>>> =
         callbackFlow {
-            trySend(ResultWrapper.Loading) // initial
-            val db = FirebaseFirestore.getInstance()
-            Log.d("User Id",userId)
-            val registration = db.collection("activities")
-                .whereEqualTo("userId", userId) // fetch details of particular user
-                .orderBy("createdBy")
+            trySend(ResultWrapper.Loading)
+            Log.d("User Id", userId)
+            val registration = activitiesCollection(userId)
+                .orderBy("createdAt", Query.Direction.DESCENDING)
                 .addSnapshotListener { snapshot, error ->
-                    if (error != null) { //if error
+                    if (error != null) {
                         trySend(ResultWrapper.Error(error))
                         return@addSnapshotListener
                     }
@@ -33,37 +36,19 @@ class FirestoreActivityRepository @Inject constructor
                     } ?: emptyList()
                     trySend(ResultWrapper.Success(activities))
                 }
-            // cleanup to prevent leaks
-            awaitClose {
-                registration.remove()
-            }
+            awaitClose { registration.remove() }
         }
 
-    override fun addActivity(userId: String): ResultWrapper<Unit> {
+    override suspend fun addActivity(userId: String, activity: Activities): ResultWrapper<Unit> {
         return try {
-            val db = FirebaseFirestore.getInstance()
-            val activity = Activities(
-                activityId = "A001",
-                type = "ADD_EXPENSE",
-                message = "You added a new expense",
-                userId = "U123",
-                groupId = "G001"
-            )
-            db.collection("activities")
-                .document(activity.userId) // get the user document
-                .set(activity)  // add the activity data into db
-                .addOnSuccessListener { docRef ->
-                    Log.d("Firestore", "Added activity into DB")
-                }
-                .addOnFailureListener { e ->
-                    Log.e("Firestore", "Error adding document", e)
-                }
-
+            val ref = activitiesCollection(userId).document()
+            activity.activityId = ref.id
+            ref.set(activity).await()
+            ResultWrapper.Success(Unit)
         } catch (e: Exception) {
             ResultWrapper.Error(e)
-        } as ResultWrapper<Unit>
+        }
     }
-
 
 //    fun addDummyActivities(userId: String) {
 //        val db = FirebaseFirestore.getInstance()
