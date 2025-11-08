@@ -7,15 +7,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,7 +22,8 @@ import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.presentation.viewmodel.Activities
 import com.code4galaxy.splitvise.presentation.viewmodel.ActivityViewModel
-
+import java.text.SimpleDateFormat
+import java.util.*
 
 data class ActivityItem(
     @DrawableRes val icon: Int,
@@ -41,7 +35,6 @@ data class ActivityItem(
     val iconBgColor: Color
 )
 
-// handle titles based on dates
 @Composable
 fun SectionTitle(title: String) {
     Text(
@@ -53,56 +46,8 @@ fun SectionTitle(title: String) {
     )
 }
 
-//@Composable
-//fun ActivityScreen(
-//    onOpenGroup: (String) -> Unit
-//) {
-//    // Collect state from ViewModel
-////    val activityState by viewModel.activitiesState.collectAsState()
-//
-//    // Trigger fetching activities
-////    LaunchedEffect(userId) {
-////        viewModel.observeActivities(userId)
-////    }
-//
-//    // Map Activities -> ActivityItem
-////    val activityItems = when (activityState) {
-////        is ResultWrapper.Loading -> emptyList<ActivityItem>() // need to  handle errors
-////        is ResultWrapper.Error -> emptyList<ActivityItem>()
-////        is ResultWrapper.Success -> {
-////            (activityState as ResultWrapper.Success<List<Activities>>).data.map { activity ->
-////                ActivityItem(
-////                    icon = R.drawable.ic_wallet, // you can set different icons based on activity.type
-////                    title = activity.message,
-////                    subtitle = if (activity.groupId.isNotEmpty()) "Group: ${activity.groupId}" else "Personal",
-////                    amount = "", // you can parse amount from message or add it to Activities model
-////                    time = java.text.SimpleDateFormat("hh:mm a").format(java.util.Date(activity.createdAt)),
-////                    amountColor = if (activity.type == "SETTLE_UP") Color(0xFF00A86B) else Color(0xFFD93025),
-////                    iconBgColor = Color(0xFFE0E0E0)
-////                )
-////            }
-////        }
-////    }
-//
-//    // Optional: group by day (Today, Yesterday, older). For simplicity, showing as one list
-//    LazyColumn(modifier = Modifier.fillMaxSize()) {
-//        item {
-//            Text(
-//                text = "Activity",
-//                fontWeight = FontWeight.Bold,
-//                fontSize = 24.sp,
-//                modifier = Modifier.padding(16.dp),
-//                color = MaterialTheme.colorScheme.onBackground
-//            )
-//        }
-//
-////        items(activityItems) { ActivityItemCard(it) }
-//    }
-//}
-
 @Composable
-fun ActivityItemCard(
-    item: ActivityItem) {
+fun ActivityItemCard(item: ActivityItem) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -115,7 +60,6 @@ fun ActivityItemCard(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Circular icon background
             Box(
                 modifier = Modifier
                     .size(48.dp)
@@ -133,10 +77,7 @@ fun ActivityItemCard(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            // Title & subtitle text
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.title,
                     fontWeight = FontWeight.SemiBold,
@@ -149,9 +90,6 @@ fun ActivityItemCard(
                 )
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
-
-            // Amount & time text
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = item.amount,
@@ -168,16 +106,13 @@ fun ActivityItemCard(
     }
 }
 
-
 @Composable
 fun ActivityScreen(
     viewModel: ActivityViewModel = hiltViewModel(),
     onOpenGroup: (String) -> Unit
 ) {
-    // Collect state from ViewModel
     val activityState by viewModel.activitiesState.collectAsState()
 
-    // Load once when the screen opens
     LaunchedEffect(Unit) {
         viewModel.observeActivities("user123")
     }
@@ -201,6 +136,11 @@ fun ActivityScreen(
         is ResultWrapper.Success -> {
             val activities = (activityState as ResultWrapper.Success<List<Activities>>).data
 
+            // Sort and group by date
+            val grouped = activities.groupBy {
+                getDateGroup(it.createdAt)
+            }
+
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 item {
                     Text(
@@ -212,19 +152,81 @@ fun ActivityScreen(
                     )
                 }
 
-                items(activities) { activity ->
-                    val item = ActivityItem(
-                        icon = R.drawable.ic_wallet,
-                        title = activity.message,
-                        subtitle = "Group: ${activity.groupId}",
-                        amount = if (activity.type == "ADD_EXPENSE") "+₹500" else "",
-                        time = java.text.SimpleDateFormat("hh:mm a").format(java.util.Date(activity.createdAt)),
-                        amountColor = if (activity.type == "SETTLE_UP") Color(0xFF00A86B) else Color(0xFFD93025),
-                        iconBgColor = Color(0xFFD9F9E7)
-                    )
-                    ActivityItemCard(item)
+                grouped.forEach { (dateLabel, items) ->
+                    item { SectionTitle(dateLabel) }
+
+                    items(items) { activity ->
+                        val (icon, iconBg, amountColor, formattedAmount) = when (activity.type) {
+                            "ADD_EXPENSE" -> Triple(
+                                R.drawable.ic_wallet,
+                                Color(0xFFD75348),
+                                Color(0xFFD93025),
+                            )
+                            "SETTLE_UP" -> Triple(
+                                R.drawable.ic_wallet,
+                                Color(0xFF00A86B),
+                                Color(0xFF00A86B),
+                            )
+                            "JOINED_GROUP" -> Triple(
+                                R.drawable.outline_person_add_24,
+                                Color(0xFFFFA500),
+                                Color.Gray,
+                            )
+                            else -> Triple(
+                                R.drawable.ic_wallet,
+                                Color(0xFF888888),
+                                Color.Gray,
+                            )
+                        }.let {
+                            val amountText = when (activity.type) {
+                                "SETTLE_UP" -> "200}"
+                                "ADD_EXPENSE" -> "90}"
+//                                 "SETTLE_UP" -> "+₹${activity.amount ?: "0"}"
+//                                "ADD_EXPENSE" -> "-₹${activity.amount ?: "0"}"
+                                else -> ""
+                            }
+                            listOf(it.first, it.second, it.third, amountText)
+                        }
+
+                        val item = ActivityItem(
+                            icon = icon as Int,
+                            title = activity.message,
+                            subtitle = "Group: ${activity.groupId}",
+                            amount = formattedAmount as String,
+                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                            amountColor = amountColor as Color,
+                            iconBgColor = iconBg as Color
+                        )
+
+                        ActivityItemCard(item)
+                    }
                 }
             }
         }
     }
+}
+
+/** function for "Today", "Yesterday", or date */
+private fun getDateGroup(timestamp: Long): String {
+    val cal = Calendar.getInstance()
+    val today = Calendar.getInstance()
+    cal.timeInMillis = timestamp
+
+    return when {
+        isSameDay(cal, today) -> "Today"
+        isYesterday(cal, today) -> "Yesterday"
+        else -> SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(cal.time)
+    }
+}
+
+private fun isSameDay(cal1: Calendar, cal2: Calendar): Boolean {
+    return cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR) &&
+            cal1.get(Calendar.DAY_OF_YEAR) == cal2.get(Calendar.DAY_OF_YEAR)
+}
+
+private fun isYesterday(cal1: Calendar, today: Calendar): Boolean {
+    today.add(Calendar.DAY_OF_YEAR, -1)
+    val result = isSameDay(cal1, today)
+    today.add(Calendar.DAY_OF_YEAR, 1)
+    return result
 }
