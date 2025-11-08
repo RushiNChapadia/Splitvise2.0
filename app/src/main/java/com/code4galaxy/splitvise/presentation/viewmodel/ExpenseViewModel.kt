@@ -5,8 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.domain.ParticipantShare
 import com.code4galaxy.splitvise.domain.ResultWrapper
-import com.code4galaxy.splitvise.domain.usecase.AddExpenseUseCase
-import com.code4galaxy.splitvise.domain.usecase.GetExpensesFlowUseCase
+import com.code4galaxy.splitvise.domain.usecase.expense.AddExpenseUseCase
+import com.code4galaxy.splitvise.domain.usecase.expense.GetExpensesFlowUseCase
 import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiEvent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiState

@@ -4,7 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.domain.ResultWrapper
-import com.code4galaxy.splitvise.domain.usecase.AddFriendUseCase
+import com.code4galaxy.splitvise.domain.usecase.friend.AddFriendUseCase
+import com.code4galaxy.splitvise.domain.usecase.friend.GetFriendsUseCase
 import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
 import com.code4galaxy.splitvise.presentation.view.state.AddFriendState
 import com.code4galaxy.splitvise.presentation.view.state.FriendUiEvent
@@ -18,8 +19,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class AddFriendViewModel @Inject constructor(
-    private val addFriendUseCase: AddFriendUseCase
+class FriendViewModel @Inject constructor(
+    private val addFriendUseCase: AddFriendUseCase,
+    private val getFriendsUseCase: GetFriendsUseCase
 ) : ViewModel() {
     private val _state = MutableStateFlow(AddFriendState())
     val state: StateFlow<AddFriendState> = _state
@@ -27,7 +29,7 @@ class AddFriendViewModel @Inject constructor(
     private val _events = Channel<FriendUiEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
-    val intents = Channel< AddFriendIntent>(Channel.UNLIMITED)
+    val intents = Channel<AddFriendIntent>(Channel.UNLIMITED)
 
     init {
         processIntents()
@@ -39,6 +41,9 @@ class AddFriendViewModel @Inject constructor(
                 when (intent) {
                     is AddFriendIntent.AddFriend -> {
                         handleAddFriend(intent.friend)
+                    }
+                    is AddFriendIntent.LoadFriends -> {
+                        handleLoadFriends(intent.userId)
                     }
                 }
             }
@@ -72,5 +77,34 @@ class AddFriendViewModel @Inject constructor(
         }
     }
 
+    private fun handleLoadFriends(userId: String) {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+            when (val res = getFriendsUseCase(userId)) {
+                is ResultWrapper.Success -> {
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            friends = res.data
+                        )
+                    }
+                    _events.send(FriendUiEvent.FriendsLoaded)
+                }
 
+                is ResultWrapper.Error -> {
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            error = res.throwable.message ?: "Error loading friends"
+                        )
+                    }
+                    _events.send(FriendUiEvent.ShowMessage(res.throwable.message ?: "Error"))
+                }
+
+                else -> {
+                    _state.update { it.copy(isLoading = false) }
+                }
+            }
+        }
+    }
 }
