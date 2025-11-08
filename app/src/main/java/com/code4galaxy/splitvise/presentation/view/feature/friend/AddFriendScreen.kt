@@ -19,12 +19,13 @@ import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
-import com.code4galaxy.splitvise.domain.Friend
+import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.presentation.view.components.AppTextField
 import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
 import com.code4galaxy.splitvise.presentation.view.state.AddFriendState
 import com.code4galaxy.splitvise.presentation.view.state.FriendUiEvent
 import com.code4galaxy.splitvise.presentation.viewmodel.AddFriendViewModel
+import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -53,7 +54,6 @@ fun AddFriendScreen(
 
     val coroutineScope = rememberCoroutineScope()
 
-    // Collect one-time UI events (Toast, Navigation, etc.)
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
             when (event) {
@@ -77,13 +77,16 @@ fun AddFriendScreen(
             if (name.isBlank() || email.isBlank()) {
                 Toast.makeText(context, "Please fill name and email", Toast.LENGTH_SHORT).show()
             } else {
+                val currentUser = FirebaseAuth.getInstance().currentUser
+                val userId = currentUser?.uid ?: ""
                 coroutineScope.launch {
                     val friendId = UUID.randomUUID().toString()
                     val newFriend = Friend(
                         id = friendId,
                         name = name,
                         email = email,
-                        phone = phone
+                        phone = phone,
+                        userId = userId
                     )
                     viewModel.intents.send(AddFriendIntent.AddFriend(friendId, newFriend))
                 }

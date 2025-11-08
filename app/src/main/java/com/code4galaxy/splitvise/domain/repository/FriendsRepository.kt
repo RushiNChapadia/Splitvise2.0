@@ -1,6 +1,6 @@
 package com.code4galaxy.splitvise.domain.repository
 
-import com.code4galaxy.splitvise.domain.Friend
+import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.domain.ResultWrapper
 
 interface FriendsRepository {

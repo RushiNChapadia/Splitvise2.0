@@ -1,5 +1,5 @@
 package com.code4galaxy.splitvise.presentation.view.state
-import com.code4galaxy.splitvise.domain.Friend
+import com.code4galaxy.splitvise.domain.model.Friend
 
 data class AddFriendState(
     val isLoading: Boolean = false,

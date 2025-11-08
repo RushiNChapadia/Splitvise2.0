@@ -2,7 +2,7 @@ package com.code4galaxy.splitvise.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.code4galaxy.splitvise.domain.Friend
+import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.usecase.AddFriendUseCase
 import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent

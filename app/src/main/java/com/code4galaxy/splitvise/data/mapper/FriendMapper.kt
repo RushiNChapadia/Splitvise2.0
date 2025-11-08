@@ -2,7 +2,7 @@ package com.code4galaxy.splitvise.data.mapper
 
 import androidx.compose.ui.graphics.Color
 import com.code4galaxy.splitvise.data.datamodel.FriendDto
-import com.code4galaxy.splitvise.domain.Friend
+import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.presentation.view.theme.GreenOwed
 import com.code4galaxy.splitvise.presentation.view.theme.RedOwe
 
@@ -29,7 +29,8 @@ fun FriendDto.toFriend(): Friend {
         imageUrl = profileImage,
         statusText = statusText,
         amount = netAmount,
-        statusColor = statusColor
+        statusColor = statusColor,
+        userId = userId
     )
 }
 
@@ -44,6 +45,7 @@ fun Friend.toDto(): FriendDto {
         phone = phone,
         profileImage = imageUrl,
         oweAmount = oweAmount,
-        owedAmount = owedAmount
+        owedAmount = owedAmount,
+        userId = userId
     )
 }

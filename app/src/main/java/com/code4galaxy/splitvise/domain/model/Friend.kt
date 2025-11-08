@@ -1,4 +1,4 @@
-package com.code4galaxy.splitvise.domain
+package com.code4galaxy.splitvise.domain.model
 
 import androidx.compose.ui.graphics.Color
 import com.code4galaxy.splitvise.presentation.view.theme.GreenOwed
@@ -14,6 +14,7 @@ data class Friend(
     val statusText: String = "settled up",
     val amount: Double = 0.00,
     val statusColor: Color = Color.Gray,
+    val userId: String = "",
     val createdAt: Long = System.currentTimeMillis()
 )
 
@@ -25,7 +26,8 @@ val sampleFriends = listOf(
         imageUrl = "",
         statusText = "owes you",
         amount = 300.00,
-        statusColor = GreenOwed
+        statusColor = GreenOwed,
+        userId = ""
     ),
     Friend(
         id = "2",
@@ -33,7 +35,8 @@ val sampleFriends = listOf(
         imageUrl = "",
         statusText = "you owe",
         amount = 150.00,
-        statusColor = RedOwe
+        statusColor = RedOwe,
+        userId = ""
     ),
     Friend(
         id = "3",
@@ -41,7 +44,8 @@ val sampleFriends = listOf(
         imageUrl = "",
         statusText = "settled up",
         amount = 0.00,
-        statusColor = Color.Gray
+        statusColor = Color.Gray,
+        userId = ""
     ),
     Friend(
         id = "4",
@@ -49,7 +53,8 @@ val sampleFriends = listOf(
         imageUrl = "",
         statusText = "owes you",
         amount = 200.00,
-        statusColor = GreenOwed
+        statusColor = GreenOwed,
+        userId = ""
     ),
     Friend(
         id = "5",
@@ -57,6 +62,7 @@ val sampleFriends = listOf(
         imageUrl = "",
         statusText = "you owe",
         amount = 450.00,
-        statusColor = RedOwe
+        statusColor = RedOwe,
+        userId = ""
     )
 )

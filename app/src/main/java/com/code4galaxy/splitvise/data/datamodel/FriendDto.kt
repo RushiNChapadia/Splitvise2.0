@@ -8,5 +8,6 @@ data class FriendDto(
     var profileImage: String = "",
     var oweAmount: Double = 0.0,
     var owedAmount: Double = 0.0,
+    var userId: String = "",
     var createdAt: Long? = null
 )
