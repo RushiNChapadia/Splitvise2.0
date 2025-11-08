@@ -13,6 +13,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.code4galaxy.splitvise.presentation.view.theme.SelectedTabColor
+import com.code4galaxy.splitvise.presentation.view.theme.UnselectedTabColor
+import com.code4galaxy.splitvise.presentation.view.theme.UnselectedTextColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -24,8 +27,8 @@ fun CustomPillTab(
 ) {
     Tab(
         modifier = modifier
-            .clip(RoundedCornerShape(TabTheme.cornerRadius))
-            .background(if (selected) TabTheme.selectedColor else Color.Transparent)
+            .clip(RoundedCornerShape(50.dp))
+            .background(if (selected) SelectedTabColor else UnselectedTabColor)
             .padding(2.dp),
         selected = selected,
         onClick = onClick,
@@ -34,18 +37,8 @@ fun CustomPillTab(
                 text = text,
                 fontSize = 14.sp,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (selected) TabTheme.textColor else TabTheme.unselectedTextColor
+                color = if (selected) Color.Black else UnselectedTextColor
             )
         }
     )
-}
-
-
-object TabTheme {
-    val backgroundColor = Color(0xFFE8E8E8)
-    val selectedColor = Color.White
-    val textColor = Color(0xFF007AFF)
-    val unselectedTextColor = Color.Gray
-    val cornerRadius = 50.dp
-    val tabHeight = 40.dp
 }

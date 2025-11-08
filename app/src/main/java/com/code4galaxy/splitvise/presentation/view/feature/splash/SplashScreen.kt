@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,9 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -53,16 +50,7 @@ fun SplashScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color(0xFFFFF5CC),
-                        Color(0xFFD6F8E5)
-                    ),
-                    start = Offset.Zero,
-                    end = Offset.Infinite
-                )
-            )
+            .background(Color.White)
     ) {
         Column(
             modifier = Modifier.align(Alignment.Center),
@@ -70,17 +58,16 @@ fun SplashScreen(
         ) {
             Box(
                 modifier = Modifier
-                    .size(100.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(Color(0xFFEFFAF3))
-                    .shadow(8.dp, RoundedCornerShape(28.dp)),
+                    .size(120.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFFE8F5E9)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_logo),
                     contentDescription = "App Logo",
                     tint = Color.Unspecified,
-                    modifier = Modifier.size(52.dp)
+                    modifier = Modifier.size(64.dp)
                 )
             }
 
@@ -88,9 +75,18 @@ fun SplashScreen(
 
             Text(
                 text = "SplitBuddy",
-                fontSize = 28.sp,
+                fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF1E2E3E)
+                color = Color.Black
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "Split smarter, together",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Normal,
+                color = Color(0xFF4B9965)
             )
         }
     }
