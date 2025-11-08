@@ -32,6 +32,7 @@ import com.code4galaxy.splitvise.domain.sampleExpenses
 import com.code4galaxy.splitvise.presentation.view.components.CustomPillTab
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItem
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItemCard
+import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityScreen
 import com.code4galaxy.splitvise.presentation.view.feature.friend.FriendCard
 import com.code4galaxy.splitvise.presentation.view.theme.*
 import com.code4galaxy.splitvise.presentation.viewmodel.GroupDetailsViewModel
@@ -386,9 +387,9 @@ fun HomeScreen(
                     friends = sampleFriends,
                     onFriendClick = onOpenFriends
                 )
-                2 -> ActivityScreenContent(
-                    expenses = sampleExpenses,
-                    onExpenseClick = onOpenActivity
+                2 -> ActivityScreen(
+                    viewModel = hiltViewModel(),
+                    onOpenGroup  = onOpenGroup
                 )
             }
         }

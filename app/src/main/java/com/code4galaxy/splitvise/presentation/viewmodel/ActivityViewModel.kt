@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.code4galaxy.splitvise.data.datamodel.GroupDto
@@ -14,15 +15,22 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class ActivityViewModel @Inject constructor(private val activityRepository: FirestoreActivityRepository): ViewModel() {
+class ActivityViewModel @Inject constructor(
+     private val activityRepository: FirestoreActivityRepository
+) : ViewModel() {
+
      val activitiesState = MutableStateFlow<ResultWrapper<List<Activities>>>(ResultWrapper.Loading)
 
      fun observeActivities(userId: String) {
           viewModelScope.launch {
-               activityRepository.observeUserActivities(userId)
-                    .collect { result ->
-                         activitiesState.value = result
-                    }
+               // First add dummy data
+//               activityRepository.addDummyActivities(userId)
+
+               // Then observe Firestore
+               activityRepository.observeUserActivities(userId).collect { result ->
+                    activitiesState.value = result
+                    Log.d("observe activities",result.toString())
+               }
           }
      }
 }
