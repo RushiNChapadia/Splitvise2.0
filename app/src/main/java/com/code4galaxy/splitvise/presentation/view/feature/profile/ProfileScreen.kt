@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.feature.profile
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -7,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -32,6 +34,7 @@ import com.google.firebase.auth.FirebaseAuth
 fun ProfileScreen(
     onEdit: () -> Unit,
     onLogout: () -> Unit = {},
+    onBack: () -> Unit = {}
     )
 {
     var darkModeEnabled by remember { mutableStateOf(false) }
@@ -142,12 +145,13 @@ fun ProfileScreen(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Icon(
-                imageVector = Icons.Default.ArrowBack,
-                contentDescription = "Back",
-                tint = Color.Black,
-                modifier = Modifier.size(28.dp)
-            )
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = Color.Black
+                )
+            }
             Spacer(modifier = Modifier.weight(1f))
             Text(
                 text = "Profile & Settings",
