@@ -1,10 +1,12 @@
 package com.code4galaxy.splitvise.di
 
+import com.code4galaxy.splitvise.data.repository.FirestoreActivityRepository
 import com.code4galaxy.splitvise.data.repository.FirestoreExpenseRepository
 import com.code4galaxy.splitvise.data.repository.FirestoreFriendsRepository
 import com.code4galaxy.splitvise.data.repository.FirestoreGroupRepository
 import com.code4galaxy.splitvise.data.repository.FirestoreSettlementRepository
 import com.code4galaxy.splitvise.data.repository.FirestoreUserRepository
+import com.code4galaxy.splitvise.domain.repository.ActivityRepository
 import com.code4galaxy.splitvise.domain.repository.ExpenseRepository
 import com.code4galaxy.splitvise.domain.repository.FriendsRepository
 import com.code4galaxy.splitvise.domain.repository.GroupRepository
@@ -24,6 +26,7 @@ abstract class RepositoryModule {
     abstract fun bindFirestoreExpenseRepository(
         firestoreExpenseRepository: FirestoreExpenseRepository
     ): ExpenseRepository
+
 
     @Binds
     @Singleton
@@ -48,4 +51,9 @@ abstract class RepositoryModule {
     abstract fun bindFirestoreUserRepository(
         firestoreUserRepository: FirestoreUserRepository
     ): UserRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFirestoreActivityRepository(firestoreActivityRepository: FirestoreActivityRepository): ActivityRepository
+
 }
