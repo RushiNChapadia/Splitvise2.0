@@ -64,7 +64,7 @@ fun GroupDetailsScreen(groupId: String = "Group Name", onAddExpense: () -> Unit,
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = {  },
+                onClick = {  onAddExpense() },
                 containerColor = Teal
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add Expense", tint = Color.White)

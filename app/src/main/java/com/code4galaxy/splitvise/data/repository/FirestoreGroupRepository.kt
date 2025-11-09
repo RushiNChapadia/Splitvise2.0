@@ -1,6 +1,8 @@
 package com.code4galaxy.splitvise.data.repository
 
+import com.code4galaxy.splitvise.data.datamodel.FriendDto
 import com.code4galaxy.splitvise.data.datamodel.GroupDto
+import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.repository.GroupRepository
 import com.google.firebase.firestore.FirebaseFirestore
@@ -62,4 +64,16 @@ class FirestoreGroupRepository @Inject constructor(
             ResultWrapper.Error(e)
         }
     }
+
+    override suspend fun getGroupMembers(groupId: String): List<UserDto> {
+        return try {
+            val snapshot = groupsCollection.document(groupId).get().await()
+            val group = snapshot.toObject(GroupDto::class.java)
+            group?.members ?: emptyList()
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+
 }

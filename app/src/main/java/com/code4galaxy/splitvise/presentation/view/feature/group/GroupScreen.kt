@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.code4galaxy.splitvise.data.datamodel.GroupDto
 import com.code4galaxy.splitvise.presentation.view.state.GroupScreenState
 import com.code4galaxy.splitvise.presentation.view.state.GroupUiState
+import com.code4galaxy.splitvise.presentation.view.theme.Teal
 
 @Composable
 fun GroupScreenContent(

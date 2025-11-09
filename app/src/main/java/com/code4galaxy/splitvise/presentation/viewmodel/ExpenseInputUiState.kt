@@ -5,5 +5,6 @@ data class ExpenseInputUiModel(
     val amount: Double = 0.0,
     val paidBy: String = "",
     val selectedPeople: List<String> = emptyList(),
-    val groupId: String = ""
+    val groupId: String = "",
+    val date: String = ""
 )

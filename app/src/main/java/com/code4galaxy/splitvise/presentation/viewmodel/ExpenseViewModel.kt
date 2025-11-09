@@ -2,14 +2,18 @@ package com.code4galaxy.splitvise.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.domain.ParticipantShare
 import com.code4galaxy.splitvise.domain.ResultWrapper
+import com.code4galaxy.splitvise.domain.repository.FriendsRepository
+import com.code4galaxy.splitvise.domain.repository.GroupRepository
 import com.code4galaxy.splitvise.domain.usecase.expense.AddExpenseUseCase
 import com.code4galaxy.splitvise.domain.usecase.expense.GetExpensesFlowUseCase
 import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiEvent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiState
+import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,11 +28,17 @@ import javax.inject.Inject
 @HiltViewModel
 class ExpenseViewModel @Inject constructor(
     private val getExpensesFlowUseCase: GetExpensesFlowUseCase,
-    private val addExpenseUseCase: AddExpenseUseCase
+    private val addExpenseUseCase: AddExpenseUseCase,
+    private val groupRepository: GroupRepository,
+    private val friendRepository: FriendsRepository,
+    private val auth: FirebaseAuth
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ExpenseUiState())
     val state: StateFlow<ExpenseUiState> = _state.asStateFlow()
+    private val _members = MutableStateFlow<List<UserDto>>(emptyList())
+    val members: StateFlow<List<UserDto>> = _members.asStateFlow()
+
 
     // UI events channel for one-shot events
     private val _events = Channel<ExpenseUiEvent>(Channel.BUFFERED)
@@ -143,6 +153,32 @@ class ExpenseViewModel @Inject constructor(
         }
     }
 
+    fun loadMembers(groupId: String?) {
+        viewModelScope.launch {
+            val userId = auth.currentUser?.uid ?: return@launch
+
+            val membersList = if (!groupId.isNullOrEmpty()) {
+
+                groupRepository.getGroupMembers(groupId)
+            } else {
+
+                when (val result = friendRepository.getFriends(userId)) {
+                    is ResultWrapper.Success -> {
+                        result.data.map { friend ->
+                            UserDto(
+                                userId = friend.userId,
+                                name = friend.name,
+                                email = friend.email
+                            )
+                        }
+                    }
+                    else -> emptyList()
+                }
+            }
+
+            _members.value = membersList
+        }
+    }
 
 
 }
