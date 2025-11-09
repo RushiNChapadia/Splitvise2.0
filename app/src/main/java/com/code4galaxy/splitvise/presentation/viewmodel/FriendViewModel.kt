@@ -77,9 +77,41 @@ class FriendViewModel @Inject constructor(
         }
     }
 
+//    private fun handleLoadFriends(userId: String) {
+//        viewModelScope.launch {
+//            _state.update { it.copy(isLoading = true, error = null) }
+//            when (val res = getFriendsUseCase(userId)) {
+//                is ResultWrapper.Success -> {
+//                    _state.update {
+//                        it.copy(
+//                            isLoading = false,
+//                            friends = res.data
+//                        )
+//                    }
+//                    _events.send(FriendUiEvent.FriendsLoaded)
+//                }
+//
+//                is ResultWrapper.Error -> {
+//                    _state.update {
+//                        it.copy(
+//                            isLoading = false,
+//                            error = res.throwable.message ?: "Error loading friends"
+//                        )
+//                    }
+//                    _events.send(FriendUiEvent.ShowMessage(res.throwable.message ?: "Error"))
+//                }
+//
+//                else -> {
+//                    _state.update { it.copy(isLoading = false) }
+//                }
+//            }
+//        }
+//    }
+
     private fun handleLoadFriends(userId: String) {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, error = null) }
+
             when (val res = getFriendsUseCase(userId)) {
                 is ResultWrapper.Success -> {
                     _state.update {
@@ -101,8 +133,8 @@ class FriendViewModel @Inject constructor(
                     _events.send(FriendUiEvent.ShowMessage(res.throwable.message ?: "Error"))
                 }
 
-                else -> {
-                    _state.update { it.copy(isLoading = false) }
+                is ResultWrapper.Loading -> {
+                    _state.update { it.copy(isLoading = true) }
                 }
             }
         }
