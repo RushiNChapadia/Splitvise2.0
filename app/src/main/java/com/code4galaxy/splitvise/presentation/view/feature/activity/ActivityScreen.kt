@@ -136,66 +136,74 @@ fun ActivityScreen(
         is ResultWrapper.Success -> {
             val activities = (activityState as ResultWrapper.Success<List<Activities>>).data
 
-            // Sort and group by date
-            val grouped = activities.groupBy {
-                getDateGroup(it.createdAt)
-            }
+            // Group activities by date label
+            val grouped = activities.groupBy { getDateGroup(it.createdAt) }
 
             LazyColumn(modifier = Modifier.fillMaxSize()) {
+
                 item {
                     Text(
                         text = "Activity",
                         fontWeight = FontWeight.Bold,
                         fontSize = 24.sp,
-                        modifier = Modifier.padding(16.dp),
-                        color = MaterialTheme.colorScheme.onBackground
+                        modifier = Modifier.padding(16.dp)
                     )
                 }
 
                 grouped.forEach { (dateLabel, items) ->
+
+                    // Section title for date
                     item { SectionTitle(dateLabel) }
 
                     items(items) { activity ->
-                        val (icon, iconBg, amountColor, formattedAmount) = when (activity.type) {
-                            "ADD_EXPENSE" -> Triple(
+
+                        val (iconRes, iconBgColor, amountText, amountColor) = when (activity.type) {
+                            "ADD_EXPENSE" -> listOf(
                                 R.drawable.ic_wallet,
                                 Color(0xFFD75348),
-                                Color(0xFFD93025),
+                                "250k",
+                                Color(0xFFD93025)
                             )
-                            "SETTLE_UP" -> Triple(
+                            "SETTLE_UP" -> listOf(
                                 R.drawable.ic_wallet,
                                 Color(0xFF00A86B),
-                                Color(0xFF00A86B),
+                                "-300k",
+                                Color(0xFF00A86B)
                             )
-                            "JOINED_GROUP" -> Triple(
+                            "JOINED_GROUP" -> listOf(
                                 R.drawable.outline_person_add_24,
                                 Color(0xFFFFA500),
-                                Color.Gray,
+                                "",
+                                Color.Gray
                             )
-                            else -> Triple(
+                            "CREATED_GROUP" -> listOf(
+                                R.drawable.outline_person_add_24,
+                                Color(0xFF00A0FF),
+                                "",
+                                Color.Gray
+                            )
+                            "ADDED_FRIEND" -> listOf(
+                                R.drawable.outline_person_24,
+                                Color(0xFFB74BFF),
+                                "",
+                                Color.Gray
+                            )
+                            else -> listOf(
                                 R.drawable.ic_wallet,
-                                Color(0xFF888888),
-                                Color.Gray,
+                                Color.LightGray,
+                                "",
+                                Color.Gray
                             )
-                        }.let {
-                            val amountText = when (activity.type) {
-                                "SETTLE_UP" -> "200}"
-                                "ADD_EXPENSE" -> "90}"
-//                                 "SETTLE_UP" -> "+₹${activity.amount ?: "0"}"
-//                                "ADD_EXPENSE" -> "-₹${activity.amount ?: "0"}"
-                                else -> ""
-                            }
-                            listOf(it.first, it.second, it.third, amountText)
                         }
 
                         val item = ActivityItem(
-                            icon = icon as Int,
+                            icon = iconRes as Int,
                             title = activity.message,
-                            subtitle = "Group: ${activity.groupId}",
-                            amount = formattedAmount as String,
+                            subtitle = if (activity.groupId.isNotEmpty()) "Group: ${activity.groupId}" else "",
+                            amount = amountText as String,
                             time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
                             amountColor = amountColor as Color,
-                            iconBgColor = iconBg as Color
+                            iconBgColor = iconBgColor as Color
                         )
 
                         ActivityItemCard(item)
@@ -206,7 +214,7 @@ fun ActivityScreen(
     }
 }
 
-/** function for "Today", "Yesterday", or date */
+/** --- Date grouping helpers --- */
 private fun getDateGroup(timestamp: Long): String {
     val cal = Calendar.getInstance()
     val today = Calendar.getInstance()
@@ -219,10 +227,9 @@ private fun getDateGroup(timestamp: Long): String {
     }
 }
 
-private fun isSameDay(cal1: Calendar, cal2: Calendar): Boolean {
-    return cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR) &&
+private fun isSameDay(cal1: Calendar, cal2: Calendar): Boolean =
+    cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR) &&
             cal1.get(Calendar.DAY_OF_YEAR) == cal2.get(Calendar.DAY_OF_YEAR)
-}
 
 private fun isYesterday(cal1: Calendar, today: Calendar): Boolean {
     today.add(Calendar.DAY_OF_YEAR, -1)
