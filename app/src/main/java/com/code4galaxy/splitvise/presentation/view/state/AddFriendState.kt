@@ -4,8 +4,8 @@ import com.code4galaxy.splitvise.domain.model.Friend
 
 data class AddFriendState(
     val isLoading: Boolean = false,
-    val friends: List<Friend> = emptyList(),
-    val error: String? = null
+    val error: String? = null,
+    val friends: List<Friend> = emptyList()
 )
 
 sealed class FriendUiEvent {

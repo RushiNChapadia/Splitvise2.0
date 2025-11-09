@@ -2,17 +2,9 @@ package com.code4galaxy.splitvise.presentation.view.feature.friend
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -20,45 +12,46 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SwapVert
-import androidx.compose.material3.Card
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.code4galaxy.splitvise.R
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.domain.model.Friend
+import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
+import com.code4galaxy.splitvise.presentation.viewmodel.FriendViewModel
 import com.code4galaxy.splitvise.presentation.view.theme.Teal
-
-
-val friends = listOf(
-    Friend("Jane", "", "","", "","Owes you", 22.00, Color(0xFF2ECC71),),
-    Friend("Mark", "", "","","","You owe", 15.50, Color(0xFFE74C3C),),
-    Friend("Sam", "", "","","","Settled up", 0.00, Color.Gray,),
-    Friend("Trisha", "", "","","","Owes you", 5.00, Color(0xFF2ECC71),)
-)
+import com.google.firebase.auth.FirebaseAuth
+import androidx.hilt.navigation.compose.hiltViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FriendsScreen(onAddFriend: () -> Unit, onSettleUp: (String) -> Unit){
+fun FriendsScreen(
+    onAddFriend: () -> Unit,
+    onSettleUp: (String) -> Unit,
+    viewModel: FriendViewModel = hiltViewModel()
+) {
+    val state by viewModel.state.collectAsState()
+    val userId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
+
+    // Search state
+    var searchQuery by remember { mutableStateOf("") }
+
+    // Load friends when userId becomes available
+    LaunchedEffect(userId) {
+        if (userId.isNotEmpty()) {
+            viewModel.intents.send(AddFriendIntent.LoadFriends(userId))
+        }
+    }
+
     Scaffold(
         containerColor = Color(0xFFF7F8FA),
         topBar = {
@@ -67,19 +60,19 @@ fun FriendsScreen(onAddFriend: () -> Unit, onSettleUp: (String) -> Unit){
                     Text(
                         text = "Friends",
                         fontSize = 20.sp,
-                        color= Color.White,
+                        color = Color.White,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { /* TODO */ }) {
+                    IconButton(onClick = { /* TODO: drawer or back action */ }) {
                         Icon(Icons.Default.Menu, contentDescription = "Menu")
                     }
                 },
                 actions = {
-                    IconButton(onClick = { /* TODO */ }) {
+                    IconButton(onClick = { /* TODO: sort functionality */ }) {
                         Icon(Icons.Default.SwapVert, contentDescription = "Sort")
                     }
                 },
@@ -95,31 +88,84 @@ fun FriendsScreen(onAddFriend: () -> Unit, onSettleUp: (String) -> Unit){
             }
         }
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            // Search Bar
-            OutlinedTextField(
-                value = "",
-                onValueChange = {},
-                placeholder = { Text("Search by name or email") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-            )
 
-            Spacer(modifier = Modifier.height(8.dp))
+        when {
+            state.isLoading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = Teal)
+                }
+            }
 
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                items(friends) { friend ->
-                    FriendCard(friend)
+            state.error != null -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = state.error ?: "Error loading friends",
+                        color = Color.Red,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+
+            state.friends.isEmpty() -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "No friends found.\nTap + to add a new friend!",
+                        textAlign = TextAlign.Center,
+                        color = Color.Gray
+                    )
+                }
+            }
+
+            else -> {
+                Column(
+                    modifier = Modifier
+                        .padding(padding)
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    // 🔍 Search Field
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        placeholder = { Text("Search by name or email") },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // 🔎 Filter friends dynamically
+                    val filteredFriends = state.friends.filter { friend ->
+                        friend.name.contains(searchQuery, ignoreCase = true) ||
+                                friend.email.contains(searchQuery, ignoreCase = true)
+                    }
+
+                    // 🧾 Display filtered list
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        items(filteredFriends) { friend ->
+                            FriendCard(friend)
+                        }
+                    }
                 }
             }
         }
@@ -134,13 +180,12 @@ fun FriendCard(friend: Friend) {
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
-        Row (
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             Image(
                 painter = painterResource(R.drawable.outline_person_24),
                 contentDescription = friend.name,
@@ -171,10 +216,4 @@ fun FriendCard(friend: Friend) {
             )
         }
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun FriendsScreenPreview() {
-    FriendsScreen( {}, {})
 }
