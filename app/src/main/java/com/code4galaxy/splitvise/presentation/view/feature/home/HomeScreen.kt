@@ -47,11 +47,7 @@ import com.code4galaxy.splitvise.presentation.view.theme.SplitBuddyBlue
 import com.code4galaxy.splitvise.presentation.view.theme.TabBackgroundColor
 import com.code4galaxy.splitvise.presentation.viewmodel.GroupViewModel
 import com.google.firebase.auth.FirebaseAuth
-import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItem
-import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItemCard
-import com.code4galaxy.splitvise.presentation.view.feature.friend.FriendCard
-import com.code4galaxy.splitvise.presentation.view.theme.*
-import com.code4galaxy.splitvise.presentation.viewmodel.GroupDetailsViewModel
+
 
 @Composable
 fun SplitBuddyHeader(

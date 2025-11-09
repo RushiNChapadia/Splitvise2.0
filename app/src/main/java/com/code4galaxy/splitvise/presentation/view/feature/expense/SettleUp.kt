@@ -320,7 +320,7 @@ fun SettleUpScreen(
                 PersonAvatar(
                     person = person.copy(isSelected = index == selectedPersonIndex),
                     onClick = { selectedPersonIndex = index },
-                    modifier = Modifier.weight(1f)
+//                    modifier = Modifier.weight(1f)
                 )
             }
 
