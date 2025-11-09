@@ -38,6 +38,8 @@ class ExpenseViewModel @Inject constructor(
     val state: StateFlow<ExpenseUiState> = _state.asStateFlow()
     private val _members = MutableStateFlow<List<UserDto>>(emptyList())
     val members: StateFlow<List<UserDto>> = _members.asStateFlow()
+    private val _groupName = MutableStateFlow("")
+    val groupName: StateFlow<String> = _groupName
 
 
     // UI events channel for one-shot events
@@ -177,6 +179,17 @@ class ExpenseViewModel @Inject constructor(
             }
 
             _members.value = membersList
+        }
+    }
+
+    fun loadGroupName(groupId: String) {
+        viewModelScope.launch {
+            val result = groupRepository.getGroupById(groupId)
+            if (result is ResultWrapper.Success && result.data != null) {
+                _groupName.value = result.data.groupName
+            } else {
+                _groupName.value = "Group"
+            }
         }
     }
 

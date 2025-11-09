@@ -23,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.code4galaxy.splitvise.data.datamodel.GroupDto
+import com.code4galaxy.splitvise.presentation.view.feature.expense.AddExpenseScreen
 import com.code4galaxy.splitvise.presentation.view.state.GroupScreenState
 import com.code4galaxy.splitvise.presentation.view.state.GroupUiState
 import com.code4galaxy.splitvise.presentation.view.theme.Teal
@@ -34,6 +35,15 @@ fun GroupScreenContent(
     onDeleteGroupClick: (String) -> Unit,
     onOpenGroup: (String) -> Unit
 ) {
+    var showAddExpense by remember { mutableStateOf(false) }
+    if (showAddExpense) {
+        AddExpenseScreen(
+            groupId = "",
+            onSaved = { showAddExpense = false }
+        )
+        return
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -72,6 +82,34 @@ fun GroupScreenContent(
                 )
             }
         }
+
+        // Add Expense Button
+        Button(
+            onClick = { showAddExpense = true },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .height(55.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF26C6DA), // tealish blue
+                contentColor = Color.White
+            ),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "Add Expense",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
 
         // Groups Content
         Box(
