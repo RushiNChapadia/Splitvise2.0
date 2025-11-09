@@ -9,6 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
+import com.code4galaxy.splitvise.presentation.view.MainActivity
 import com.code4galaxy.splitvise.presentation.view.feature.profile.ProfileScreen
 import com.code4galaxy.splitvise.presentation.view.feature.about.AboutScreen
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityScreen
@@ -135,6 +136,22 @@ fun SplitBuddyNavHost(
                         // Navigate back to auth and clear backstack
                         navController.navigate(RootRoute.Auth.route) {
                             popUpTo(RootRoute.Main.route) { inclusive = true }
+                        }
+                    },
+                    onBack = {
+                        val popped = navController.popBackStack()
+                        if (!popped) {
+                            // Fallback: land on Home even if Profile was opened directly
+                            navController.navigate(MainScreen.Home.route) {
+                                // Clear anything above Main graph start if needed
+                                popUpTo(RootRoute.Main.route) {
+                                    inclusive = false
+                                    saveState = true
+                                }
+                                // Make Home singleTop and restore state if it was in the back stack
+                                launchSingleTop = true
+                                restoreState = true
+                            }
                         }
                     }
                 )

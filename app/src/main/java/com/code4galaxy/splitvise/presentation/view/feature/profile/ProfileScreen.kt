@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.feature.profile
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -7,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -15,23 +17,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.code4galaxy.splitvise.di.UserPrefsEntryPoint
+import com.code4galaxy.splitvise.di.dataStore
 import com.code4galaxy.splitvise.domain.ResultWrapper
+import com.code4galaxy.splitvise.domain.usecase.UserPreferencesManager
 import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
 import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
+import com.code4galaxy.splitvise.presentation.viewmodel.ThemeViewModel
 import com.code4galaxy.splitvise.presentation.viewmodel.UserViewModel
 import com.google.firebase.auth.FirebaseAuth
+import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import dagger.hilt.android.qualifiers.ApplicationContext
 
 @Composable
 fun ProfileScreen(
     onEdit: () -> Unit,
     onLogout: () -> Unit = {},
+    onBack: () -> Unit = {}
     )
 {
     var darkModeEnabled by remember { mutableStateOf(false) }
@@ -46,7 +58,7 @@ fun ProfileScreen(
 
     LaunchedEffect(state.user?.uid) {
         state.user?.uid?.let { uid ->
-            userViewModel.loadUser(uid)   // <-- important
+            userViewModel.loadUser(uid)
         }
     }
     val userFromAuth = state.userData
@@ -59,6 +71,27 @@ fun ProfileScreen(
             onLogout()
         }
     }
+
+    val themeVm: ThemeViewModel = hiltViewModel()
+    val mode by themeVm.themeMode.collectAsStateWithLifecycle()   // "light"|"dark"|"system"
+    val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
+
+    // how the switch should appear
+    val isChecked = when (mode) {
+        "dark" -> true
+        "light" -> false
+        else -> systemDark // reflect device theme for "system"
+    }
+
+    val context = LocalContext.current
+    val userPreferencesManager = remember {
+        EntryPointAccessors.fromApplication(
+            context.applicationContext,
+            UserPrefsEntryPoint::class.java
+        ).userPreferencesManager()
+    }
+    val coroutineScope = rememberCoroutineScope()
+    val currency by userPreferencesManager.getCurrency().collectAsState(initial = "USD")
 
     // Logout Confirmation Dialog
     if (showLogoutDialog) {
@@ -142,12 +175,13 @@ fun ProfileScreen(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Icon(
-                imageVector = Icons.Default.ArrowBack,
-                contentDescription = "Back",
-                tint = Color.Black,
-                modifier = Modifier.size(28.dp)
-            )
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = Color.Black
+                )
+            }
             Spacer(modifier = Modifier.weight(1f))
             Text(
                 text = "Profile & Settings",
@@ -187,7 +221,57 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 SettingRow(Icons.Default.Person, "Edit Profile", onClick = onEdit)
-                SettingRow(Icons.Default.CreditCard, "Payment Methods")
+
+
+                // Currency Selector
+                var expanded by remember { mutableStateOf(false) }
+                val currencies = listOf("INR", "USD", "JPY", "EUR")
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 12.dp)
+                        .clickable { expanded = true }
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.CurrencyExchange,
+                            contentDescription = null,
+                            tint = Color(0xFF4CAF50),
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Text(text = "Currency", color = Color.Black, fontSize = 16.sp)
+                    }
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(currency, color = Color.Gray, fontSize = 16.sp)
+                        Icon(
+                            imageVector = Icons.Default.ArrowDropDown,
+                            contentDescription = null,
+                            tint = Color.Gray
+                        )
+                        DropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false }
+                        ) {
+                            currencies.forEach { curr ->
+                                DropdownMenuItem(
+                                    text = { Text(curr) },
+                                    onClick = {
+                                        coroutineScope.launch {
+                                            userPreferencesManager.setCurrency(curr)
+                                        }
+                                        expanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
+
                 SettingRow(Icons.Default.Security, "Security")
             }
         }
@@ -212,8 +296,11 @@ fun ProfileScreen(
                 SettingRow(Icons.Default.Notifications, "Notifications")
                 SettingRow(Icons.Default.DarkMode, "Dark Mode") {
                     Switch(
-                        checked = darkModeEnabled,
-                        onCheckedChange = { darkModeEnabled = it },
+                        checked = isChecked,
+                        onCheckedChange = { checked ->
+                            // simple toggle between light and dark (you can add a 'Follow system' row separately)
+                            themeVm.setTheme(if (checked) "dark" else "light")
+                        },
                         colors = SwitchDefaults.colors(checkedTrackColor = Color(0xFF4CAF50))
                     )
                 }
