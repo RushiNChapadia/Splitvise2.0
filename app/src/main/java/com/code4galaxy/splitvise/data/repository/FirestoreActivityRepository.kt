@@ -3,7 +3,7 @@ package com.code4galaxy.splitvise.data.repository
 import android.util.Log
 import com.code4galaxy.splitvise.data.datamodel.ExpenseDto
 import com.code4galaxy.splitvise.domain.ResultWrapper
-import com.code4galaxy.splitvise.presentation.viewmodel.Activities
+import com.code4galaxy.splitvise.data.datamodel.Activities
 import com.code4galaxy.splitvise.domain.repository.ActivityRepository
 import com.google.firebase.firestore.*
 import kotlinx.coroutines.CoroutineScope

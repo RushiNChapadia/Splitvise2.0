@@ -21,7 +21,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.presentation.view.intent.ActivityIntent
-import com.code4galaxy.splitvise.presentation.viewmodel.Activities
+import com.code4galaxy.splitvise.data.datamodel.Activities
 import com.code4galaxy.splitvise.presentation.viewmodel.ActivityViewModel
 import java.text.SimpleDateFormat
 import java.util.*

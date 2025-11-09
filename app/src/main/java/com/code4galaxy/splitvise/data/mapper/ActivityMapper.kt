@@ -1,6 +1,6 @@
 package com.code4galaxy.splitvise.data.mapper
 
-import com.code4galaxy.splitvise.presentation.viewmodel.Activities
+import com.code4galaxy.splitvise.data.datamodel.Activities
 import com.code4galaxy.splitvise.data.datamodel.ActivityDto
 
 fun ActivityDto.toDomain(): Activities {

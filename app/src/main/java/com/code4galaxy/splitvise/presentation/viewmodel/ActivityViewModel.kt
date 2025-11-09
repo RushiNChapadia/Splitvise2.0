@@ -3,6 +3,7 @@ package com.code4galaxy.splitvise.presentation.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.code4galaxy.splitvise.data.datamodel.Activities
 import com.code4galaxy.splitvise.data.datamodel.ExpenseDto
 import com.code4galaxy.splitvise.data.datamodel.GroupDto
 import com.code4galaxy.splitvise.data.datamodel.UserDto

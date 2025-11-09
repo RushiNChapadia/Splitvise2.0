@@ -1,5 +1,4 @@
-package com.code4galaxy.splitvise.presentation.viewmodel
-
+package com.code4galaxy.splitvise.data.datamodel
 
 data class Activities(
     var activityId: String = "",
@@ -9,4 +8,3 @@ data class Activities(
     val groupId: String = "",
     val createdAt: Long = System.currentTimeMillis()
 )
-

@@ -1,6 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.state
 
-import com.code4galaxy.splitvise.presentation.viewmodel.Activities
+import com.code4galaxy.splitvise.data.datamodel.Activities
 
 data class ActivityState(
     val isLoading: Boolean = false,
