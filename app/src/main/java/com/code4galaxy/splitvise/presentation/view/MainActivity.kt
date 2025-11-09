@@ -4,9 +4,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.getValue
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.code4galaxy.splitvise.presentation.view.feature.expense.SettleUpScreen
 import com.code4galaxy.splitvise.presentation.view.navigation.SplitBuddyNavHost
 import com.code4galaxy.splitvise.presentation.view.theme.SplitViseTheme
+import com.code4galaxy.splitvise.presentation.viewmodel.ThemeViewModel
 import dagger.hilt.EntryPoint
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -16,7 +21,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            SplitViseTheme {
+            val themeVm: ThemeViewModel = hiltViewModel()
+            val mode by themeVm.themeMode.collectAsStateWithLifecycle()  // "light" | "dark" | "system"
+
+            val dark = when (mode) {
+                "dark" -> true
+                "light" -> false
+                else -> isSystemInDarkTheme() // system
+            }
+            SplitViseTheme (darkTheme = dark){
 
                 SplitBuddyNavHost()
             }
