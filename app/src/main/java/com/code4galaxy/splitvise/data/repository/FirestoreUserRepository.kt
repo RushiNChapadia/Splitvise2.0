@@ -1,0 +1,53 @@
+package com.code4galaxy.splitvise.data.repository
+
+import com.code4galaxy.splitvise.data.datamodel.UserDto
+import com.code4galaxy.splitvise.domain.ResultWrapper
+import com.code4galaxy.splitvise.domain.repository.UserRepository
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.tasks.await
+import javax.inject.Inject
+
+class FirestoreUserRepository @Inject constructor(
+    private val firestore: FirebaseFirestore
+) : UserRepository {
+
+    private val usersCollection = firestore.collection("users")
+
+    override suspend fun addUser(user: UserDto): ResultWrapper<Unit> {
+        return try {
+            usersCollection.document(user.userId).set(user).await()
+            ResultWrapper.Success(Unit)
+        } catch (e: Exception) {
+            ResultWrapper.Error(e)
+        }
+    }
+
+    override suspend fun getUser(userId: String): ResultWrapper<UserDto> {
+        return try {
+            val snapshot = usersCollection.document(userId).get().await()
+            val user = snapshot.toObject(UserDto::class.java)
+            if (user != null) ResultWrapper.Success(user)
+            else ResultWrapper.Error(Exception("User not found"))
+        } catch (e: Exception) {
+            ResultWrapper.Error(e)
+        }
+    }
+
+    override fun observeUser(userId: String): Flow<ResultWrapper<UserDto>> = callbackFlow {
+        val listener = usersCollection.document(userId)
+            .addSnapshotListener { snapshot, e ->
+                if (e != null) {
+                    trySend(ResultWrapper.Error(e))
+                    return@addSnapshotListener
+                }
+                val user = snapshot?.toObject(UserDto::class.java)
+                if (user != null) {
+                    trySend(ResultWrapper.Success(user))
+                }
+            }
+        awaitClose { listener.remove() }
+    }
+}

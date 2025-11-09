@@ -13,13 +13,13 @@ import javax.inject.Singleton
 object FirestoreModule {
     @Provides
     @Singleton
-    fun getFirestore(): FirebaseFirestore{
+    fun getFirestore(): FirebaseFirestore {
         return FirebaseFirestore.getInstance()
     }
 
     @Provides
     @Singleton
-    fun getFireAuth(): FirebaseAuth{
+    fun getFireAuth(): FirebaseAuth {
         return FirebaseAuth.getInstance()
     }
 }

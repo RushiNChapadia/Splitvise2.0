@@ -4,22 +4,60 @@ import com.code4galaxy.splitvise.data.datamodel.GroupDto
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.repository.GroupRepository
 import com.google.firebase.firestore.FirebaseFirestore
-import jakarta.inject.Inject
+import kotlinx.coroutines.tasks.await
+import javax.inject.Inject
 
 class FirestoreGroupRepository @Inject constructor(
-    val firestore: FirebaseFirestore
-): GroupRepository {
+    firestore: FirebaseFirestore
+) : GroupRepository {
 
+    private val groupsCollection = firestore.collection("groups")
 
-    override fun addGroup(groupDto: GroupDto): ResultWrapper<Unit> {
+    override suspend fun addGroup(groupDto: GroupDto): ResultWrapper<Unit> {
         return try {
-            val groupRef = firestore.collection("group").document(groupDto.groupId)
-            groupRef.set(groupDto).addOnSuccessListener {
-
-            }.addOnFailureListener {
-
-            }
+            val groupRef = groupsCollection.document(groupDto.groupId)
+            groupRef.set(groupDto).await()
             ResultWrapper.Success(Unit)
+        } catch (e: Exception) {
+            ResultWrapper.Error(e)
+        }
+    }
+
+    override suspend fun getGroup(userId: String): ResultWrapper<List<GroupDto>> {
+        return try {
+            val snapshot = groupsCollection
+                .whereEqualTo("createdBy", userId)
+                .get()
+                .await()
+
+            val groups = snapshot.documents.mapNotNull { doc ->
+                try {
+                    doc.toObject(GroupDto::class.java)
+                } catch (e: Exception) {
+                    null
+                }
+            }.sortedByDescending { it.createdAt }
+
+            ResultWrapper.Success(groups)
+        } catch (e: Exception) {
+            ResultWrapper.Error(e)
+        }
+    }
+
+    override suspend fun deleteGroup(groupId: String): ResultWrapper<Unit> {
+        return try {
+            groupsCollection.document(groupId).delete().await()
+            ResultWrapper.Success(Unit)
+        } catch (e: Exception) {
+            ResultWrapper.Error(e)
+        }
+    }
+
+    override suspend fun getGroupById(groupId: String): ResultWrapper<GroupDto?> {
+        return try {
+            val snapshot = groupsCollection.document(groupId).get().await()
+            val group = snapshot.toObject(GroupDto::class.java)
+            ResultWrapper.Success(group)
         } catch (e: Exception) {
             ResultWrapper.Error(e)
         }

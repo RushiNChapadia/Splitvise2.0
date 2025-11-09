@@ -1,29 +1,46 @@
 package com.code4galaxy.splitvise.data.mapper
 
 import com.code4galaxy.splitvise.data.datamodel.ExpenseDto
+import com.code4galaxy.splitvise.data.datamodel.ParticipantShareDto
 import com.code4galaxy.splitvise.domain.Expense
-import com.code4galaxy.splitvise.domain.ExpenseCategory
+import com.code4galaxy.splitvise.domain.ParticipantShare
 
 fun ExpenseDto.toDomain(): Expense {
     return Expense(
-        id = id ?: "",
+        expenseId = expenseId ?: "",
         title = title ?: "",
-        description = description ?: "",
-        paidBy = paidBy ?: "",
         amount = amount ?: 0.0,
-        category = category?.let { ExpenseCategory.valueOf(it) } ?: ExpenseCategory.FOOD,
-        createdAt = createdAt ?: 0L
+        paidBy = paidBy ?: "",
+        splitAmong = splitAmong ?: emptyList(),
+        date = date ?: System.currentTimeMillis(),
+        notes = notes ?: "",
+        groupId = groupId ?: "",
+        shares = shares?.map {
+            ParticipantShare(
+                userId = it.userId ?: "",
+                amountOwed = it.amountOwed ?: 0.0,
+                status = it.status ?: "PENDING"
+            )
+        } ?: emptyList()
     )
 }
 
 fun Expense.toDto(): ExpenseDto {
     return ExpenseDto(
-        id = if (id.isBlank()) null else id,
+        expenseId = if (expenseId.isBlank()) null else expenseId,
         title = title,
-        description = description,
-        paidBy = paidBy,
         amount = amount,
-        category = category.name,
-        createdAt = createdAt
+        paidBy = paidBy,
+        splitAmong = splitAmong,
+        date = date,
+        notes = notes,
+        groupId = groupId,
+        shares = shares.map {
+            ParticipantShareDto(
+                userId = it.userId,
+                amountOwed = it.amountOwed,
+                status = it.status
+            )
+        }
     )
 }

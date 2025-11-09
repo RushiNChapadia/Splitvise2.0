@@ -1,38 +1,54 @@
 package com.code4galaxy.splitvise.presentation.view.feature.home
 
+import android.util.Log
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.code4galaxy.splitvise.R
-import com.code4galaxy.splitvise.data.datamodel.*
-import com.code4galaxy.splitvise.domain.Expense
-import com.code4galaxy.splitvise.domain.ExpenseCategory
-import com.code4galaxy.splitvise.domain.sampleExpenses
 import com.code4galaxy.splitvise.presentation.view.components.CustomPillTab
+import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityScreen
+import com.code4galaxy.splitvise.presentation.view.feature.expense.SettleUpScreen
+import com.code4galaxy.splitvise.presentation.view.feature.friend.FriendsScreen
+import com.code4galaxy.splitvise.presentation.view.feature.group.GroupScreenContent
+import com.code4galaxy.splitvise.presentation.view.intent.GroupIntent
+import com.code4galaxy.splitvise.presentation.view.theme.SplitBuddyBlue
+import com.code4galaxy.splitvise.presentation.view.theme.TabBackgroundColor
+import com.code4galaxy.splitvise.presentation.viewmodel.GroupViewModel
+import com.google.firebase.auth.FirebaseAuth
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItem
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityItemCard
-import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityScreen
 import com.code4galaxy.splitvise.presentation.view.feature.friend.FriendCard
 import com.code4galaxy.splitvise.presentation.view.theme.*
 import com.code4galaxy.splitvise.presentation.viewmodel.GroupDetailsViewModel
@@ -45,7 +61,7 @@ fun SplitBuddyHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 20.dp, vertical = 5.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -57,7 +73,7 @@ fun SplitBuddyHeader(
 
         Box(
             modifier = Modifier
-                .size(48.dp)
+                .size(42.dp)
                 .clip(CircleShape)
                 .background(Color(0xFFE3F2FD))
                 .clickable(onClick = onProfileClick),
@@ -79,14 +95,14 @@ fun CustomTabRow(
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val tabs = listOf("Groups", "Friends", "Activity")
+    val tabs = listOf("Groups", "Friends", "Activity", "Settle")
 
     TabRow(
         selectedTabIndex = selectedIndex,
         modifier = modifier
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(50.dp))
-            .height(40.dp),
+            .height(48.dp),
         containerColor = TabBackgroundColor,
         indicator = { Box {} },
         divider = {}
@@ -101,270 +117,34 @@ fun CustomTabRow(
     }
 }
 
-@Composable
-fun GroupCard(
-    group: Group,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val (statusText, statusColor) = when (group.status) {
-        is GroupStatus.YouAreOwed ->
-            "You are owed $${group.status.amount}" to GreenOwed
-        is GroupStatus.YouOwe ->
-            "You owe $${group.status.amount}" to RedOwe
-        GroupStatus.SettledUp ->
-            "Settled up" to Color.Gray
-    }
-
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .clickable(onClick = onClick),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(60.dp)
-                    .clip(CircleShape)
-                    .background(group.iconBackgroundColor),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = group.icon,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(30.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column {
-                Text(
-                    text = group.name,
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = statusText,
-                    fontSize = 15.sp,
-                    color = statusColor,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun EmptyStateCard(
-    onAddGroupClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(16.dp)
-            .border(
-                width = 2.dp,
-                color = Color.LightGray,
-                shape = RoundedCornerShape(16.dp)
-            )
-            .clickable(onClick = onAddGroupClick),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(80.dp)
-                    .clip(CircleShape)
-                    .background(Color(0xFFE3F2FD)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = null,
-                    tint = SplitBuddyBlue,
-                    modifier = Modifier.size(40.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Text(
-                text = "No groups yet?",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Create your first group and start splitting expenses with your friends. Just tap the plus button!",
-                fontSize = 14.sp,
-                color = Color.Gray,
-                textAlign = TextAlign.Center,
-                lineHeight = 20.sp
-            )
-        }
-    }
-}
-
-@Composable
-fun GroupsScreenContent(
-    groups: List<Group>,
-    onGroupClick: (String) -> Unit,
-    onAddGroupClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .background(BackgroundLight),
-        contentPadding = PaddingValues(vertical = 8.dp)
-    ) {
-        items(groups.size) { index ->
-            GroupCard(
-                group = groups[index],
-                onClick = { onGroupClick(groups[index].id) }
-            )
-        }
-
-        if(groups.isEmpty()){
-            item {
-                Spacer(modifier = Modifier.height(8.dp))
-                EmptyStateCard(onAddGroupClick = onAddGroupClick)
-            }
-        }
-    }
-}
-
-@Composable
-fun FriendsScreenContent(
-    friends: List<Friend>,
-    onFriendClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .background(BackgroundLight),
-        contentPadding = PaddingValues(vertical = 8.dp)
-    ) {
-        items(friends.size) { index ->
-            FriendCard(friend = friends[index])
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(80.dp))
-        }
-    }
-}
-
-@Composable
-fun ActivityScreenContent(
-    expenses: List<Expense>,
-    onExpenseClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-
-    val activities = expenses.take(6).mapIndexed { index, expense ->
-        val (iconRes, iconBgColor) = when (expense.category) {
-            ExpenseCategory.FLIGHT -> R.drawable.ic_wallet to Color(0xFF64B5F6)
-            ExpenseCategory.FOOD -> R.drawable.ic_wallet to Color(0xFFFF9800)
-            ExpenseCategory.SHOPPING -> R.drawable.ic_wallet to Color(0xFF4CAF50)
-            ExpenseCategory.MOVIE -> R.drawable.ic_wallet to Color(0xFF9C27B0)
-        }
-
-        val groupName = when (index % 3) {
-            0 -> "Goa Trip"
-            1 -> "Apartment Rent"
-            else -> "Weekend Dinner"
-        }
-
-        val date = when (index) {
-            0 -> "Today"
-            1 -> "Yesterday"
-            2 -> "2 days ago"
-            3 -> "3 days ago"
-            4 -> "4 days ago"
-            else -> "5 days ago"
-        }
-
-        ActivityItem(
-            icon = iconRes,
-            title = groupName,
-            subtitle = expense.title,
-            amount = "₹${expense.amount.toInt()}",
-            time = date,
-            amountColor = Color.Gray,
-            iconBgColor = iconBgColor
-        )
-    }
-
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .background(BackgroundLight),
-        contentPadding = PaddingValues(vertical = 8.dp)
-    ) {
-        items(activities.size) { index ->
-            ActivityItemCard(item = activities[index])
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(80.dp))
-        }
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onOpenGroup: (String) -> Unit,
     onOpenAddGroup: () -> Unit,
     onOpenFriends: () -> Unit,
+    onOpenAddFriend: () -> Unit,
+    onOpenSettleUp: (String) -> Unit,
     onOpenActivity: () -> Unit,
     onOpenProfile: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    groupViewModel: GroupViewModel = hiltViewModel()
 ) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
+    val groupState by groupViewModel.state.collectAsState()
+    val userId = remember { FirebaseAuth.getInstance().currentUser?.uid ?: "" }
+
+    // Load groups when userId is available and not empty
+    LaunchedEffect(userId) {
+        Log.d("HomeScreen", userId)
+        if (userId.isNotEmpty()) {
+            groupViewModel.handleIntent(GroupIntent.LoadGroups(userId))
+        }
+    }
 
     Scaffold(
         modifier = modifier,
-        containerColor = Color.White,
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onOpenAddGroup,
-                containerColor = SplitBuddyBlue,
-                contentColor = Color.White
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Add Group",
-                    modifier = Modifier.size(28.dp)
-                )
-            }
-        }
+        containerColor = Color.White
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -378,34 +158,31 @@ fun HomeScreen(
             )
 
             when (selectedTabIndex) {
-                0 -> GroupsScreenContent(
-                    groups = sampleGroups,
-                    onGroupClick = onOpenGroup,
-                    onAddGroupClick = onOpenAddGroup
+                0 -> GroupScreenContent(
+                    state = groupState,
+                    onAddGroupClick = onOpenAddGroup,
+                    onDeleteGroupClick = { groupId ->
+                        groupViewModel.handleIntent(GroupIntent.DeleteGroup(groupId))
+                    },
+                    onOpenGroup = onOpenGroup
                 )
-                1 -> FriendsScreenContent(
-                    friends = sampleFriends,
-                    onFriendClick = onOpenFriends
+
+                1 -> FriendsScreen(
+                    onAddFriend = onOpenAddFriend,
+                    onSettleUp = onOpenSettleUp
                 )
+
                 2 -> ActivityScreen(
                     viewModel = hiltViewModel(),
                     onOpenGroup  = onOpenGroup
                 )
+
+                3 -> SettleUpScreen(
+                    friendId = "",
+                    onSettled = { },
+                    onClose = { }
+                )
             }
         }
-    }
-}
-
-@Preview(showBackground = true, heightDp = 800)
-@Composable
-fun PreviewHomeScreen() {
-    SplitViseTheme {
-        HomeScreen(
-            onOpenGroup = {},
-            onOpenAddGroup = {},
-            onOpenFriends = {},
-            onOpenActivity = {},
-            onOpenProfile = {}
-        )
     }
 }

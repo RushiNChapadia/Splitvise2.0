@@ -2,6 +2,7 @@ package com.code4galaxy.splitvise.presentation.view.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -14,6 +15,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityScre
 import com.code4galaxy.splitvise.presentation.view.feature.expense.AddExpenseScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.SettleUpScreen
 import com.code4galaxy.splitvise.presentation.view.feature.friend.AddFriendScreen
+import com.code4galaxy.splitvise.presentation.view.feature.group.CreateGroupScreen
 import com.code4galaxy.splitvise.presentation.view.feature.home.HomeScreen
 import com.code4galaxy.splitvise.presentation.view.feature.login.LoginScreen
 import com.code4galaxy.splitvise.presentation.view.feature.register.SignupScreen
@@ -34,11 +36,13 @@ fun SplitBuddyNavHost(
         // Splash
         composable(RootRoute.Splash.route) {
             SplashScreen(
-                onContinue = {
-                    // After splash, go to Auth or Main depending on auth state
-                    // For UI phase assume unauthenticated -> go to Auth
+                onNavigateToMain = {
+                    navController.navigate(RootRoute.Main.route) {
+                        popUpTo(RootRoute.Splash.route) { inclusive = true }
+                    }
+                },
+                onNavigateToAuth = {
                     navController.navigate(RootRoute.Auth.route) {
-                        // no more splash screen, when you press back
                         popUpTo(RootRoute.Splash.route) { inclusive = true }
                     }
                 }
@@ -86,11 +90,11 @@ fun SplitBuddyNavHost(
             // Home / Groups list
             composable(MainScreen.Home.route) {
                 HomeScreen(
-                    onOpenGroup = { groupId ->
-                        navController.navigate(MainScreen.GroupDetails.createRoute(groupId))
-                    },
-                    onOpenAddGroup = { navController.navigate(MainScreen.AddExpense.route) },
-                    onOpenFriends = { navController.navigate(MainScreen.Friends.route) },
+                    onOpenGroup = { groupId -> navController.navigate(MainScreen.GroupDetails.createRoute(groupId)) },
+                    onOpenAddGroup = { navController.navigate(MainScreen.CreateGroup.route) },
+                    onOpenFriends = { },
+                    onOpenAddFriend = { navController.navigate(MainScreen.AddFriend.route) },
+                    onOpenSettleUp = { friendId -> navController.navigate(MainScreen.SettleUp.createRoute(friendId)) },
                     onOpenActivity = { navController.navigate(MainScreen.Activity.route) },
                     onOpenProfile = { navController.navigate(MainScreen.Profile.route) }
                 )
@@ -103,22 +107,24 @@ fun SplitBuddyNavHost(
                 })
             }
 
-            // Friends list and add friend
-            composable(MainScreen.Friends.route) {
-                FriendsScreen(
-                    onAddFriend = { navController.navigate(MainScreen.AddFriend.route) },
-                    onSettleUp = { friendId ->
-                        navController.navigate(
-                            MainScreen.SettleUp.createRoute(
-                                friendId
+                // Friends list and add friend
+                composable(MainScreen.Friends.route) {
+                    FriendsScreen(
+                        onAddFriend = { navController.navigate(MainScreen.AddFriend.route) },
+                        onSettleUp = { friendId ->
+                            navController.navigate(
+                                MainScreen.SettleUp.createRoute(
+                                    friendId
+                                )
                             )
-                        )
-                    }
-                )
-            }
+                        }
+                    )
+                }
 
             composable(MainScreen.AddFriend.route) {
-                AddFriendScreen(onSaved = { navController.popBackStack() })
+                AddFriendScreen(onFriendAdded = {
+                    navController.popBackStack()
+                })
             }
 
             // Profile / Settings
@@ -174,6 +180,13 @@ fun SplitBuddyNavHost(
             ) { backStackEntry ->
                 val friendId = backStackEntry.arguments?.getString("friendId") ?: ""
                 SettleUpScreen(friendId = friendId, onSettled = { navController.popBackStack() })
+            }
+
+            composable(MainScreen.CreateGroup.route) {
+                CreateGroupScreen(
+                    onBackClick = { navController.popBackStack() },
+                    onGroupCreated = { navController.popBackStack() }
+                )
             }
         }
     }
