@@ -19,14 +19,10 @@ class FirestoreActivityRepository @Inject constructor(
     private val firestore: FirebaseFirestore
 ) : ActivityRepository {
 
-    private fun activitiesCollection(userId: String) =
-        firestore.collection("activities").document(userId)
-
     override suspend fun observeUserActivities(userId: String): Flow<ResultWrapper<List<Activities>>> =
         callbackFlow {
             trySend(ResultWrapper.Loading)
 
-            // Listen to main activities collection
             val activitiesListener = firestore.collection("activities")
                 .whereEqualTo("userId", userId)
                 .addSnapshotListener { snapshot, error ->
@@ -42,118 +38,18 @@ class FirestoreActivityRepository @Inject constructor(
                     trySend(ResultWrapper.Success(activities))
                 }
 
-            // Listen for friends added
-            val friendsListener = firestore.collection("friends")
-                .whereEqualTo("userId", userId) // Problem
-                .addSnapshotListener { snapshot, error ->
-                    if (error != null) return@addSnapshotListener
-                    snapshot?.documentChanges?.forEach { change ->
-                        if (change.type == DocumentChange.Type.ADDED) {
-                            val friendName = change.document.getString("name") ?: return@forEach
-                            val activity = Activities(
-                                type = "FRIEND_ADDED",
-                                message = "You added $friendName as a friend",
-                                userId = userId,
-                                createdAt = System.currentTimeMillis()
-                            )
-                            Log.d("friend listener data", activity.toString())
-                            CoroutineScope(Dispatchers.IO).launch {
-                                addActivity(userId, activity)
-                            }
-                        }
-                    }
-                }
-
-            // Listen for groups created
-            val groupsListener = firestore.collection("groups")
-                .whereEqualTo("groupId", "073718f2-572e-48d0-9bd4-0a86affd1b86") // Matching criteria
-                .addSnapshotListener { snapshot, error ->
-                    if (error != null) return@addSnapshotListener
-                    snapshot?.documentChanges?.forEach { change ->
-                        if (change.type == DocumentChange.Type.ADDED) {
-                            val groupName = change.document.getString("groupName") ?: return@forEach
-                            val groupId = change.document.id
-                            val activity = Activities(
-                                type = "GROUP_CREATED",
-                                message = "You created the group $groupName",
-                                userId = userId,
-                                groupId = groupId,
-                                createdAt = System.currentTimeMillis()
-                            )
-                            CoroutineScope(Dispatchers.IO).launch {
-                                addActivity(userId, activity)
-                            }
-                        }
-                    }
-                }
-
-            // Listen for settlements
-            val settlementsListener = firestore.collection("settlements")
-                .whereEqualTo("fromUserId", userId) // Matching criteria
-                .addSnapshotListener { snapshot, error ->
-                    if (error != null) return@addSnapshotListener
-                    snapshot?.documentChanges?.forEach { change ->
-                        if (change.type == DocumentChange.Type.ADDED) {
-                            val amount = change.document.getDouble("amount") ?: 0.0
-                            val description = change.document.getString("description") ?: ""
-                            val groupId = change.document.getString("groupId") ?: ""
-                            val activity = Activities(
-                                type = "ADD_EXPENSE",
-                                message = "You added an expense of ₹$amount for $description",
-                                userId = userId,
-                                groupId = groupId,
-                                createdAt = System.currentTimeMillis()
-                            )
-                            CoroutineScope(Dispatchers.IO).launch {
-                                addActivity(userId, activity)
-                            }
-                        }
-                    }
-                }
-
-//            Listen for expenses
-            // --- Listen to Expenses collection ---
-            val expensesListener = firestore.collection("expenses")
-                .whereEqualTo("paidBy", userId)
-                .addSnapshotListener { snapshot, error ->
-                    if (error != null) {
-                        Log.e("FirestoreRepo", "Error fetching expenses", error)
-                        return@addSnapshotListener
-                    }
-
-                    snapshot?.documentChanges?.forEach { change ->
-                        val expense = change.document.toObject(ExpenseDto::class.java)
-
-                        val activity = Activities(
-                            type = "ADD_EXPENSE",
-                            message = "You added an expense '${expense.title}' of ₹${expense.amount}",
-                            userId = expense.paidBy!!,
-                            groupId = expense.,
-                            createdAt = System.currentTimeMillis()
-                        )
-
-                        CoroutineScope(Dispatchers.IO).launch {
-                            addActivity(expense.paidBy!!, activity)
-                        }
-                    }
-                }
-            awaitClose {
-                activitiesListener.remove()
-                friendsListener.remove()
-                groupsListener.remove()
-                settlementsListener.remove()
-                expensesListener.remove()
-            }
+            awaitClose { activitiesListener.remove() }
         }
 
     override suspend fun addActivity(userId: String, activity: Activities): ResultWrapper<Unit> {
         return try {
             val ref = firestore.collection("activities").document()
-            activity.activityId = ref.id
-            ref.set(activity).await()
-            ResultWrapper.Success(Unit) // return Success
+            val newActivity = activity.copy(activityId = ref.id)
+            ref.set(newActivity).await()
+            ResultWrapper.Success(Unit)
         } catch (e: Exception) {
-            ResultWrapper.Error(e) // return Error
+            ResultWrapper.Error(e)
         }
     }
 }
+

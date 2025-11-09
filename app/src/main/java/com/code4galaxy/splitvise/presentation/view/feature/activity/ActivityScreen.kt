@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.domain.ResultWrapper
+import com.code4galaxy.splitvise.presentation.view.intent.ActivityIntent
 import com.code4galaxy.splitvise.presentation.viewmodel.Activities
 import com.code4galaxy.splitvise.presentation.viewmodel.ActivityViewModel
 import java.text.SimpleDateFormat
@@ -109,103 +110,67 @@ fun ActivityItemCard(item: ActivityItem) {
 @Composable
 fun ActivityScreen(
     viewModel: ActivityViewModel = hiltViewModel(),
-    onOpenGroup: (String) -> Unit
+    onOpenGroup: (String)-> Unit
 ) {
-    val activityState by viewModel.activitiesState.collectAsState()
+    val state by viewModel.state.collectAsState()
 
     LaunchedEffect(Unit) {
-        viewModel.observeActivities("user123")
+        viewModel.handleIntent(ActivityIntent.LoadActivities("user123"))
     }
 
-    when (activityState) {
-        is ResultWrapper.Loading -> {
-            Text(
-                text = "Loading activities...",
-                modifier = Modifier.padding(16.dp)
-            )
+    when {
+        state.isLoading -> {
+            Text("Loading...", modifier = Modifier.padding(16.dp))
         }
-
-        is ResultWrapper.Error -> {
-            Text(
-                text = "Error loading activities.",
-                color = Color.Red,
-                modifier = Modifier.padding(16.dp)
-            )
+        state.error != null -> {
+            Text("Error: ${state.error}", color = Color.Red, modifier = Modifier.padding(16.dp))
         }
-
-        is ResultWrapper.Success -> {
-            val activities = (activityState as ResultWrapper.Success<List<Activities>>).data
-
-            // Group activities by date label
-            val grouped = activities.groupBy { getDateGroup(it.createdAt) }
-
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
-
+        else -> {
+            LazyColumn {
                 item {
                     Text(
                         text = "Activity",
+                        fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 24.sp,
                         modifier = Modifier.padding(16.dp)
                     )
                 }
 
+                val grouped: Map<String, List<Activities>> = state.activities.groupBy { activity ->
+                    getDateGroup(activity.createdAt)
+                }
                 grouped.forEach { (dateLabel, items) ->
-
-                    // Section title for date
                     item { SectionTitle(dateLabel) }
-
                     items(items) { activity ->
-
-                        val (iconRes, iconBgColor, amountText, amountColor) = when (activity.type) {
-                            "ADD_EXPENSE" -> listOf(
-                                R.drawable.ic_wallet,
-                                Color(0xFFD75348),
-                                "250k",
-                                Color(0xFFD93025)
+                        val item = when (activity.type) {
+                            "ADD_EXPENSE" -> ActivityItem(
+                                icon = R.drawable.ic_wallet,
+                                title = activity.message,
+                                subtitle = "Group: ${activity.groupId}",
+                                amount = "",
+                                time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                                amountColor = Color(0xFFD93025),
+                                iconBgColor = Color(0xFFD75348)
                             )
-                            "SETTLE_UP" -> listOf(
-                                R.drawable.ic_wallet,
-                                Color(0xFF00A86B),
-                                "-300k",
-                                Color(0xFF00A86B)
+                            "SETTLE_UP" -> ActivityItem(
+                                icon = R.drawable.outline_contract_24,
+                                title = activity.message,
+                                subtitle = "",
+                                amount = "",
+                                time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                                amountColor = Color(0xFF00A86B),
+                                iconBgColor = Color(0xFF00A86B)
                             )
-                            "JOINED_GROUP" -> listOf(
-                                R.drawable.outline_person_add_24,
-                                Color(0xFFFFA500),
-                                "",
-                                Color.Gray
-                            )
-                            "CREATED_GROUP" -> listOf(
-                                R.drawable.outline_person_add_24,
-                                Color(0xFF00A0FF),
-                                "",
-                                Color.Gray
-                            )
-                            "ADDED_FRIEND" -> listOf(
-                                R.drawable.outline_person_24,
-                                Color(0xFFB74BFF),
-                                "",
-                                Color.Gray
-                            )
-                            else -> listOf(
-                                R.drawable.ic_wallet,
-                                Color.LightGray,
-                                "",
-                                Color.Gray
+                            else -> ActivityItem(
+                                icon = R.drawable.outline_person_add_24,
+                                title = activity.message,
+                                subtitle = "",
+                                amount = "",
+                                time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                                amountColor = Color.Gray,
+                                iconBgColor = Color(0xFFB74BFF)
                             )
                         }
-
-                        val item = ActivityItem(
-                            icon = iconRes as Int,
-                            title = activity.message,
-                            subtitle = if (activity.groupId.isNotEmpty()) "Group: ${activity.groupId}" else "",
-                            amount = amountText as String,
-                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
-                            amountColor = amountColor as Color,
-                            iconBgColor = iconBgColor as Color
-                        )
-
                         ActivityItemCard(item)
                     }
                 }
@@ -214,26 +179,19 @@ fun ActivityScreen(
     }
 }
 
-/** --- Date grouping helpers --- */
-private fun getDateGroup(timestamp: Long): String {
-    val cal = Calendar.getInstance()
-    val today = Calendar.getInstance()
-    cal.timeInMillis = timestamp
+
+fun getDateGroup(timestamp: Long): String {
+    val now = System.currentTimeMillis()
+    val oneDayMillis = 24 * 60 * 60 * 1000
+    val diff = now - timestamp
 
     return when {
-        isSameDay(cal, today) -> "Today"
-        isYesterday(cal, today) -> "Yesterday"
-        else -> SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(cal.time)
+        diff < oneDayMillis -> "Today"
+        diff < 2 * oneDayMillis -> "Yesterday"
+        else -> {
+            val format = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+            format.format(Date(timestamp))
+        }
     }
 }
 
-private fun isSameDay(cal1: Calendar, cal2: Calendar): Boolean =
-    cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR) &&
-            cal1.get(Calendar.DAY_OF_YEAR) == cal2.get(Calendar.DAY_OF_YEAR)
-
-private fun isYesterday(cal1: Calendar, today: Calendar): Boolean {
-    today.add(Calendar.DAY_OF_YEAR, -1)
-    val result = isSameDay(cal1, today)
-    today.add(Calendar.DAY_OF_YEAR, 1)
-    return result
-}
