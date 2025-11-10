@@ -141,7 +141,7 @@ fun SignupScreen(
 
         TvRegisterBySigningUp(
             modifier = Modifier.constrainAs(tvBySigningUp) {
-                top.linkTo(tvAccount.bottom, margin = 16.dp)
+                top.linkTo(tvAccount.bottom, margin = 10.dp)
                 centerHorizontallyTo(parent)
             }
         )
@@ -170,7 +170,7 @@ fun TextRegisterGetStarted(modifier: Modifier) {
         fontSize = 28.sp,
         color = Color.Black,
         fontWeight = FontWeight.Bold,
-        modifier = modifier.padding(top = 30.dp)
+        modifier = modifier.padding(top = 10.dp)
     )
 }
 
@@ -178,7 +178,7 @@ fun TextRegisterGetStarted(modifier: Modifier) {
 fun TextRegisterDescription(modifier: Modifier) {
     Text(
         text = "Create an account to start splitting expenses\nwith your friends.",
-        fontSize = 16.sp,
+        fontSize = 14.sp,
         color = Color(0xFF4B9965),
         modifier = modifier.padding(top = 8.dp)
     )

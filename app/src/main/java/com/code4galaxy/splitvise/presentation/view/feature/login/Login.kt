@@ -114,7 +114,7 @@ fun LoginScreen(
             tint = Color(0xFF00E676),
             modifier = Modifier
                 .constrainAs(logo) {
-                    top.linkTo(parent.top, margin = 100.dp)
+                    top.linkTo(parent.top, margin = 50.dp)
                     start.linkTo(parent.start)
                     end.linkTo(parent.end)
                 }
@@ -145,7 +145,7 @@ fun LoginScreen(
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             modifier = Modifier.constrainAs(subtitle) {
-                top.linkTo(title.bottom, margin = 40.dp)
+                top.linkTo(title.bottom, margin = 30.dp)
                 start.linkTo(parent.start)
                 end.linkTo(parent.end)
             }
