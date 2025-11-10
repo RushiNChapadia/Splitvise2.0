@@ -7,6 +7,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.NoteAlt
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,10 +21,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
-import com.code4galaxy.splitvise.domain.ResultWrapper
-import com.code4galaxy.splitvise.presentation.view.intent.ActivityIntent
 import com.code4galaxy.splitvise.data.datamodel.Activities
+import com.code4galaxy.splitvise.presentation.view.intent.ActivityIntent
 import com.code4galaxy.splitvise.presentation.viewmodel.ActivityViewModel
+import com.google.firebase.auth.FirebaseAuth
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -110,74 +112,122 @@ fun ActivityItemCard(item: ActivityItem) {
 @Composable
 fun ActivityScreen(
     viewModel: ActivityViewModel = hiltViewModel(),
-    onOpenGroup: (String)-> Unit
+    onOpenGroup: (String) -> Unit,
+    groupId: String? = null
 ) {
     val state by viewModel.state.collectAsState()
+    val currentUserId = remember { FirebaseAuth.getInstance().currentUser?.uid ?: "" }
 
-    LaunchedEffect(Unit) {
-        viewModel.handleIntent(ActivityIntent.LoadActivities("user123"))
+    LaunchedEffect(groupId) {
+        if (groupId != null) {
+            viewModel.observeGroupActivities(groupId)
+        } else if (currentUserId.isNotEmpty()) {
+            viewModel.handleIntent(ActivityIntent.LoadActivities(currentUserId), currentUserId)
+        }
     }
 
     when {
-        state.isLoading -> {
-            Text("Loading...", modifier = Modifier.padding(16.dp))
-        }
-        state.error != null -> {
-            Text("Error: ${state.error}", color = Color.Red, modifier = Modifier.padding(16.dp))
-        }
-        else -> {
-            LazyColumn {
-                item {
+        state.isLoading -> Text("Loading...", modifier = Modifier.padding(16.dp))
+        state.error != null -> Text("Error: ${state.error}", color = Color.Red, modifier = Modifier.padding(16.dp))
+        state.activities.isEmpty() -> {
+            // ✅ Show this if no activities
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(imageVector = Icons.Outlined.NoteAlt, contentDescription = "Note Icon")
+
+                    Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        text = "Activity",
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(16.dp)
+                        text = "No activities yet",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.Gray
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Your recent actions will appear here.",
+                        fontSize = 14.sp,
+                        color = Color.LightGray
                     )
                 }
+            }
+        }
 
-                val grouped: Map<String, List<Activities>> = state.activities.groupBy { activity ->
-                    getDateGroup(activity.createdAt)
-                }
-                grouped.forEach { (dateLabel, items) ->
-                    item { SectionTitle(dateLabel) }
-                    items(items) { activity ->
-                        val item = when (activity.type) {
-                            "ADD_EXPENSE" -> ActivityItem(
-                                icon = R.drawable.ic_wallet,
-                                title = activity.message,
-                                subtitle = "Group: ${activity.groupId}",
-                                amount = "",
-                                time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
-                                amountColor = Color(0xFFD93025),
-                                iconBgColor = Color(0xFFD75348)
-                            )
-                            "SETTLE_UP" -> ActivityItem(
-                                icon = R.drawable.outline_contract_24,
-                                title = activity.message,
-                                subtitle = "",
-                                amount = "",
-                                time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
-                                amountColor = Color(0xFF00A86B),
-                                iconBgColor = Color(0xFF00A86B)
-                            )
-                            else -> ActivityItem(
-                                icon = R.drawable.outline_person_add_24,
-                                title = activity.message,
-                                subtitle = "",
-                                amount = "",
-                                time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
-                                amountColor = Color.Gray,
-                                iconBgColor = Color(0xFFB74BFF)
-                            )
-                        }
-                        ActivityItemCard(item)
+        else -> LazyColumn {
+            item {
+                Text(
+                    text = if (groupId != null) "Group Activity" else "Your Activity",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
+
+            val grouped: Map<String, List<Activities>> = state.activities.groupBy { activity ->
+                getDateGroup(activity.createdAt)
+            }
+
+            grouped.forEach { (dateLabel, items) ->
+                item { SectionTitle(dateLabel) }
+                items(items) { activity ->
+                    val item = when (activity.type) {
+                        "ADD_EXPENSE" -> ActivityItem(
+                            icon = R.drawable.ic_wallet,
+                            title = activity.message,
+                            subtitle = "Group: ${activity.groupId}",
+                            amount = "",
+                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                            amountColor = Color(0xFFD93025),
+                            iconBgColor = Color(0xFFD75348)
+                        )
+                        "SETTLE_UP" -> ActivityItem(
+                            icon = R.drawable.outline_contract_24,
+                            title = activity.message,
+                            subtitle = "",
+                            amount = "",
+                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                            amountColor = Color(0xFF00A86B),
+                            iconBgColor = Color(0xFF00A86B)
+                        )
+                        "FRIEND_ADDED" -> ActivityItem(
+                            icon = R.drawable.outline_person_add_24,
+                            title = activity.message,
+                            subtitle = "",
+                            amount = "",
+                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                            amountColor = Color.Gray,
+                            iconBgColor = Color(0xFFB74BFF)
+                        )
+                        "GROUP_CREATED" -> ActivityItem(
+                            icon = R.drawable.outline_supervised_user_circle_24,
+                            title = activity.message,
+                            subtitle = "",
+                            amount = "",
+                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                            amountColor = Color.Gray,
+                            iconBgColor = Color(0xFF6C63FF)
+                        )
+                        else -> ActivityItem(
+                            icon = R.drawable.outline_note_stack_24,
+                            title = activity.message,
+                            subtitle = "",
+                            amount = "",
+                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                            amountColor = Color.Gray,
+                            iconBgColor = Color.LightGray
+                        )
                     }
+                    ActivityItemCard(item)
                 }
             }
         }
     }
 }
+
 
 
 fun getDateGroup(timestamp: Long): String {
@@ -194,4 +244,3 @@ fun getDateGroup(timestamp: Long): String {
         }
     }
 }
-
