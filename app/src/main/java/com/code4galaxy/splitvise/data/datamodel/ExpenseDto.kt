@@ -22,23 +22,4 @@ data class ParticipantShareDto(
     var status: String? = null
 )
 
-val dummyExpenses = listOf(
-    Expense(
-        expenseId = "1",
-        title = "Dinner",
-        amount = 60.0,
-        paidBy = "You",
-        splitAmong = listOf("You", "Alex", "Sarah"),
-        notes = "Dinner at BBQ",
-        groupId = "GoaTrip"
-    ),
-    Expense(
-        expenseId = "2",
-        title = "Cab Ride",
-        amount = 30.0,
-        paidBy = "Alex",
-        splitAmong = listOf("You", "Alex"),
-        notes = "Airport pickup",
-        groupId = "GoaTrip"
-    )
-)
+

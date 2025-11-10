@@ -21,7 +21,10 @@ import com.code4galaxy.splitvise.presentation.view.feature.home.HomeScreen
 import com.code4galaxy.splitvise.presentation.view.feature.login.LoginScreen
 import com.code4galaxy.splitvise.presentation.view.feature.register.SignupScreen
 import com.code4galaxy.splitvise.presentation.view.feature.splash.SplashScreen
-import com.code4galaxy.splitvise.ui.theme.screens.ExpenseScreens.GroupDetailsScreen
+import com.code4galaxy.splitvise.presentation.view.feature.groupdetailscreen.GroupDetailsScreen
+
+
+
 
 @Composable
 fun SplitBuddyNavHost(

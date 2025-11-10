@@ -31,6 +31,7 @@ import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiEvent
 import com.code4galaxy.splitvise.presentation.view.theme.Teal
 import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseInputUiModel
 import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseViewModel
+import com.google.firebase.auth.FirebaseAuth
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -45,7 +46,6 @@ fun AddExpenseScreen(
     val members by viewModel.members.collectAsState()
 
     LaunchedEffect(groupId) {
-        // Load members dynamically from group or friend list
         viewModel.loadMembers(groupId)
     }
 
@@ -59,29 +59,43 @@ fun AddExpenseScreen(
         }
     }
 
-    // Date picker states
+    // Date picker
     val datePickerState = rememberDatePickerState()
     val showDatePicker = remember { mutableStateOf(false) }
-    val selectedDate = remember { mutableStateOf("") }
+
+    //  Start with today’s date formatted
+    val defaultFormatter = remember { SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()) }
+    val selectedDate = remember { mutableStateOf(defaultFormatter.format(Date())) }
 
     // Inputs
     val expenseTitle = remember { mutableStateOf("") }
     val amount = remember { mutableStateOf("") }
 
+    val auth = FirebaseAuth.getInstance()
+    val currentUserId = auth.currentUser?.uid ?: ""
+    val currentUserName = auth.currentUser?.displayName
+        ?: auth.currentUser?.email?.substringBefore("@")
+        ?: "You"
+
     val expandedDropDown = remember { mutableStateOf(false) }
     val selectedItem = remember { mutableStateOf(Person("You", isPaid = true)) }
-    // Convert UserDto list from ViewModel into Person models for UI selection
+
+    // Build list of all people (current user + members)
     val people = remember(members) {
         mutableStateOf(
-            members.mapIndexed { index, user ->
-                Person(
-                    name = user.name.ifEmpty { "User ${index + 1}" },
-                    isSelected = index == 0 // first one selected by default
-                )
+            buildList {
+                add(Person(name = "You", isSelected = true)) // always start with "You"
+                members.forEachIndexed { index, user ->
+                    add(
+                        Person(
+                            name = user.name.ifEmpty { "User ${index + 1}" },
+                            isSelected = false
+                        )
+                    )
+                }
             }
         )
     }
-
 
     // Layout
     Column(
@@ -91,7 +105,7 @@ fun AddExpenseScreen(
             .background(Color.White)
             .padding(horizontal = 24.dp, vertical = 36.dp)
     ) {
-        // Top Header
+        // Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -107,15 +121,10 @@ fun AddExpenseScreen(
                     .clickable { onSaved() }
             )
             Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                "Add New Expense",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 4.dp)
-            )
+            Text("Add New Expense", fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
 
-        // Expense Title
+        // Title
         Text("Expense Title", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         OutlinedTextField(
             value = expenseTitle.value,
@@ -141,7 +150,7 @@ fun AddExpenseScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Amount + Paid By Row
+        // Amount + PaidBy
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -203,6 +212,14 @@ fun AddExpenseScreen(
                         expanded = expandedDropDown.value,
                         onDismissRequest = { expandedDropDown.value = false }
                     ) {
+                        DropdownMenuItem(
+                            text = { Text("You") },
+                            onClick = {
+                                selectedItem.value = Person("You", isPaid = true)
+                                expandedDropDown.value = false
+                            },
+                            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                        )
                         members.forEachIndexed { index, item ->
                             DropdownMenuItem(
                                 text = { Text(item.name) },
@@ -220,10 +237,10 @@ fun AddExpenseScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Date Field
+        //  Date Field
         Text("Date", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         OutlinedTextField(
-            value = if (selectedDate.value.isEmpty()) "Select Date" else selectedDate.value,
+            value = selectedDate.value,
             onValueChange = {},
             readOnly = true,
             trailingIcon = {
@@ -272,34 +289,54 @@ fun AddExpenseScreen(
                 modifier = Modifier.padding(vertical = 16.dp)
             )
         } else {
-        // Avatars
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            people.value.forEachIndexed { index, person ->
-                PersonAvatar(
-                    person = person,
-                    onClick = {
-                        people.value = people.value.mapIndexed { i, p ->
-                            if (i == index) p.copy(isSelected = !p.isSelected) else p
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                people.value.forEachIndexed { index, person ->
+                    PersonAvatar(
+                        person = person,
+                        onClick = {
+                            people.value = people.value.mapIndexed { i, p ->
+                                if (i == index) p.copy(isSelected = !p.isSelected) else p
+                            }
                         }
-                    }
-                )
+                    )
+                }
             }
-        }}
+        }
 
         Spacer(modifier = Modifier.height(36.dp))
 
-        // Save Button - directly below Split Among
+        // Save Button
         Button(
             onClick = {
-                val selectedPeople = people.value.filter { it.isSelected }.map { it.name }
-                if (selectedPeople.isEmpty() || expenseTitle.value.isBlank() || amount.value.isBlank()) {
-                    Toast.makeText(context, "Please fill all fields", Toast.LENGTH_SHORT).show()
+                // make sure we have a valid list of people
+                val selectedPeople = people.value
+                    .filter { it.isSelected }
+                    .map { person ->
+                        // map "You" → current UID
+                        if (person.name.equals("You", ignoreCase = true))
+                            currentUserId
+                        else
+                            person.name
+                    }
+
+                if (selectedPeople.isEmpty()) {
+                    Toast.makeText(context, "Please select at least one member", Toast.LENGTH_SHORT).show()
+                    return@Button
+                }
+
+                if (expenseTitle.value.isBlank()) {
+                    Toast.makeText(context, "Please enter a title", Toast.LENGTH_SHORT).show()
+                    return@Button
+                }
+
+                if (amount.value.isBlank()) {
+                    Toast.makeText(context, "Please enter an amount", Toast.LENGTH_SHORT).show()
                     return@Button
                 }
 
@@ -309,14 +346,29 @@ fun AddExpenseScreen(
                     return@Button
                 }
 
+                val safeMillis = try {
+                    defaultFormatter.parse(selectedDate.value)?.time ?: System.currentTimeMillis()
+                } catch (e: Exception) {
+                    System.currentTimeMillis()
+                }
+
+                // resolve who paid (map "You" → UID)
+                val resolvedPaidBy =
+                    if (selectedItem.value.name.equals("You", ignoreCase = true))
+                        currentUserId
+                    else
+                        selectedItem.value.name
+
+                // create final input model
                 val input = ExpenseInputUiModel(
-                    title = expenseTitle.value,
+                    title = expenseTitle.value.trim(),
                     amount = totalAmount,
-                    paidBy = selectedItem.value.name,
+                    paidBy = resolvedPaidBy,
                     selectedPeople = selectedPeople,
                     groupId = groupId,
-                    date = selectedDate.value
+                    date = safeMillis
                 )
+
                 viewModel.submitIntent(ExpenseIntent.AddExpense(input))
             },
             modifier = Modifier
@@ -331,10 +383,12 @@ fun AddExpenseScreen(
             Text("Save Expense", fontWeight = FontWeight.Bold)
         }
 
+
+
         Spacer(modifier = Modifier.height(20.dp))
     }
 
-    // Date Picker Dialog
+    //  Date Picker Dialog
     if (showDatePicker.value) {
         DatePickerDialog(
             onDismissRequest = { showDatePicker.value = false },
@@ -343,8 +397,7 @@ fun AddExpenseScreen(
                     onClick = {
                         val millis = datePickerState.selectedDateMillis
                         if (millis != null) {
-                            val formatted = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
-                                .format(Date(millis))
+                            val formatted = defaultFormatter.format(Date(millis))
                             selectedDate.value = formatted
                         }
                         showDatePicker.value = false
@@ -363,6 +416,7 @@ fun AddExpenseScreen(
         }
     }
 }
+
 
 @Composable
 fun PersonAvatar(
