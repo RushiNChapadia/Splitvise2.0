@@ -224,12 +224,12 @@ fun CreateGroupScreen(
                             items(friendState.friends) { friend ->
                                 FriendSelectionItemFromFriend(
                                     friend = friend,
-                                    isSelected = selectedFriends.contains(friend.id),
+                                    isSelected = selectedFriends.contains(friend.userRef),
                                     onToggleSelection = {
-                                        selectedFriends = if (selectedFriends.contains(friend.id)) {
-                                            selectedFriends - friend.id
+                                        selectedFriends = if (selectedFriends.contains(friend.userRef)) {
+                                            selectedFriends - friend.userRef
                                         } else {
-                                            selectedFriends + friend.id
+                                            selectedFriends + friend.userRef
                                         }
                                     }
                                 )
@@ -244,10 +244,10 @@ fun CreateGroupScreen(
                     if (groupName.isNotBlank()) {
                         // Convert Friend to UserDto for group members
                         val selectedMembers = friendState.friends
-                            .filter { selectedFriends.contains(it.id) }
+                            .filter { selectedFriends.contains(it.userRef) }
                             .map { friend ->
                                 UserDto(
-                                    userId = friend.id,
+                                    userId = friend.userRef,
                                     name = friend.name,
                                     email = friend.email,
                                     phone = friend.phone,
