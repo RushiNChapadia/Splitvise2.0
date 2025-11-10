@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -22,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -158,7 +160,11 @@ fun AddExpenseScreen(
                 Text("Amount", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                 OutlinedTextField(
                     value = amount.value,
-                    onValueChange = { amount.value = it },
+                    onValueChange = { input ->
+                        // Allow only digits and a single optional decimal point
+                        if (input.isEmpty() || input.matches(Regex("^\\d*\\.?\\d{0,2}\$"))) {
+                            amount.value = input
+                        } },
                     placeholder = { Text("0.00", color = Teal) },
                     leadingIcon = {
                         Icon(
@@ -170,7 +176,9 @@ fun AddExpenseScreen(
                     modifier = Modifier
                         .padding(top = 8.dp)
                         .fillMaxWidth(),
+                    singleLine = true,
                     shape = RoundedCornerShape(50.dp),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = Teal,
                         unfocusedBorderColor = Teal.copy(alpha = 0.6f),
@@ -178,7 +186,7 @@ fun AddExpenseScreen(
                     )
                 )
             }
-
+//Paid by
             Column(modifier = Modifier.weight(1f)) {
                 Text("Paid By", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                 ExposedDropdownMenuBox(
