@@ -461,7 +461,6 @@ fun SettleUpScreen(
 
 @Composable
 fun PersonAvatar(person: Person, onClick: () -> Unit) {
-    TODO("Not yet implemented")
 }
 
 //@Preview(showBackground = true)
