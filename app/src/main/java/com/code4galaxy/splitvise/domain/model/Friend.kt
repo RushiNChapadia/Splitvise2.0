@@ -15,7 +15,8 @@ data class Friend(
     val amount: Double = 0.00,
     val statusColor: Color = Color.Gray,
     val userId: String = "",
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    var userRef: String = ""
 )
 
 
