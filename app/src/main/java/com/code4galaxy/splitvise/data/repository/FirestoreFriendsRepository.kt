@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.data.repository
 
+import com.code4galaxy.splitvise.data.datamodel.Activities
 import com.code4galaxy.splitvise.data.datamodel.FriendDto
 import com.code4galaxy.splitvise.data.mapper.toDto
 import com.code4galaxy.splitvise.data.mapper.toFriend
@@ -13,7 +14,8 @@ import javax.inject.Singleton
 
 @Singleton
 class FirestoreFriendsRepository @Inject constructor(
-    private val firestore: FirebaseFirestore
+    private val firestore: FirebaseFirestore,
+    private val activityRepo: FirestoreActivityRepository
 ) : FriendsRepository {
     private fun friendsCollection() = firestore.collection("friends")
     override suspend fun addFriend(friend: Friend): ResultWrapper<Unit> {
@@ -23,6 +25,16 @@ class FirestoreFriendsRepository @Inject constructor(
             dto.id = ref.id
             if (dto.createdAt == null) dto.createdAt = friend.createdAt
             ref.set(dto).await()
+
+            // Add activity for adding friend
+            val activity = Activities(
+                type = "FRIEND_ADDED",
+                message = "You added ${friend.name} as a friend",
+                userId = friend.userId,
+                createdAt = System.currentTimeMillis()
+            )
+
+            activityRepo.addActivity(friend.userId, activity)
             ResultWrapper.Success(Unit)
         } catch (e: Exception) {
             ResultWrapper.Error(e)

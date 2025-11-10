@@ -6,6 +6,6 @@ import com.code4galaxy.splitvise.data.datamodel.Activities
 import kotlinx.coroutines.flow.Flow
 
 interface ActivityRepository {
-    suspend fun observeUserActivities (userId: String): Flow<ResultWrapper<List<Activities>>>
+    suspend fun observeUserActivities(userId: String): Flow<ResultWrapper<List<Activities>>>
     suspend fun addActivity(userId: String, activity: Activities): ResultWrapper<Unit>
 }

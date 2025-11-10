@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.data.repository
 
+import com.code4galaxy.splitvise.data.datamodel.Activities
 import com.code4galaxy.splitvise.data.datamodel.FriendDto
 import com.code4galaxy.splitvise.data.datamodel.GroupDto
 import com.code4galaxy.splitvise.data.datamodel.UserDto
@@ -10,7 +11,8 @@ import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
 class FirestoreGroupRepository @Inject constructor(
-    firestore: FirebaseFirestore
+    firestore: FirebaseFirestore,
+    private val activityRepo: FirestoreActivityRepository // inject activity repo
 ) : GroupRepository {
 
     private val groupsCollection = firestore.collection("groups")
@@ -19,6 +21,19 @@ class FirestoreGroupRepository @Inject constructor(
         return try {
             val groupRef = groupsCollection.document(groupDto.groupId)
             groupRef.set(groupDto).await()
+
+            // Create activity for new group
+            val activity = Activities(
+                type = "GROUP_CREATED",
+                message = "You created the group '${groupDto.groupName}'",
+                userId = groupDto.createdBy,
+                groupId = groupDto.groupId,
+                createdAt = System.currentTimeMillis()
+            )
+
+            // Add activity to Firestore
+            activityRepo.addActivity(groupDto.createdBy, activity)
+
             ResultWrapper.Success(Unit)
         } catch (e: Exception) {
             ResultWrapper.Error(e)

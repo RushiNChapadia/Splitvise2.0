@@ -54,6 +54,7 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindFirestoreActivityRepository(firestoreActivityRepository: FirestoreActivityRepository): ActivityRepository
-
+    abstract fun bindFirestoreActivityRepository(
+        firestoreActivityRepository: FirestoreActivityRepository
+    ): ActivityRepository
 }
