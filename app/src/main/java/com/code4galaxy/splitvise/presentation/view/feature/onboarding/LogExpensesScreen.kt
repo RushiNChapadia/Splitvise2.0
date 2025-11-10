@@ -1,4 +1,4 @@
-package com.code4galaxy.splitvise.onboarding
+package com.code4galaxy.splitvise.presentation.view.feature.onboarding
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
