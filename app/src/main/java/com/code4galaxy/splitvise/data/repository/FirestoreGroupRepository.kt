@@ -1,7 +1,7 @@
 package com.code4galaxy.splitvise.data.repository
 
+import android.util.Log
 import com.code4galaxy.splitvise.data.datamodel.Activities
-import com.code4galaxy.splitvise.data.datamodel.FriendDto
 import com.code4galaxy.splitvise.data.datamodel.GroupDto
 import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.domain.ResultWrapper
@@ -19,6 +19,8 @@ class FirestoreGroupRepository @Inject constructor(
 
     override suspend fun addGroup(groupDto: GroupDto): ResultWrapper<Unit> {
         return try {
+            Log.d("GroupRepo", groupDto.toString())
+
             val groupRef = groupsCollection.document(groupDto.groupId)
             groupRef.set(groupDto).await()
 
@@ -43,7 +45,7 @@ class FirestoreGroupRepository @Inject constructor(
     override suspend fun getGroup(userId: String): ResultWrapper<List<GroupDto>> {
         return try {
             val snapshot = groupsCollection
-                .whereEqualTo("createdBy", userId)
+                .whereArrayContains("memberIds", userId)
                 .get()
                 .await()
 
@@ -54,6 +56,7 @@ class FirestoreGroupRepository @Inject constructor(
                     null
                 }
             }.sortedByDescending { it.createdAt }
+            Log.d("GroupRepository", groups.toString())
 
             ResultWrapper.Success(groups)
         } catch (e: Exception) {

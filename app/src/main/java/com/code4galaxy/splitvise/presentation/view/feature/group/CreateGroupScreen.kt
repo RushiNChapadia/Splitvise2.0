@@ -264,6 +264,7 @@ fun CreateGroupScreen(
                             createdBy = userId,
                             createdAt = System.currentTimeMillis(),
                             members = selectedMembers,
+                            memberIds = selectedFriends.toList() + userId,
                             totalBalance = 0.0,
                             groupImage = ""
                         )
