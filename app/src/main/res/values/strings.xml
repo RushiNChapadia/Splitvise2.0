@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">SplitVise</string>
+    <string name="profile_and_settings"><![CDATA[Profile & Settings]]></string>
+    <string name="chat_support">Chat support</string>
 </resources>

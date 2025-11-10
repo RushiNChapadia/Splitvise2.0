@@ -5,7 +5,20 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -16,38 +29,55 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Send
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
-import com.code4galaxy.splitvise.presentation.view.theme.SplitBuddyBlue
-import kotlinx.coroutines.delay
+import com.code4galaxy.splitvise.presentation.view.intent.ChatEvent
+import com.code4galaxy.splitvise.presentation.viewmodel.ChatViewModel
 import kotlinx.coroutines.launch
-
-data class ChatMessage(val text: String, val isUser: Boolean)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HelpSupportScreen(onBackClick: () -> Unit = {}) {
+fun HelpSupportScreen(
+    onBackClick: () -> Unit = {},
+    viewModel: ChatViewModel = hiltViewModel()
+) {
+    val state by viewModel.state.collectAsState()
     var userMessage by remember { mutableStateOf("") }
-    val messages = remember {
-        mutableStateListOf(
-            ChatMessage("Hi! How can I help you today?", false),
-            ChatMessage("How is the total calculated?", true),
-            ChatMessage(
-                "The total for a group is the sum of all expenses logged. Each member's balance is calculated based on what they've paid versus their share of the total expenses. Was this helpful?",
-                false
-            )
-        )
+    val coroutineScope = rememberCoroutineScope()
+
+    // 🔹 Load predefined question options from Firebase once
+    LaunchedEffect(Unit) {
+        viewModel.onEvent(ChatEvent.LoadQuestions)
     }
 
     Scaffold(
@@ -69,7 +99,7 @@ fun HelpSupportScreen(onBackClick: () -> Unit = {}) {
                     .fillMaxWidth()
                     .background(Color(0xFFF5F8F6))
                     .padding(horizontal = 12.dp, vertical = 8.dp)
-                    .padding(bottom = 10.dp), // 🔹 adds small lift from bottom
+                    .padding(bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedTextField(
@@ -90,20 +120,25 @@ fun HelpSupportScreen(onBackClick: () -> Unit = {}) {
                 IconButton(
                     onClick = {
                         if (userMessage.isNotBlank()) {
-                            messages.add(ChatMessage(userMessage, true))
+                            // send via ViewModel (generic free-text question)
+                            viewModel.onEvent(
+                                ChatEvent.SendQuestion(
+                                    userMessage.lowercase(),
+                                    userMessage
+                                )
+                            )
                             userMessage = ""
                         }
                     },
                     modifier = Modifier
                         .size(48.dp)
                         .background(Color(0xFF00E676), CircleShape)
-                        .offset(y = (-4).dp) // 🔹 visually raises the send button a bit
+                        .offset(y = (-4).dp)
                 ) {
                     Icon(Icons.Default.Send, contentDescription = "Send", tint = Color.White)
                 }
             }
         }
-
     ) { padding ->
         LazyColumn(
             modifier = Modifier
@@ -113,52 +148,44 @@ fun HelpSupportScreen(onBackClick: () -> Unit = {}) {
             verticalArrangement = Arrangement.spacedBy(18.dp),
             contentPadding = PaddingValues(vertical = 24.dp)
         ) {
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(bottom = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-
-                    val coroutineScope = rememberCoroutineScope()
-
-                    listOf("Payments", "My Account", "Groups", "Tech").forEach { label ->
-                        Box(
-                            modifier = Modifier
-                                .border(1.dp, Color(0xFFE1E8E3), RoundedCornerShape(50))
-                                .background(Color(0xFFF7FBF8), RoundedCornerShape(50))
-                                .clickable {
-                                    messages.add(ChatMessage(label, true))
-                                    coroutineScope.launch {
-                                        delay(800L)
-                                        val reply = when (label) {
-                                            "Payments" -> "Payment issues usually resolve within 24 hours. Please check your transaction history."
-                                            "My Account" -> "You can manage your account settings from the Profile screen."
-                                            "Groups" -> "You can create or join groups from the Groups tab. Tap '+' to get started!"
-                                            "Tech" -> "If you're facing technical issues, try restarting the app or reinstalling."
-                                            else -> "Thanks for reaching out! Our team will get back to you soon 😊"
+            // 🔹 Horizontal list of question suggestions (from Firebase)
+            if (state.questions.isNotEmpty()) {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(bottom = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        state.questions.forEach { (key, text) ->
+                            Box(
+                                modifier = Modifier
+                                    .border(1.dp, Color(0xFFE1E8E3), RoundedCornerShape(50))
+                                    .background(Color(0xFFF7FBF8), RoundedCornerShape(50))
+                                    .clickable {
+                                        coroutineScope.launch {
+                                            viewModel.onEvent(ChatEvent.SendQuestion(key, text))
                                         }
-                                        messages.add(ChatMessage(reply, false))
                                     }
-                                }
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
-                        ) {
-                            Text(label, fontSize = 14.sp, color = Color.Black)
+                                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                            ) {
+                                Text(text, fontSize = 14.sp, color = Color.Black)
+                            }
                         }
                     }
-
                 }
             }
 
-            items(messages) { msg ->
+            // 🔹 All chat messages
+            items(state.messages) { msg ->
                 if (msg.isUser)
-                    UserMessage(msg.text)
+                    UserMessage(msg.message)
                 else
-                    BotMessage(msg.text)
+                    BotMessage(msg.message)
             }
 
+            // 🔹 Optional static help box at the bottom
             item {
                 Box(
                     modifier = Modifier
@@ -171,11 +198,7 @@ fun HelpSupportScreen(onBackClick: () -> Unit = {}) {
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text("Still need help?", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                        Text(
-                            "Talk to a real person.",
-                            color = Color.Gray,
-                            fontSize = 14.sp
-                        )
+                        Text("Talk to a real person.", color = Color.Gray, fontSize = 14.sp)
                         Button(
                             onClick = { },
                             colors = ButtonDefaults.buttonColors(
@@ -206,6 +229,30 @@ fun HelpSupportScreen(onBackClick: () -> Unit = {}) {
                 }
                 Spacer(Modifier.height(8.dp))
             }
+        }
+    }
+
+    // 🔹 Loading Indicator
+    if (state.isLoading) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(color = Color(0xFF00E676))
+        }
+    }
+
+    // 🔹 Error Snackbar
+    state.error?.let { error ->
+        LaunchedEffect(error) {
+            // Reset error after showing
+            viewModel.onEvent(ChatEvent.LoadQuestions)
+        }
+        Snackbar(
+            modifier = Modifier.padding(16.dp),
+            containerColor = Color.Red.copy(alpha = 0.8f)
+        ) {
+            Text(error, color = Color.White)
         }
     }
 }
@@ -247,7 +294,12 @@ fun UserMessage(text: String) {
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.End
     ) {
-        Text("You", fontSize = 13.sp, color = Color.Gray, modifier = Modifier.padding(end = 46.dp, bottom = 4.dp))
+        Text(
+            "You",
+            fontSize = 13.sp,
+            color = Color.Gray,
+            modifier = Modifier.padding(end = 46.dp, bottom = 4.dp)
+        )
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.End) {
             Box(
                 modifier = Modifier
@@ -270,9 +322,8 @@ fun UserMessage(text: String) {
     }
 }
 
-@Preview(showBackground = true)
+@Preview
 @Composable
-fun HelpSupportScreenPreview() {
+private fun HelpSupportScreenPrev() {
     HelpSupportScreen()
 }
-

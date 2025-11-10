@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -38,6 +40,8 @@ import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import dagger.hilt.android.qualifiers.ApplicationContext
+import com.code4galaxy.splitvise.R
+import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportScreen
 
 @Composable
 fun ProfileScreen(
@@ -184,7 +188,7 @@ fun ProfileScreen(
             }
             Spacer(modifier = Modifier.weight(1f))
             Text(
-                text = "Profile & Settings",
+                text = stringResource(R.string.profile_and_settings),
                 color = Color.Black,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
@@ -273,6 +277,16 @@ fun ProfileScreen(
 
 
                 SettingRow(Icons.Default.Security, "Security")
+
+                SettingRow(
+                    icon = Icons.AutoMirrored.Filled.Chat,
+                    text= stringResource(R.string.chat_support),
+                    onClick = {
+                        // handle the navigation
+                    }
+                ){
+                    HelpSupportScreen()
+                }
             }
         }
 

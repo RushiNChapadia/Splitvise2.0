@@ -1,11 +1,12 @@
 package com.code4galaxy.splitvise.domain.usecase
 
-import com.code4galaxy.splitvise.data.repository.ChatRepositoryImpl
+import com.code4galaxy.splitvise.domain.repository.ChatRepository
 import javax.inject.Inject
 
 class GetChatResponseUseCase @Inject constructor(
-    private val repository: ChatRepositoryImpl
+    private val repository: ChatRepository
 ) {
-    suspend fun invoke(questionKey: String) = repository.getResponse(questionKey)
+    suspend fun getResponse(questionKey: String) = repository.getResponse(questionKey)
     suspend fun getAllQuestions() = repository.getAllQuestions()
 }
+

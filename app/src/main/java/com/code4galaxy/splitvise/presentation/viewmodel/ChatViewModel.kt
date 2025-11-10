@@ -41,14 +41,14 @@ class ChatViewModel @Inject constructor(
 
     private fun sendMessage(key: String, text: String) {
         viewModelScope.launch {
-            val currentMessages = _state.value.messages.toMutableList()
-            currentMessages.add(ChatMessage(id = key, message = text, isUser = true))
-            _state.value = _state.value.copy(messages = currentMessages, isLoading = true)
+            val updatedMessages = _state.value.messages.toMutableList()
+            updatedMessages.add(ChatMessage(id = key, message = text, isUser = true))
+            _state.value = _state.value.copy(messages = updatedMessages, isLoading = true)
 
-            val response = useCase.invoke(key)
+            val response = useCase.getResponse(key)
             if (response != null) {
-                currentMessages.add(ChatMessage(id = "bot_$key", message = response, isUser = false))
-                _state.value = _state.value.copy(messages = currentMessages, isLoading = false)
+                updatedMessages.add(ChatMessage(id = "bot_$key", message = response, isUser = false))
+                _state.value = _state.value.copy(messages = updatedMessages, isLoading = false)
             } else {
                 _state.value = _state.value.copy(isLoading = false, error = "No response found")
             }
