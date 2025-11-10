@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,7 +24,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.Person
@@ -63,7 +64,6 @@ fun AddExpenseScreen(
     val datePickerState = rememberDatePickerState()
     val showDatePicker = remember { mutableStateOf(false) }
 
-    //  Start with today’s date formatted
     val defaultFormatter = remember { SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()) }
     val selectedDate = remember { mutableStateOf(defaultFormatter.format(Date())) }
 
@@ -80,11 +80,11 @@ fun AddExpenseScreen(
     val expandedDropDown = remember { mutableStateOf(false) }
     val selectedItem = remember { mutableStateOf(Person("You", isPaid = true)) }
 
-    // Build list of all people (current user + members)
+    // People list state: You + members
     val people = remember(members) {
         mutableStateOf(
             buildList {
-                add(Person(name = "You", isSelected = true)) // always start with "You"
+                add(Person(name = "You", isSelected = true))
                 members.forEachIndexed { index, user ->
                     add(
                         Person(
@@ -97,7 +97,6 @@ fun AddExpenseScreen(
         )
     }
 
-    // Layout
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -150,7 +149,7 @@ fun AddExpenseScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Amount + PaidBy
+        // Amount + Paid By
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -220,7 +219,7 @@ fun AddExpenseScreen(
                             },
                             contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
                         )
-                        members.forEachIndexed { index, item ->
+                        members.forEach { item ->
                             DropdownMenuItem(
                                 text = { Text(item.name) },
                                 onClick = {
@@ -237,7 +236,7 @@ fun AddExpenseScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        //  Date Field
+        // Date
         Text("Date", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         OutlinedTextField(
             value = selectedDate.value,
@@ -264,7 +263,7 @@ fun AddExpenseScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Split Among
+        // Split Among header
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -281,6 +280,8 @@ fun AddExpenseScreen(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+
+        // Split Among avatars - horizontally scrollable
         if (people.value.isEmpty()) {
             Text(
                 text = "No members available. Add friends or group members first.",
@@ -289,15 +290,15 @@ fun AddExpenseScreen(
                 modifier = Modifier.padding(vertical = 16.dp)
             )
         } else {
-            Row(
+            LazyRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                people.value.forEachIndexed { index, person ->
-                    PersonAvatar(
+                itemsIndexed(people.value) { index, person ->
+                    PersonAvatarTest(
                         person = person,
                         onClick = {
                             people.value = people.value.mapIndexed { i, p ->
@@ -311,14 +312,12 @@ fun AddExpenseScreen(
 
         Spacer(modifier = Modifier.height(36.dp))
 
-        // Save Button
+        // Save
         Button(
             onClick = {
-                // make sure we have a valid list of people
                 val selectedPeople = people.value
                     .filter { it.isSelected }
                     .map { person ->
-                        // map "You" → current UID
                         if (person.name.equals("You", ignoreCase = true))
                             currentUserId
                         else
@@ -326,7 +325,8 @@ fun AddExpenseScreen(
                     }
 
                 if (selectedPeople.isEmpty()) {
-                    Toast.makeText(context, "Please select at least one member", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Please select at least one member", Toast.LENGTH_SHORT)
+                        .show()
                     return@Button
                 }
 
@@ -347,19 +347,18 @@ fun AddExpenseScreen(
                 }
 
                 val safeMillis = try {
-                    defaultFormatter.parse(selectedDate.value)?.time ?: System.currentTimeMillis()
+                    defaultFormatter.parse(selectedDate.value)?.time
+                        ?: System.currentTimeMillis()
                 } catch (e: Exception) {
                     System.currentTimeMillis()
                 }
 
-                // resolve who paid (map "You" → UID)
                 val resolvedPaidBy =
                     if (selectedItem.value.name.equals("You", ignoreCase = true))
                         currentUserId
                     else
                         selectedItem.value.name
 
-                // create final input model
                 val input = ExpenseInputUiModel(
                     title = expenseTitle.value.trim(),
                     amount = totalAmount,
@@ -383,12 +382,10 @@ fun AddExpenseScreen(
             Text("Save Expense", fontWeight = FontWeight.Bold)
         }
 
-
-
         Spacer(modifier = Modifier.height(20.dp))
     }
 
-    //  Date Picker Dialog
+    // Date picker dialog
     if (showDatePicker.value) {
         DatePickerDialog(
             onDismissRequest = { showDatePicker.value = false },
@@ -417,9 +414,8 @@ fun AddExpenseScreen(
     }
 }
 
-
 @Composable
-fun PersonAvatar(
+fun PersonAvatarTest(
     person: Person,
     onClick: () -> Unit
 ) {
@@ -465,5 +461,3 @@ fun PersonAvatar(
         Text(person.name, fontSize = 13.sp, fontWeight = FontWeight.Medium)
     }
 }
-
-

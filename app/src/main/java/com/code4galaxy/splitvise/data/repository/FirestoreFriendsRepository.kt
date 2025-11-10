@@ -20,10 +20,27 @@ class FirestoreFriendsRepository @Inject constructor(
     private fun friendsCollection() = firestore.collection("friends")
     override suspend fun addFriend(friend: Friend): ResultWrapper<Unit> {
         return try {
+            val friendEmail = friend.email
+
+            val userQuery = firestore.collection("users")
+                .whereEqualTo("email", friendEmail)
+                .get()
+                .await()
+
+            if (userQuery.isEmpty) {
+                return ResultWrapper.Error(Exception("User with this email not found"))
+            }
+
+            val userDoc = userQuery.documents.first()
+            val userId = userDoc.id
+
             val dto = friend.toDto()
             val ref = friendsCollection().document()
+
             dto.id = ref.id
+            dto.userRef = userId
             if (dto.createdAt == null) dto.createdAt = friend.createdAt
+
             ref.set(dto).await()
 
             // Add activity for adding friend
@@ -36,6 +53,7 @@ class FirestoreFriendsRepository @Inject constructor(
 
             activityRepo.addActivity(friend.userId, activity)
             ResultWrapper.Success(Unit)
+
         } catch (e: Exception) {
             ResultWrapper.Error(e)
         }

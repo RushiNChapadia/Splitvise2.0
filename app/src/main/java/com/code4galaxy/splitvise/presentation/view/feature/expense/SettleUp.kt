@@ -459,6 +459,10 @@ fun SettleUpScreen(
     }
 }
 
+@Composable
+fun PersonAvatar(person: Person, onClick: () -> Unit) {
+}
+
 //@Preview(showBackground = true)
 //@Composable
 //fun SettleUpScreenPreview() {

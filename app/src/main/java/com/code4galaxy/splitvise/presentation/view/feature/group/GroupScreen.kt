@@ -307,7 +307,7 @@ fun GroupItem(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "${group.members.size} members",
+                        text = "${group.members.size + 1} members",
                         fontSize = 14.sp,
                         color = Color(0xFF4B9965)
                     )

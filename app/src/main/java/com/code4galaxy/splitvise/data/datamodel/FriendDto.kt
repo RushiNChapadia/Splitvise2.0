@@ -9,5 +9,7 @@ data class FriendDto(
     var oweAmount: Double = 0.0,
     var owedAmount: Double = 0.0,
     var userId: String = "",
-    var createdAt: Long? = null
+    var createdAt: Long? = null,
+    var userRef: String = ""
 )
+
