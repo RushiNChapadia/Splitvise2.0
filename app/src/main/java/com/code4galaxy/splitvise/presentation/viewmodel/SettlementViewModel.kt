@@ -18,16 +18,17 @@ class SettlementViewModel @Inject constructor(
     private val getAllSettlementsUseCase: GetAllSettlementsUseCase
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow<List<Settlement>>(emptyList())
-    val state: StateFlow<List<Settlement>> = _state
+    private val _settlements = MutableStateFlow<List<Settlement>>(emptyList())
+    val settlements: StateFlow<List<Settlement>> = _settlements
 
-    fun addDummySettlement(
+
+    fun addSettlement(
         fromUserId: String,
         toUserId: String,
         amount: Double,
         note: String
     ) {
-        val dummySettlement = Settlement(
+        val settlement = Settlement(
             fromUserId = fromUserId,
             toUserId = toUserId,
             amount = amount,
@@ -36,13 +37,13 @@ class SettlementViewModel @Inject constructor(
         )
 
         viewModelScope.launch {
-            when (val res = addSettlementUseCase(dummySettlement)) {
+            when (val res = addSettlementUseCase(settlement)) {
                 is ResultWrapper.Success -> {
-                    println("Dummy settlement added successfully! Note: $note")
+                    println("✅ Settlement added successfully! Note: $note")
                     getAllSettlements()
                 }
                 is ResultWrapper.Error -> {
-                    println("Error adding settlement: ${res.throwable.message}")
+                    println("❌ Error adding settlement: ${res.throwable.message}")
                 }
                 else -> Unit
             }
@@ -53,11 +54,11 @@ class SettlementViewModel @Inject constructor(
         viewModelScope.launch {
             when (val res = getAllSettlementsUseCase()) {
                 is ResultWrapper.Success -> {
-                    _state.value = res.data
-                    println("Total settlements fetched: ${res.data.size}")
+                    _settlements.value = res.data
+                    println("📊 Total settlements fetched: ${res.data.size}")
                 }
                 is ResultWrapper.Error -> {
-                    println("Error fetching settlements: ${res.throwable.message}")
+                    println("❌ Error fetching settlements: ${res.throwable.message}")
                 }
                 else -> Unit
             }
