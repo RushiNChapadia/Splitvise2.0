@@ -30,7 +30,8 @@ fun FriendDto.toFriend(): Friend {
         statusText = statusText,
         amount = netAmount,
         statusColor = statusColor,
-        userId = userId
+        userId = userId,
+        userRef = userRef
     )
 }
 
@@ -46,6 +47,7 @@ fun Friend.toDto(): FriendDto {
         profileImage = imageUrl,
         oweAmount = oweAmount,
         owedAmount = owedAmount,
-        userId = userId
+        userId = userId,
+        userRef = userRef
     )
 }
