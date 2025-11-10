@@ -47,8 +47,9 @@ import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportSc
 fun ProfileScreen(
     onEdit: () -> Unit,
     onLogout: () -> Unit = {},
-    onBack: () -> Unit = {}
-    )
+    onBack: () -> Unit = {},
+    onOpenHelpSupport: () -> Unit = {}
+)
 {
     var darkModeEnabled by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
@@ -280,13 +281,9 @@ fun ProfileScreen(
 
                 SettingRow(
                     icon = Icons.AutoMirrored.Filled.Chat,
-                    text= stringResource(R.string.chat_support),
-                    onClick = {
-                        // handle the navigation
-                    }
-                ){
-                    HelpSupportScreen()
-                }
+                    text = stringResource(R.string.chat_support),
+                    onClick = { onOpenHelpSupport() }
+                )
             }
         }
 
