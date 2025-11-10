@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.code4galaxy.splitvise.presentation.view.theme.SelectedTabColor
@@ -37,7 +38,10 @@ fun CustomPillTab(
                 text = text,
                 fontSize = 14.sp,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (selected) Color.Black else UnselectedTextColor
+                color = if (selected) Color.Black else UnselectedTextColor,
+                maxLines = 1,
+                overflow = TextOverflow.Visible,  // Add this line
+                softWrap = false  // Add this line to prevent wrapping
             )
         }
     )
