@@ -6,5 +6,5 @@ data class ExpenseInputUiModel(
     val paidBy: String = "",
     val selectedPeople: List<String> = emptyList(),
     val groupId: String = "",
-    val date: String = ""
+    val date: Long = System.currentTimeMillis()
 )

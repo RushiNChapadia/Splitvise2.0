@@ -130,7 +130,8 @@ class ExpenseViewModel @Inject constructor(
                     paidBy = input.paidBy,
                     splitAmong = input.selectedPeople,
                     groupId = input.groupId,
-                    shares = shares
+                    shares = shares,
+                    date =input.date
                 )
 
                 when (val res = addExpenseUseCase(input.groupId, expense)) {
