@@ -9,4 +9,7 @@ interface ExpenseRepository {
     fun observeExpenses(groupId: String): Flow<ResultWrapper<List<Expense>>>
     suspend fun addExpense(groupId: String, expense: Expense): ResultWrapper<Unit>
     suspend fun deleteExpense(groupId: String, expenseId: String): ResultWrapper<Unit>
+
+    fun getExpensesByGroup(groupId: String): Flow<List<Expense>>
+
 }

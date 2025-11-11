@@ -10,6 +10,7 @@ import com.code4galaxy.splitvise.domain.repository.FriendsRepository
 import com.code4galaxy.splitvise.domain.repository.GroupRepository
 import com.code4galaxy.splitvise.domain.usecase.expense.AddExpenseUseCase
 import com.code4galaxy.splitvise.domain.usecase.expense.GetExpensesFlowUseCase
+import com.code4galaxy.splitvise.domain.usecase.groupdetails.GetGroupDetailsUseCase
 import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiEvent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiState
@@ -23,13 +24,17 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.Date
 import javax.inject.Inject
+import java.text.SimpleDateFormat
+import java.util.*
 
 @HiltViewModel
 class ExpenseViewModel @Inject constructor(
     private val getExpensesFlowUseCase: GetExpensesFlowUseCase,
     private val addExpenseUseCase: AddExpenseUseCase,
     private val groupRepository: GroupRepository,
+    private val getGroupDetailsUseCase: GetGroupDetailsUseCase,
     private val friendRepository: FriendsRepository,
     private val auth: FirebaseAuth
 ) : ViewModel() {
@@ -187,6 +192,65 @@ class ExpenseViewModel @Inject constructor(
                 _groupName.value = "Group"
             }
         }
+    }
+
+    fun calculateMemberBalances(
+        expenses: List<Expense>,
+        currentUserId: String,
+        members: List<String>
+    ): List<MemberBalanceUiModel> {
+        val me = currentUserId.trim()
+        val balances = mutableMapOf<String, Double>()
+
+        expenses.forEach { expense ->
+            val payer = expense.paidBy.trim()
+            expense.shares.forEach { share ->
+                val userId = share.userId.trim()
+                val amount = share.amountOwed ?: 0.0
+                if (userId.isBlank()) return@forEach
+
+                if (payer == me && userId != me) {
+                    balances[userId] = (balances[userId] ?: 0.0) + amount
+                }
+                if (userId == me && payer != me) {
+                    balances[payer] = (balances[payer] ?: 0.0) - amount
+                }
+            }
+        }
+
+        return balances
+            .filter { (userId, amt) -> userId != me && amt != 0.0 }
+            .map { (userId, amt) ->
+                MemberBalanceUiModel(
+                    userName = userId,
+                    userId = userId,
+                    amount = amt
+                )
+            }
+    }
+
+    fun groupExpensesByMonth(expenses: List<Expense>): Map<String, List<Expense>> {
+        val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+        val grouped = linkedMapOf<String, MutableList<Expense>>()
+        expenses.sortedByDescending { it.date }.forEach { expense ->
+            val month = sdf.format(Date(expense.date))
+            grouped.getOrPut(month) { mutableListOf() }.add(expense)
+        }
+        return grouped
+    }
+
+    // Helper for UI: computes balances using domain use case
+    fun calculateBalancesForUi(currentUserId: String): List<MemberBalanceUiModel> {
+        return getGroupDetailsUseCase.calculateMemberBalances(
+            expenses = _state.value.expenses,
+            currentUserId = currentUserId,
+            members = _members.value.map { it.userId }
+        )
+    }
+
+    // Helper for UI: groups expenses by month using domain use case
+    fun groupExpensesByMonth(): Map<String, List<Expense>> {
+        return getGroupDetailsUseCase.groupExpensesByMonth(_state.value.expenses)
     }
 
 
