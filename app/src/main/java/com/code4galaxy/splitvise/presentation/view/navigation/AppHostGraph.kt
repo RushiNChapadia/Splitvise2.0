@@ -11,6 +11,7 @@ import androidx.navigation.navigation
 import com.code4galaxy.splitvise.presentation.view.feature.profile.ProfileScreen
 import com.code4galaxy.splitvise.presentation.view.feature.about.AboutScreen
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityScreen
+import com.code4galaxy.splitvise.presentation.view.feature.editprofile.EditProfileScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.AddExpenseScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.SettleUpScreen
 import com.code4galaxy.splitvise.presentation.view.feature.friend.AddFriendScreen
@@ -21,6 +22,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.register.SignupScreen
 import com.code4galaxy.splitvise.presentation.view.feature.splash.SplashScreen
 import com.code4galaxy.splitvise.presentation.view.feature.groupdetailscreen.GroupDetailsScreen
 import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportScreen
+import com.code4galaxy.splitvise.presentation.view.feature.terms.TermsAndConditionsScreen
 
 
 @Composable
@@ -47,6 +49,13 @@ fun SplitBuddyNavHost(
                         popUpTo(RootRoute.Splash.route) { inclusive = true }
                     }
                 }
+            )
+        }
+
+        // Terms & Conditions
+        composable(RootRoute.Terms.route) {
+            TermsAndConditionsScreen(
+                onBackClick = { navController.popBackStack() }
             )
         }
 
@@ -80,7 +89,8 @@ fun SplitBuddyNavHost(
                         }
                     },
                     //onLoginClick = { navController.navigate(AuthScreen.Login.route) }
-                    onLoginClick = { navController.popBackStack() }
+                    onLoginClick = { navController.popBackStack() },
+                    onTermsClick = {navController.navigate(RootRoute.Terms.route)}
                 )
             }
         }
@@ -128,38 +138,44 @@ fun SplitBuddyNavHost(
                 })
             }
 
-            // Profile / Settings
-            composable(MainScreen.Profile.route) {
-                ProfileScreen(
-                    onEdit = { /* navigate to edit if implemented */ },
-                    onLogout = {
-                        // Navigate back to auth and clear backstack
-                        navController.navigate(RootRoute.Auth.route) {
-                            popUpTo(RootRoute.Main.route) { inclusive = true }
-                        }
-                    },
-                    onBack = {
-                        val popped = navController.popBackStack()
-                        if (!popped) {
-                            // Fallback: land on Home even if Profile was opened directly
-                            navController.navigate(MainScreen.Home.route) {
-                                // Clear anything above Main graph start if needed
-                                popUpTo(RootRoute.Main.route) {
-                                    inclusive = false
-                                    saveState = true
-                                }
-                                // Make Home singleTop and restore state if it was in the back stack
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        }
-                    },
-                    onOpenHelpSupport = {   // navigation callback
-                        navController.navigate(MainScreen.HelpSupport.route)
-                    }
-
+            composable(MainScreen.EditProfile.route) {
+                EditProfileScreen(
+                    onBack = { navController.popBackStack() }
                 )
             }
+
+            // Profile / Settings
+//            composable(MainScreen.Profile.route) {
+//                ProfileScreen(
+//                    onEdit = { /* navigate to edit if implemented */ },
+//                    onLogout = {
+//                        // Navigate back to auth and clear backstack
+//                        navController.navigate(RootRoute.Auth.route) {
+//                            popUpTo(RootRoute.Main.route) { inclusive = true }
+//                        }
+//                    },
+//                    onBack = {
+//                        val popped = navController.popBackStack()
+//                        if (!popped) {
+//                            // Fallback: land on Home even if Profile was opened directly
+//                            navController.navigate(MainScreen.Home.route) {
+//                                // Clear anything above Main graph start if needed
+//                                popUpTo(RootRoute.Main.route) {
+//                                    inclusive = false
+//                                    saveState = true
+//                                }
+//                                // Make Home singleTop and restore state if it was in the back stack
+//                                launchSingleTop = true
+//                                restoreState = true
+//                            }
+//                        }
+//                    },
+//                    onOpenHelpSupport = {   // navigation callback
+//                        navController.navigate(MainScreen.HelpSupport.route)
+//                    }
+//
+//                )
+//            }
 
             // About / Help
             composable(MainScreen.About.route) {
@@ -211,6 +227,35 @@ fun SplitBuddyNavHost(
                 CreateGroupScreen(
                     onBackClick = { navController.popBackStack() },
                     onGroupCreated = { navController.popBackStack() }
+                )
+            }
+
+            composable(MainScreen.Profile.route) {
+                ProfileScreen(
+                    onEdit = {
+                        navController.navigate(MainScreen.EditProfile.route)
+                    },
+                    onLogout = {
+                        navController.navigate(RootRoute.Auth.route) {
+                            popUpTo(RootRoute.Main.route) { inclusive = true }
+                        }
+                    },
+                    onBack = {
+                        val popped = navController.popBackStack()
+                        if (!popped) {
+                            navController.navigate(MainScreen.Home.route) {
+                                popUpTo(RootRoute.Main.route) {
+                                    inclusive = false
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
+                    },
+                    onOpenHelpSupport = {
+                        navController.navigate(MainScreen.HelpSupport.route)
+                    }
                 )
             }
         }

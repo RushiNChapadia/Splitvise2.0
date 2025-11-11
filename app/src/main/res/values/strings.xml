@@ -1,5 +1,15 @@
 <resources>
     <string name="app_name">SplitVise</string>
+    <string name="fill_name_email">Please fill name and email</string>
+    <string name="add_a_friend">Add a friend</string>
+    <string name="import_from_contacts">Import from Contacts</string>
+    <string name="full_name">Full Name</string>
+    <string name="full_name_placeholder">e.g. Jane Doe</string>
+    <string name="email_address">Email Address</string>
+    <string name="email_placeholder">jane.doe@example.com</string>
+    <string name="phone_number_optional">Phone Number (Optional)</string>
+    <string name="phone_placeholder">+1 (555) 123-4567</string>
+    <string name="save_friend">Save Friend</string>
     <string name="profile_and_settings"><![CDATA[Profile & Settings]]></string>
     <string name="chat_support">Chat support</string>
 </resources>

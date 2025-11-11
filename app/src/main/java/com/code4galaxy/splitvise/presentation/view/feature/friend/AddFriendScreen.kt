@@ -1,10 +1,9 @@
 package com.code4galaxy.splitvise.presentation.view.feature.friend
-import android.widget.Toast
-import androidx.compose.foundation.background
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -17,16 +16,18 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.Dimension
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewModelScope
 import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.presentation.view.components.AppTextField
+import com.code4galaxy.splitvise.presentation.view.components.MessageBanner
 import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
 import com.code4galaxy.splitvise.presentation.view.state.AddFriendState
 import com.code4galaxy.splitvise.presentation.view.state.FriendUiEvent
 import com.code4galaxy.splitvise.presentation.viewmodel.FriendViewModel
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
-import java.util.UUID
 import com.code4galaxy.splitvise.R
 
 @Composable
@@ -37,87 +38,105 @@ fun AddFriendScreen(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
 
+    var bannerMessage by remember { mutableStateOf<String?>(null) }
 
-    var name by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var phone by remember { mutableStateOf("") }
-
-
-    // Added The link to Contact Picker
-    // 👇 Add this here
     val pickContact = rememberContactPicker { contact ->
-        name = contact.name
-        email = contact.email
-        phone = contact.phone
+        viewModel.onNameChange(contact.name)
+        viewModel.onEmailChange(contact.email)
+        viewModel.onPhoneChange(contact.phone)
     }
-
 
     val coroutineScope = rememberCoroutineScope()
 
-    LaunchedEffect(Unit) {
+    var friendAdded by remember { mutableStateOf(false) }
+
+    LaunchedEffect(friendAdded) {
+        if (friendAdded) {
+            onFriendAdded()
+            friendAdded = false
+        }
+    }
+
+    LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
-                is FriendUiEvent.ShowMessage ->
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
-                FriendUiEvent.FriendAdded ->
-                    onFriendAdded()
-
-                FriendUiEvent.FriendsLoaded -> {}
+                FriendUiEvent.FriendAdded -> {
+                    friendAdded = true
+                    viewModel.clearForm()
+                }
+                is FriendUiEvent.ShowMessage -> bannerMessage = event.message
+                FriendUiEvent.FriendsLoaded -> Unit
             }
         }
     }
 
     AddFriendContent(
         state = state,
-        name = name,
-        email = email,
-        phone = phone,
-        onNameChange = { name = it },
-        onEmailChange = { email = it },
-        onPhoneChange = { phone = it },
+        bannerMessage = bannerMessage,
+        onNameChange = { viewModel.onNameChange(it) },
+        onEmailChange = {
+            viewModel.onEmailChange(it)
+            coroutineScope.launch {
+                viewModel.intents.send(AddFriendIntent.SearchEmail(it))
+            }
+        },
+        onSuggestionClick = { suggestion ->
+            viewModel.onNameChange(suggestion.name)
+            viewModel.setEmailWithoutSearch(suggestion.email)
+            viewModel.clearSuggestions()
+        },
+        onPhoneChange = { viewModel.onPhoneChange(it) },
         onSaveClick = {
-            if (name.isBlank() || email.isBlank()) {
-                Toast.makeText(context, "Please fill name and email", Toast.LENGTH_SHORT).show()
+            if (state.name.isBlank() || state.email.isBlank()) {
+                bannerMessage = context.getString(R.string.fill_name_email)
             } else {
                 val currentUser = FirebaseAuth.getInstance().currentUser
                 val userId = currentUser?.uid ?: ""
                 coroutineScope.launch {
-                    val friendId = UUID.randomUUID().toString()
                     val newFriend = Friend(
-//                        id = friendId,
-                        name = name,
-                        email = email,
-                        phone = phone,
+                        name = state.name,
+                        email = state.email,
+                        phone = state.phone,
                         userId = userId
                     )
-                    viewModel.intents.send(AddFriendIntent.AddFriend(newFriend))
+
+                    viewModel.viewModelScope.launch {
+                        viewModel.intents.send(AddFriendIntent.AddFriend(newFriend))
+                    }
+
                 }
             }
         },
-        onImportClick = {
-            pickContact()
-        }
+        onImportClick = { pickContact() }
     )
 }
 
 @Composable
 fun AddFriendContent(
     state: AddFriendState,
-    name: String,
-    email: String,
-    phone: String,
+    bannerMessage: String? = null,
     onNameChange: (String) -> Unit,
     onEmailChange: (String) -> Unit,
+    onSuggestionClick: (EmailSuggestion) -> Unit,
     onPhoneChange: (String) -> Unit,
     onSaveClick: () -> Unit,
     onImportClick: () -> Unit
 ) {
+
+    var isDropdownExpanded by remember { mutableStateOf(state.emailSuggestions.isNotEmpty()) }
+
+    LaunchedEffect(state.emailSuggestions) {
+        if (state.emailSuggestions.isNotEmpty()) {
+            isDropdownExpanded = true
+        }
+    }
+
     ConstraintLayout(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        val (title, importBtn, nameField, emailField, phoneField, message, saveBtn) = createRefs()
+        val (title, importBtn, nameField, emailField, suggestionBox, banner, phoneField, saveBtn) = createRefs()
 
         TextAddFriend(
             modifier = Modifier.constrainAs(title) {
@@ -135,7 +154,7 @@ fun AddFriendContent(
         )
 
         NameAddFriendInputField(
-            name = name,
+            name = state.name,
             onNameChange = onNameChange,
             modifier = Modifier.constrainAs(nameField) {
                 top.linkTo(importBtn.bottom, margin = 20.dp)
@@ -144,7 +163,7 @@ fun AddFriendContent(
         )
 
         EmailAddFriendInputField(
-            email = email,
+            email = state.email,
             onEmailChange = onEmailChange,
             modifier = Modifier.constrainAs(emailField) {
                 top.linkTo(nameField.bottom, margin = 10.dp)
@@ -152,24 +171,67 @@ fun AddFriendContent(
             }
         )
 
-        PhoneAddFriendInputField(
-            value = phone,
-            onValueChange = onPhoneChange,
-            modifier = Modifier.constrainAs(phoneField) {
-                top.linkTo(emailField.bottom, margin = 20.dp)
-                start.linkTo(emailField.start)
-            }
-        )
+        if (!bannerMessage.isNullOrEmpty()) {
+            MessageBanner(
+                message = bannerMessage,
+                icon = Icons.Filled.ErrorOutline,
+                iconTint = Color.Red,
+                textColor = Color.Black ,
+                modifier = Modifier.constrainAs(banner) {
+                    top.linkTo(emailField.bottom, margin = 8.dp)
+                    start.linkTo(emailField.start)
+                    end.linkTo(emailField.end)
+                    width = Dimension.fillToConstraints
+                }
+            )
+        }
 
-//        if (state.successMessage != null) {
-//            MessageAddFriends(
-//                modifier = Modifier.constrainAs(message) {
-//                    top.linkTo(phoneField.bottom, margin = 20.dp)
-//                    start.linkTo(phoneField.start)
-//                },
-//                message = "Success!"
-//            )
-//        }
+        if (isDropdownExpanded) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .constrainAs(suggestionBox) {
+                        top.linkTo(emailField.bottom, margin = 4.dp)
+                        start.linkTo(parent.start)
+                    },
+                shape = RoundedCornerShape(8.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                elevation = CardDefaults.cardElevation(4.dp)
+            ) {
+                Column {
+                    state.emailSuggestions.forEach { suggestion ->
+                        DropdownMenuItem(
+                            text = {
+                                Column {
+                                    Text(suggestion.name, fontWeight = FontWeight.Bold,  color = Color.Gray)
+                                    Text(suggestion.email, fontSize = 12.sp, color = Color.DarkGray)
+                                }
+                            },
+                            onClick = {
+                                onSuggestionClick(suggestion)
+                                isDropdownExpanded = false
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+
+
+        if (false) {
+            PhoneAddFriendInputField(
+                value = state.phone,
+                onValueChange = onPhoneChange,
+                modifier = Modifier.constrainAs(phoneField) {
+                    top.linkTo(
+                        if (!bannerMessage.isNullOrEmpty()) banner.bottom else emailField.bottom,
+                        margin = 20.dp
+                    )
+                    start.linkTo(emailField.start)
+                }
+            )
+        }
 
         SaveFriendButton(
             modifier = Modifier.constrainAs(saveBtn) {
@@ -194,8 +256,9 @@ fun AddFriendContent(
 
 @Composable
 fun TextAddFriend(modifier: Modifier) {
+    val context = LocalContext.current
     Text(
-        text = "Add a friend",
+        text = context.getString(R.string.add_a_friend),
         fontSize = 28.sp,
         color = Color.Black,
         fontWeight = FontWeight.Bold,
@@ -224,7 +287,10 @@ fun ImportFriendsButton(modifier: Modifier = Modifier, onClick: () -> Unit = {})
                 modifier = Modifier.size(24.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text(text = "Import from Contacts", fontSize = 16.sp)
+            Text(
+                text = LocalContext.current.getString(R.string.import_from_contacts),
+                fontSize = 16.sp
+            )
         }
     }
 }
@@ -235,11 +301,12 @@ fun NameAddFriendInputField(
     onNameChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     AppTextField(
-        label = "Full Name",
+        label = context.getString(R.string.full_name),
         value = name,
         onValueChange = onNameChange,
-        placeholder = "e.g. Jane Doe",
+        placeholder = context.getString(R.string.full_name_placeholder),
         leadingIcon = R.drawable.ic_person,
         modifier = modifier
     )
@@ -251,64 +318,36 @@ fun EmailAddFriendInputField(
     onEmailChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     AppTextField(
-        label = "Email Address",
+        label = context.getString(R.string.email_address),
         value = email,
         onValueChange = onEmailChange,
-        placeholder = "jane.doe@example.com",
+        placeholder = context.getString(R.string.email_placeholder),
         leadingIcon = R.drawable.ic_mail,
         modifier = modifier
     )
 }
-
 @Composable
 fun PhoneAddFriendInputField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     AppTextField(
-        label = "Phone Number (Optional)",
+        label = context.getString(R.string.phone_number_optional),
         value = value,
         onValueChange = onValueChange,
-        placeholder = "+1 (555) 123-4567",
+        placeholder = context.getString(R.string.phone_placeholder),
         leadingIcon = R.drawable.ic_phone,
         modifier = modifier
     )
 }
 
 @Composable
-fun MessageAddFriends(modifier: Modifier = Modifier, message: String) {
-    Box(
-        modifier = modifier
-            .height(55.dp)
-            .fillMaxWidth()
-            .background(
-                color = Color(0xFF00E676).copy(alpha = 0.1f),
-                shape = RoundedCornerShape(14.dp)
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = Icons.Filled.CheckCircle,
-                contentDescription = "Check mark",
-                tint = Color(0xFF00E676),
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = message,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Normal,
-                color = Color.Gray
-            )
-        }
-    }
-}
-
-@Composable
 fun SaveFriendButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
+    val context = LocalContext.current
     Button(
         onClick = onClick,
         modifier = modifier
@@ -323,7 +362,7 @@ fun SaveFriendButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
-            text = "Save Friend",
+            text = context.getString(R.string.save_friend),
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold
         )
@@ -334,14 +373,17 @@ fun SaveFriendButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
 @Composable
 fun AddFriendScreenPreview() {
     AddFriendContent(
-        state = AddFriendState(),
-        name = "Jane Doe",
-        email = "jane.doe@example.com",
-        phone = "+1 555 123-4567",
+        state = AddFriendState(
+            name = "Jane Doe",
+            email = "jane.doe@example.com",
+            phone = "+1 555 123-4567"
+        ),
+        bannerMessage = "",
         onNameChange = {},
         onEmailChange = {},
         onPhoneChange = {},
         onSaveClick = {},
-        onImportClick = {}
+        onImportClick = {},
+        onSuggestionClick = {},
     )
 }

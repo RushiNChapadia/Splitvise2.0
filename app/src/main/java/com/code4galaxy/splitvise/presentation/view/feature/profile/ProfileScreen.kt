@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.feature.profile
 
+import android.annotation.SuppressLint
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,6 +45,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportScreen
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     onEdit: () -> Unit,
@@ -229,15 +232,17 @@ fun ProfileScreen(
 
 
                 // Currency Selector
-                var expanded by remember { mutableStateOf(false) }
+                // Currency Selector - using Bottom Sheet
+                var showCurrencySheet by remember { mutableStateOf(false) }
                 val currencies = listOf("INR", "USD", "JPY", "EUR")
+
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 12.dp)
-                        .clickable { expanded = true }
+                        .clickable { showCurrencySheet = true }
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -253,25 +258,59 @@ fun ProfileScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(currency, color = Color.Gray, fontSize = 16.sp)
                         Icon(
-                            imageVector = Icons.Default.ArrowDropDown,
+                            imageVector = Icons.Default.ArrowForwardIos,
                             contentDescription = null,
-                            tint = Color.Gray
+                            tint = Color.Gray,
+                            modifier = Modifier.size(18.dp)
                         )
-                        DropdownMenu(
-                            expanded = expanded,
-                            onDismissRequest = { expanded = false }
+                    }
+                }
+
+                // Bottom Sheet Content
+                if (showCurrencySheet) {
+                    ModalBottomSheet(
+                        onDismissRequest = { showCurrencySheet = false },
+                        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+                        containerColor = Color.White
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
+                            Text(
+                                text = "Select Currency",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.Black
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Divider()
+
                             currencies.forEach { curr ->
-                                DropdownMenuItem(
-                                    text = { Text(curr) },
-                                    onClick = {
-                                        coroutineScope.launch {
-                                            userPreferencesManager.setCurrency(curr)
+                                Text(
+                                    text = curr,
+                                    fontSize = 16.sp,
+                                    color = if (currency == curr) Color(0xFF4CAF50) else Color.Black,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            coroutineScope.launch {
+                                                userPreferencesManager.setCurrency(curr)
+                                            }
+                                            showCurrencySheet = false
                                         }
-                                        expanded = false
-                                    }
+                                        .padding(vertical = 14.dp)
                                 )
+                                Divider()
                             }
+
+                            Spacer(modifier = Modifier.height(10.dp))
+                            TextButton(onClick = { showCurrencySheet = false }) {
+                                Text("Cancel", color = Color.Gray)
+                            }
+                            Spacer(modifier = Modifier.height(10.dp))
                         }
                     }
                 }

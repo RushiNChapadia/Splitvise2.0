@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.data.repository
 
+import android.util.Log
 import com.code4galaxy.splitvise.data.datamodel.ExpenseDto
 import com.code4galaxy.splitvise.data.datamodel.ParticipantShareDto
 import com.code4galaxy.splitvise.data.mapper.toDomain
@@ -62,11 +63,11 @@ class FirestoreExpenseRepository @Inject constructor(
     override suspend fun addExpense(groupId: String, expense: Expense): ResultWrapper<Unit> {
         return try {
             val dto = expense.toDto()
+            var user: String
             val docRef = expensesCollection(groupId).document()
-
+            Log.d("expenses repository",docRef.toString())
             dto.expenseId = docRef.id
             if (dto.date == null) dto.date = System.currentTimeMillis()
-
             // ensure shares list built from UID-based splitAmong
             dto.shares = expense.splitAmong.map { userId ->
                 ParticipantShareDto(
@@ -74,8 +75,9 @@ class FirestoreExpenseRepository @Inject constructor(
                     amountOwed = expense.amount / expense.splitAmong.size,
                     status = if (userId == expense.paidBy) "SETTLED" else "PENDING"
                 )
-            }
 
+            }
+//            activityRepository.addActivity(userId = )
             docRef.set(dto).await()
 
             val docSnapshot = firestore.collection("groups")

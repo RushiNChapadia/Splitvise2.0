@@ -6,6 +6,7 @@ sealed class RootRoute(val route: String) {
     object Splash : RootRoute("splash")
     object Auth : RootRoute("auth_graph")
     object Main : RootRoute("main_graph")
+    object Terms: RootRoute("terms_conditions")
 }
 
 // Auth nested graph screens
@@ -39,4 +40,6 @@ sealed class MainScreen(val route: String) {
     object CreateGroup : MainScreen("create_group")
 
     object HelpSupport : MainScreen("help_support")
+
+    object EditProfile : MainScreen("edit_profile")
 }
