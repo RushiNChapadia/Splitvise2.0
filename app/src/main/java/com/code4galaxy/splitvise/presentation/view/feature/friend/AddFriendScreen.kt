@@ -9,7 +9,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -35,7 +37,7 @@ fun AddFriendScreen(
     onFriendAdded: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
-
+    val context = LocalContext.current
 
     var bannerMessage by remember { mutableStateOf<String?>(null) }
 
@@ -87,7 +89,7 @@ fun AddFriendScreen(
         onPhoneChange = { viewModel.onPhoneChange(it) },
         onSaveClick = {
             if (state.name.isBlank() || state.email.isBlank()) {
-                bannerMessage = "Please fill name and email"
+                bannerMessage = context.getString(R.string.fill_name_email)
             } else {
                 val currentUser = FirebaseAuth.getInstance().currentUser
                 val userId = currentUser?.uid ?: ""
@@ -98,13 +100,11 @@ fun AddFriendScreen(
                         phone = state.phone,
                         userId = userId
                     )
-                    if (state.name.isBlank() || state.email.isBlank()) {
-                        bannerMessage = "Please fill name and email"
-                    } else {
-                        viewModel.viewModelScope.launch {
-                            viewModel.intents.send(AddFriendIntent.AddFriend(newFriend))
-                        }
+
+                    viewModel.viewModelScope.launch {
+                        viewModel.intents.send(AddFriendIntent.AddFriend(newFriend))
                     }
+
                 }
             }
         },
@@ -257,8 +257,9 @@ fun AddFriendContent(
 
 @Composable
 fun TextAddFriend(modifier: Modifier) {
+    val context = LocalContext.current
     Text(
-        text = "Add a friend",
+        text = context.getString(R.string.add_a_friend),
         fontSize = 28.sp,
         color = Color.Black,
         fontWeight = FontWeight.Bold,
@@ -287,7 +288,10 @@ fun ImportFriendsButton(modifier: Modifier = Modifier, onClick: () -> Unit = {})
                 modifier = Modifier.size(24.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text(text = "Import from Contacts", fontSize = 16.sp)
+            Text(
+                text = LocalContext.current.getString(R.string.import_from_contacts),
+                fontSize = 16.sp
+            )
         }
     }
 }
@@ -298,11 +302,12 @@ fun NameAddFriendInputField(
     onNameChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     AppTextField(
-        label = "Full Name",
+        label = context.getString(R.string.full_name),
         value = name,
         onValueChange = onNameChange,
-        placeholder = "e.g. Jane Doe",
+        placeholder = context.getString(R.string.full_name_placeholder),
         leadingIcon = R.drawable.ic_person,
         modifier = modifier
     )
@@ -314,27 +319,28 @@ fun EmailAddFriendInputField(
     onEmailChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     AppTextField(
-        label = "Email Address",
+        label = context.getString(R.string.email_address),
         value = email,
         onValueChange = onEmailChange,
-        placeholder = "jane.doe@example.com",
+        placeholder = context.getString(R.string.email_placeholder),
         leadingIcon = R.drawable.ic_mail,
         modifier = modifier
     )
 }
-
 @Composable
 fun PhoneAddFriendInputField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     AppTextField(
-        label = "Phone Number (Optional)",
+        label = context.getString(R.string.phone_number_optional),
         value = value,
         onValueChange = onValueChange,
-        placeholder = "+1 (555) 123-4567",
+        placeholder = context.getString(R.string.phone_placeholder),
         leadingIcon = R.drawable.ic_phone,
         modifier = modifier
     )
@@ -342,6 +348,7 @@ fun PhoneAddFriendInputField(
 
 @Composable
 fun SaveFriendButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
+    val context = LocalContext.current
     Button(
         onClick = onClick,
         modifier = modifier
@@ -356,7 +363,7 @@ fun SaveFriendButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
         contentPadding = PaddingValues(0.dp)
     ) {
         Text(
-            text = "Save Friend",
+            text = context.getString(R.string.save_friend),
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold
         )
