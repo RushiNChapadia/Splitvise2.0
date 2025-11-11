@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
-import com.code4galaxy.splitvise.data.datamodel.Person
+import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiEvent
 import com.code4galaxy.splitvise.presentation.view.theme.Teal
@@ -80,20 +80,22 @@ fun AddExpenseScreen(
         ?: "You"
 
     val expandedDropDown = remember { mutableStateOf(false) }
-    val selectedItem = remember { mutableStateOf(Person("You", isPaid = true)) }
+    val selectedItem = remember {
+        mutableStateOf(
+            UserDto(userId = currentUserId, name = "You")
+        )
+    }
 
-    // People list state: You + members
-    val people = remember(members) {
+    // UI-only wrapper to track selection without mutating UserDto
+    data class SelectableUser(val user: UserDto, val isSelected: Boolean)
+
+    // People list state: You + members (exclude duplicate You)
+    val people = remember(members, currentUserId) {
         mutableStateOf(
             buildList {
-                add(Person(name = "You", isSelected = true))
-                members.forEachIndexed { index, user ->
-                    add(
-                        Person(
-                            name = user.name.ifEmpty { "User ${index + 1}" },
-                            isSelected = false
-                        )
-                    )
+                add(SelectableUser(user = UserDto(userId = currentUserId, name = "You"), isSelected = true))
+                members.forEach { u ->
+                    if (u.userId != currentUserId) add(SelectableUser(user = u, isSelected = false))
                 }
             }
         )
@@ -108,7 +110,6 @@ fun AddExpenseScreen(
     ) {
         // Header
         Spacer(modifier = Modifier.height(16.dp))
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -163,10 +164,11 @@ fun AddExpenseScreen(
                 OutlinedTextField(
                     value = amount.value,
                     onValueChange = { input ->
-                        // Allow only digits and a single optional decimal point
+                        // Only digits with optional single decimal and up to 2 places
                         if (input.isEmpty() || input.matches(Regex("^\\d*\\.?\\d{0,2}\$"))) {
                             amount.value = input
-                        } },
+                        }
+                    },
                     placeholder = { Text("0.00", color = Teal) },
                     leadingIcon = {
                         Icon(
@@ -188,7 +190,8 @@ fun AddExpenseScreen(
                     )
                 )
             }
-//Paid by
+
+            // Paid by
             Column(modifier = Modifier.weight(1f)) {
                 Text("Paid By", fontWeight = FontWeight.Light, fontSize = 18.sp)
                 ExposedDropdownMenuBox(
@@ -221,19 +224,21 @@ fun AddExpenseScreen(
                         expanded = expandedDropDown.value,
                         onDismissRequest = { expandedDropDown.value = false }
                     ) {
-                        DropdownMenuItem(
-                            text = { Text("You") },
-                            onClick = {
-                                selectedItem.value = Person("You", isPaid = true)
-                                expandedDropDown.value = false
-                            },
-                            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
-                        )
+                        // You
+//                        DropdownMenuItem(
+//                            text = { Text("You") },
+//                            onClick = {
+//                                selectedItem.value = UserDto(userId = currentUserId, name = "You")
+//                                expandedDropDown.value = false
+//                            },
+//                            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+//                        )
+                        // Members
                         members.forEach { item ->
                             DropdownMenuItem(
-                                text = { Text(item.name) },
+                                text = { Text(item.name.ifBlank { item.email.substringBefore("@") }) },
                                 onClick = {
-                                    selectedItem.value = Person(item.name, isPaid = true)
+                                    selectedItem.value = item
                                     expandedDropDown.value = false
                                 },
                                 contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
@@ -307,12 +312,13 @@ fun AddExpenseScreen(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                itemsIndexed(people.value) { index, person ->
-                    PersonAvatarTest(
-                        person = person,
+                itemsIndexed(people.value) { index, selectable ->
+                    UserAvatar(
+                        user = selectable.user,
+                        isSelected = selectable.isSelected,
                         onClick = {
-                            people.value = people.value.mapIndexed { i, p ->
-                                if (i == index) p.copy(isSelected = !p.isSelected) else p
+                            people.value = people.value.mapIndexed { i, su ->
+                                if (i == index) su.copy(isSelected = !su.isSelected) else su
                             }
                         }
                     )
@@ -327,12 +333,7 @@ fun AddExpenseScreen(
             onClick = {
                 val selectedPeople = people.value
                     .filter { it.isSelected }
-                    .map { person ->
-                        if (person.name.equals("You", ignoreCase = true))
-                            currentUserId
-                        else
-                            person.name
-                    }
+                    .map { it.user.userId }
 
                 if (selectedPeople.isEmpty()) {
                     Toast.makeText(context, "Please select at least one member", Toast.LENGTH_LONG)
@@ -341,7 +342,11 @@ fun AddExpenseScreen(
                 }
 
                 if (selectedPeople.size == 1 && selectedPeople.contains(currentUserId)) {
-                    Toast.makeText(context, "You cannot create an expense only for yourself", Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        context,
+                        "You cannot create an expense only for yourself",
+                        Toast.LENGTH_LONG
+                    ).show()
                     return@Button
                 }
 
@@ -368,11 +373,7 @@ fun AddExpenseScreen(
                     System.currentTimeMillis()
                 }
 
-                val resolvedPaidBy =
-                    if (selectedItem.value.name.equals("You", ignoreCase = true))
-                        currentUserId
-                    else
-                        selectedItem.value.name
+                val resolvedPaidBy = selectedItem.value.userId
 
                 val input = ExpenseInputUiModel(
                     title = expenseTitle.value.trim(),
@@ -430,8 +431,9 @@ fun AddExpenseScreen(
 }
 
 @Composable
-fun PersonAvatarTest(
-    person: Person,
+private fun UserAvatar(
+    user: UserDto,
+    isSelected: Boolean,
     onClick: () -> Unit
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -439,10 +441,10 @@ fun PersonAvatarTest(
             modifier = Modifier
                 .size(60.dp)
                 .clip(CircleShape)
-                .background(if (person.isSelected) Color(0xFFE8F5E9) else Color(0xFFE0E0E0))
+                .background(if (isSelected) Color(0xFFE8F5E9) else Color(0xFFE0E0E0))
                 .border(
                     width = 2.dp,
-                    color = if (person.isSelected) Teal else Color.Transparent,
+                    color = if (isSelected) Teal else Color.Transparent,
                     shape = CircleShape
                 )
                 .clickable { onClick() },
@@ -450,11 +452,11 @@ fun PersonAvatarTest(
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.outline_person_24),
-                contentDescription = person.name,
-                tint = if (person.isSelected) Teal else Color.Gray,
+                contentDescription = user.name,
+                tint = if (isSelected) Teal else Color.Gray,
                 modifier = Modifier.size(38.dp)
             )
-            if (person.isSelected) {
+            if (isSelected) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
@@ -473,6 +475,10 @@ fun PersonAvatarTest(
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
-        Text(person.name, fontSize = 13.sp, fontWeight = FontWeight.Light)
+        Text(
+            text = user.name.ifBlank { "User" },
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Light
+        )
     }
 }
