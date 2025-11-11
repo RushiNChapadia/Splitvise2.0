@@ -161,25 +161,20 @@ class ExpenseViewModel @Inject constructor(
             val userId = auth.currentUser?.uid ?: return@launch
 
             val membersList = if (!groupId.isNullOrEmpty()) {
-
-                groupRepository.getGroupMembers(groupId)
+                groupRepository.getGroupMembersv1(groupId)
             } else {
-
                 when (val result = friendRepository.getFriends(userId)) {
-                    is ResultWrapper.Success -> {
-                        result.data.map { friend ->
-                            UserDto(
-                                userId = friend.userId,
-                                name = friend.name,
-                                email = friend.email
-                            )
-                        }
+                    is ResultWrapper.Success -> result.data.map {
+                        UserDto(userId = it.userId, name = it.name, email = it.email)
                     }
                     else -> emptyList()
                 }
             }
 
-            _members.value = membersList
+            // optional: ensure "you" appears first if present
+            _members.value = membersList.map { user ->
+                if (user.userId == userId) user.copy(name = "You") else user
+            }
         }
     }
 
