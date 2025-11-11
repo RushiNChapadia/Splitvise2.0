@@ -50,4 +50,20 @@ class FirestoreUserRepository @Inject constructor(
             }
         awaitClose { listener.remove() }
     }
+
+    override suspend fun searchUsersByEmail(query: String, limit: Int): ResultWrapper<List<UserDto>> = try {
+        val snapshot = usersCollection
+            .orderBy("email")
+            .startAt(query)
+            .endAt("$query\uf8ff")
+            .limit(limit.toLong())
+            .get()
+            .await()
+
+        val users = snapshot.documents.mapNotNull { it.toObject(UserDto::class.java) }
+        ResultWrapper.Success(users)
+    } catch (e: Exception) {
+        ResultWrapper.Error(e)
+    }
+
 }
