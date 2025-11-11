@@ -24,6 +24,8 @@ class UserViewModel @Inject constructor(
     private val _userState = MutableStateFlow<ResultWrapper<UserDto>>(ResultWrapper.Loading)
     val userState: StateFlow<ResultWrapper<UserDto>> = _userState
 
+    private val auth = FirebaseAuth.getInstance()
+
     private val userId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
     init { loadUser(userId) }
     fun loadUser(userId: String){
@@ -38,6 +40,21 @@ class UserViewModel @Inject constructor(
     fun addUser(user: UserDto) {
         viewModelScope.launch {
             userRepository.addUser(user) // ignore ResultWrapper for now
+        }
+    }
+
+    fun loadCurrentUser() {
+        val currentUser = auth.currentUser ?: return
+        viewModelScope.launch {
+            val result = userRepository.getUser(currentUser.uid)
+            _userState.value = result
+        }
+    }
+
+    fun updateUser(name: String, phone: String) {
+        val currentUser = auth.currentUser ?: return
+        viewModelScope.launch {
+            userRepository.updateUserDetails(currentUser.uid, name, phone)
         }
     }
 }

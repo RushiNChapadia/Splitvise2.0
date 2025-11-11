@@ -51,6 +51,15 @@ class FirestoreUserRepository @Inject constructor(
         awaitClose { listener.remove() }
     }
 
+    override suspend fun updateUserDetails(userId: String, name: String, phone: String) {
+        firestore.collection("users").document(userId)
+            .update(
+                mapOf(
+                    "name" to name,
+                    "phone" to phone
+                )
+            )
+    }
     override suspend fun searchUsersByEmail(query: String, limit: Int): ResultWrapper<List<UserDto>> = try {
         val snapshot = usersCollection
             .orderBy("email")
