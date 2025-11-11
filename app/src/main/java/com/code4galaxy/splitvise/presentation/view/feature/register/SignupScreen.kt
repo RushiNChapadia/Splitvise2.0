@@ -30,7 +30,8 @@ import com.code4galaxy.splitvise.R
 @Composable
 fun SignupScreen(
     onSignupComplete: () -> Unit,
-    onLoginClick: () -> Unit
+    onLoginClick: () -> Unit,
+    onTermsClick: () -> Unit
 ) {
     val authViewModel: AuthViewModel = hiltViewModel()
     val state by authViewModel.state.collectAsStateWithLifecycle()
@@ -48,12 +49,15 @@ fun SignupScreen(
                 Toast.makeText(context, "Registration Successful!", Toast.LENGTH_SHORT).show()
                 onSignupComplete()
             }
+
             is AuthResult.Error -> {
                 Toast.makeText(context, result.message, Toast.LENGTH_LONG).show()
             }
+
             AuthResult.Loading -> {
                 // could show a dialog or circular progress indicator if you want
             }
+
             else -> Unit
         }
     }
@@ -122,7 +126,8 @@ fun SignupScreen(
                 if (password == confirmPassword && email.isNotEmpty() && name.isNotEmpty()) {
                     authViewModel.onEvent(AuthEvent.Register(email, password, name))
                 } else {
-                    Toast.makeText(context, "Please fill all fields correctly", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Please fill all fields correctly", Toast.LENGTH_SHORT)
+                        .show()
                 }
             },
             modifier = Modifier.constrainAs(btnSignUp) {
@@ -143,7 +148,8 @@ fun SignupScreen(
             modifier = Modifier.constrainAs(tvBySigningUp) {
                 top.linkTo(tvAccount.bottom, margin = 10.dp)
                 centerHorizontallyTo(parent)
-            }
+            },
+            onTermsClick = onTermsClick
         )
 
         // Optional loading overlay
@@ -185,7 +191,11 @@ fun TextRegisterDescription(modifier: Modifier) {
 }
 
 @Composable
-fun NameRegisterInputField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier) {
+fun NameRegisterInputField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(modifier = modifier) {
         Text("Full Name", color = Color.Black, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         OutlinedTextField(
@@ -209,20 +219,30 @@ fun NameRegisterInputField(value: String, onValueChange: (String) -> Unit, modif
                 focusedTextColor = Color.Black,
                 unfocusedTextColor = Color.Black
             ),
-            modifier = Modifier.padding(top = 8.dp).fillMaxWidth()
+            modifier = Modifier
+                .padding(top = 8.dp)
+                .fillMaxWidth()
         )
     }
 }
 
 @Composable
-fun EmailRegisterInputField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier) {
+fun EmailRegisterInputField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(modifier = modifier) {
         Text("Email", color = Color.Black, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
             leadingIcon = {
-                Icon(imageVector = Icons.Default.MailOutline, contentDescription = "email icon", tint = Color(0xFF4B9965))
+                Icon(
+                    imageVector = Icons.Default.MailOutline,
+                    contentDescription = "email icon",
+                    tint = Color(0xFF4B9965)
+                )
             },
             placeholder = { Text("Enter your email", color = Color.Gray) },
             singleLine = true,
@@ -235,24 +255,53 @@ fun EmailRegisterInputField(value: String, onValueChange: (String) -> Unit, modi
                 focusedTextColor = Color.Black,
                 unfocusedTextColor = Color.Black
             ),
-            modifier = Modifier.padding(top = 8.dp).fillMaxWidth()
+            modifier = Modifier
+                .padding(top = 8.dp)
+                .fillMaxWidth()
         )
     }
 }
 
 @Composable
-fun PasswordRegisterInputField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier) {
+fun PasswordRegisterInputField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(modifier = modifier) {
         Text("Password", color = Color.Black, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-        PasswordTextField(value = value, onValueChange = onValueChange, placeholder = "Enter your password", modifier = Modifier.padding(top = 8.dp).fillMaxWidth())
+        PasswordTextField(
+            value = value,
+            onValueChange = onValueChange,
+            placeholder = "Enter your password",
+            modifier = Modifier
+                .padding(top = 8.dp)
+                .fillMaxWidth()
+        )
     }
 }
 
 @Composable
-fun ConfirmRegisterPasswordInputField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier) {
+fun ConfirmRegisterPasswordInputField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(modifier = modifier) {
-        Text("Confirm password", color = Color.Black, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-        PasswordTextField(value = value, onValueChange = onValueChange, placeholder = "Confirm your password", modifier = Modifier.padding(top = 8.dp).fillMaxWidth())
+        Text(
+            "Confirm password",
+            color = Color.Black,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium
+        )
+        PasswordTextField(
+            value = value,
+            onValueChange = onValueChange,
+            placeholder = "Confirm your password",
+            modifier = Modifier
+                .padding(top = 8.dp)
+                .fillMaxWidth()
+        )
     }
 }
 
@@ -260,9 +309,14 @@ fun ConfirmRegisterPasswordInputField(value: String, onValueChange: (String) -> 
 fun SignUpRegisterButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
     Button(
         onClick = onClick,
-        modifier = modifier.height(55.dp).width(280.dp),
+        modifier = modifier
+            .height(55.dp)
+            .width(280.dp),
         shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E676), contentColor = Color.Black)
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color(0xFF00E676),
+            contentColor = Color.Black
+        )
     ) {
         Text(text = "Create account", fontSize = 18.sp, fontWeight = FontWeight.Bold)
     }
@@ -272,7 +326,12 @@ fun SignUpRegisterButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}
 fun TvRegisterAlreadyHaveAccount(modifier: Modifier = Modifier, onLoginClick: () -> Unit = {}) {
     Row(modifier = modifier.wrapContentWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text("Already have an account?", color = Color(0xFF4B9965), fontSize = 14.sp)
-        Text(" Login", color = Color(0xFF00C853), fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { onLoginClick() })
+        Text(
+            " Login",
+            color = Color(0xFF00C853),
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.clickable { onLoginClick() })
     }
 }
 
@@ -280,12 +339,18 @@ fun TvRegisterAlreadyHaveAccount(modifier: Modifier = Modifier, onLoginClick: ()
 fun TvRegisterBySigningUp(modifier: Modifier = Modifier, onTermsClick: () -> Unit = {}) {
     Row(modifier = modifier.wrapContentWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text("By signing up you agree to our ", fontSize = 12.sp, color = Color.Gray)
-        Text("Terms & Conditions", fontSize = 12.sp, color = Color(0xFF00C853), textDecoration = TextDecoration.Underline, fontWeight = FontWeight.Medium, modifier = Modifier.clickable { onTermsClick() })
+        Text(
+            "Terms & Conditions",
+            fontSize = 12.sp,
+            color = Color(0xFF00C853),
+            textDecoration = TextDecoration.Underline,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.clickable { onTermsClick() })
     }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun SignupScreenPreview() {
-    SignupScreen(onSignupComplete = {}, onLoginClick = {})
+    SignupScreen(onSignupComplete = {}, onLoginClick = {}, onTermsClick = {})
 }
