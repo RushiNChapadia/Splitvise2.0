@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -60,7 +61,7 @@ fun ActivityItemCard(item: ActivityItem) {
         shape = RoundedCornerShape(16.dp)
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -86,19 +87,23 @@ fun ActivityItemCard(item: ActivityItem) {
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 16.sp
                 )
-                Text(
-                    text = item.subtitle,
-                    fontSize = 14.sp,
-                    color = Color.Gray
-                )
+                if (item.subtitle.isNotEmpty()) {
+                    Text(
+                        text = item.subtitle,
+                        fontSize = 14.sp,
+                        color = Color.Gray
+                    )
+                }
             }
 
             Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = item.amount,
-                    color = item.amountColor,
-                    fontWeight = FontWeight.Bold
-                )
+                if (item.amount.isNotEmpty()) {
+                    Text(
+                        text = item.amount,
+                        color = item.amountColor,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
                 Text(
                     text = item.time,
                     fontSize = 12.sp,
@@ -128,13 +133,19 @@ fun ActivityScreen(
 
     when {
         state.isLoading -> Text("Loading...", modifier = Modifier.padding(16.dp))
-        state.error != null -> Text("Error: ${state.error}", color = Color.Red, modifier = Modifier.padding(16.dp))
+        state.error != null -> Text(
+            "Error: ${state.error}",
+            color = Color.Red,
+            modifier = Modifier.padding(16.dp)
+        )
+
         state.activities.isEmpty() -> {
-            // ✅ Show this if no activities
+            // Show this if no activities
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp),
+                    .padding(16.dp)
+                    .background(Color(0xFFF8F9FA)),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -157,7 +168,7 @@ fun ActivityScreen(
             }
         }
 
-        else -> LazyColumn {
+        else -> LazyColumn(modifier = Modifier.background(Color(0xFFF8F9FA))) {
             item {
                 Text(
                     text = if (groupId != null) "Group Activity" else "Your Activity",
@@ -180,43 +191,81 @@ fun ActivityScreen(
                             title = activity.message,
                             subtitle = "Group: ${activity.groupId}",
                             amount = "",
-                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(
+                                Date(
+                                    activity.createdAt
+                                )
+                            ),
                             amountColor = Color(0xFFD93025),
                             iconBgColor = Color(0xFFD75348)
                         )
+
                         "SETTLE_UP" -> ActivityItem(
                             icon = R.drawable.outline_contract_24,
                             title = activity.message,
                             subtitle = "",
                             amount = "",
-                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(
+                                Date(
+                                    activity.createdAt
+                                )
+                            ),
                             amountColor = Color(0xFF00A86B),
                             iconBgColor = Color(0xFF00A86B)
                         )
+
                         "FRIEND_ADDED" -> ActivityItem(
                             icon = R.drawable.outline_person_add_24,
                             title = activity.message,
                             subtitle = "",
                             amount = "",
-                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(
+                                Date(
+                                    activity.createdAt
+                                )
+                            ),
                             amountColor = Color.Gray,
                             iconBgColor = Color(0xFFB74BFF)
                         )
+
                         "GROUP_CREATED" -> ActivityItem(
                             icon = R.drawable.outline_supervised_user_circle_24,
                             title = activity.message,
                             subtitle = "",
                             amount = "",
-                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(
+                                Date(
+                                    activity.createdAt
+                                )
+                            ),
                             amountColor = Color.Gray,
                             iconBgColor = Color(0xFF6C63FF)
                         )
+
+                        "GROUP_DELETED" -> ActivityItem(
+                            icon = R.drawable.group_deleted,
+                            title = activity.message,
+                            subtitle = "",
+                            amount = "",
+                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(
+                                Date(
+                                    activity.createdAt
+                                )
+                            ),
+                            amountColor = Color.Gray,
+                            iconBgColor = Color(0xFF6C63FF)
+                        )
+
                         else -> ActivityItem(
                             icon = R.drawable.outline_note_stack_24,
                             title = activity.message,
                             subtitle = "",
                             amount = "",
-                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(
+                                Date(
+                                    activity.createdAt
+                                )
+                            ),
                             amountColor = Color.Gray,
                             iconBgColor = Color.LightGray
                         )
@@ -227,7 +276,6 @@ fun ActivityScreen(
         }
     }
 }
-
 
 
 fun getDateGroup(timestamp: Long): String {
@@ -243,4 +291,62 @@ fun getDateGroup(timestamp: Long): String {
             format.format(Date(timestamp))
         }
     }
+}
+
+
+@Preview(showSystemUi = true, showBackground = true)
+@Composable
+private fun ActivityItemCardPrev() {
+    // Sample data: A list of activities
+    val sampleActivities = listOf(
+        ActivityItem(
+            icon = R.drawable.ic_wallet,
+            title = "Bought groceries",
+            subtitle = "Group: Family",
+            amount = "$50",
+            time = "12:30 PM",
+            amountColor = Color(0xFFD93025),
+            iconBgColor = Color(0xFFD75348)
+        ),
+        ActivityItem(
+            icon = R.drawable.outline_contract_24,
+            title = "Settled up with John",
+            subtitle = "",
+            amount = "$100",
+            time = "1:15 PM",
+            amountColor = Color(0xFF00A86B),
+            iconBgColor = Color(0xFF00A86B)
+        ),
+        ActivityItem(
+            icon = R.drawable.outline_person_add_24,
+            title = "John added to the group",
+            subtitle = "",
+            amount = "",
+            time = "2:00 PM",
+            amountColor = Color.Gray,
+            iconBgColor = Color(0xFFB74BFF)
+        ),
+        ActivityItem(
+            icon = R.drawable.outline_supervised_user_circle_24,
+            title = "New group created",
+            subtitle = "",
+            amount = "",
+            time = "3:45 PM",
+            amountColor = Color.Gray,
+            iconBgColor = Color(0xFF6C63FF)
+        ),
+        ActivityItem(
+            icon = R.drawable.group_deleted,
+            title = "Group deleted",
+            subtitle = "",
+            amount = "",
+            time = "4:30 PM",
+            amountColor = Color.Gray,
+            iconBgColor = Color(0xFF6C63FF)
+        )
+    )
+
+    sampleActivities.forEach { item -> ActivityItemCard(item) }
+
+
 }

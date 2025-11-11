@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.data.repository
 
+import android.util.Log
 import com.code4galaxy.splitvise.data.datamodel.Activities
 import com.code4galaxy.splitvise.data.datamodel.FriendDto
 import com.code4galaxy.splitvise.data.datamodel.GroupDto
@@ -12,7 +13,7 @@ import javax.inject.Inject
 
 class FirestoreGroupRepository @Inject constructor(
     firestore: FirebaseFirestore,
-    private val activityRepo: FirestoreActivityRepository // inject activity repo
+    private val activityRepo: FirestoreActivityRepository
 ) : GroupRepository {
 
     private val groupsCollection = firestore.collection("groups")
@@ -63,12 +64,36 @@ class FirestoreGroupRepository @Inject constructor(
 
     override suspend fun deleteGroup(groupId: String): ResultWrapper<Unit> {
         return try {
+            val groupDocument = groupsCollection.document(groupId).get().await()
+            Log.d("group document",groupDocument.toString())
+            if (!groupDocument.exists()) {
+                return ResultWrapper.Error(Exception("Group not found"))
+            }
+
+            val groupDto = groupDocument.toObject(GroupDto::class.java)
+            groupDto ?: throw Exception("Failed to retrieve group data")
+
+            // Delete the group document
             groupsCollection.document(groupId).delete().await()
+
+            // Create activity for new group creation (or any other activity type you need)
+            val activity = Activities(
+                type = "GROUP_DELETED",
+                message = "You deleted the group '${groupDto.groupName}'",
+                userId = groupDto.createdBy,
+                groupId = "",
+                createdAt = System.currentTimeMillis()
+            )
+
+            activityRepo.addActivity(groupDto.createdBy, activity)
+
             ResultWrapper.Success(Unit)
         } catch (e: Exception) {
+            // Return error with exception
             ResultWrapper.Error(e)
         }
     }
+
 
     override suspend fun getGroupById(groupId: String): ResultWrapper<GroupDto?> {
         return try {
