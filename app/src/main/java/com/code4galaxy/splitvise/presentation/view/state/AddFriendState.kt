@@ -1,11 +1,13 @@
 package com.code4galaxy.splitvise.presentation.view.state
 
 import com.code4galaxy.splitvise.domain.model.Friend
+import com.code4galaxy.splitvise.presentation.view.feature.friend.EmailSuggestion
 
 data class AddFriendState(
     val isLoading: Boolean = false,
     val error: String? = null,
-    val friends: List<Friend> = emptyList()
+    val friends: List<Friend> = emptyList(),
+    val emailSuggestions: List<EmailSuggestion> = emptyList()
 )
 
 sealed class FriendUiEvent {

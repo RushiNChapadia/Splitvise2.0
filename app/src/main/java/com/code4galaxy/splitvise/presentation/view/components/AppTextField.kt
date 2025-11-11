@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -58,7 +59,9 @@ fun AppTextField(
             placeholder = {
                 Text(
                     text = placeholder,
-                    color = Color.LightGray
+                    color = Color.LightGray,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             },
             leadingIcon = {
@@ -72,8 +75,8 @@ fun AppTextField(
                     )
                 }
             },
-            trailingIcon = {
-                if (isPassword) {
+            trailingIcon = if (isPassword) {
+                {
                     val image = if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
                     val description = if (passwordVisible) "Hide password" else "Show password"
 
@@ -81,12 +84,14 @@ fun AppTextField(
                         Icon(imageVector = image, contentDescription = description)
                     }
                 }
-            },
+            } else null,
             shape = RoundedCornerShape(12.dp),
             modifier = modifier
                 .padding(top = innerPadding.dp)
                 .fillMaxWidth(),
             colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Color.Black,
+                unfocusedTextColor = Color.Black,
                 focusedBorderColor = if (isError) Color.Red else Color(0xFFBDBDBD),
                 unfocusedBorderColor = if (isError) Color.Red else Color.LightGray,
                 cursorColor = Color.LightGray,

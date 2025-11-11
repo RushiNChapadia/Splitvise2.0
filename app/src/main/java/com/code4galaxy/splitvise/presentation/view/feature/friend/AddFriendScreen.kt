@@ -1,33 +1,33 @@
 package com.code4galaxy.splitvise.presentation.view.feature.friend
-import android.widget.Toast
-import androidx.compose.foundation.background
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.Dimension
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.presentation.view.components.AppTextField
+import com.code4galaxy.splitvise.presentation.view.components.MessageBanner
 import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
 import com.code4galaxy.splitvise.presentation.view.state.AddFriendState
 import com.code4galaxy.splitvise.presentation.view.state.FriendUiEvent
 import com.code4galaxy.splitvise.presentation.viewmodel.FriendViewModel
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
-import java.util.UUID
 import com.code4galaxy.splitvise.R
+import kotlinx.coroutines.*
 
 @Composable
 fun AddFriendScreen(
@@ -35,34 +35,37 @@ fun AddFriendScreen(
     onFriendAdded: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
-    val context = LocalContext.current
-
 
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
 
+    var bannerMessage by remember { mutableStateOf<String?>(null) }
 
-    // Added The link to Contact Picker
-    // 👇 Add this here
     val pickContact = rememberContactPicker { contact ->
         name = contact.name
         email = contact.email
         phone = contact.phone
     }
 
-
     val coroutineScope = rememberCoroutineScope()
 
-    LaunchedEffect(Unit) {
+
+    var friendAdded by remember { mutableStateOf(false) }
+
+    LaunchedEffect(friendAdded) {
+        if (friendAdded) {
+            onFriendAdded()
+            friendAdded = false
+        }
+    }
+
+    LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
-                is FriendUiEvent.ShowMessage ->
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
-                FriendUiEvent.FriendAdded ->
-                    onFriendAdded()
-
-                FriendUiEvent.FriendsLoaded -> {}
+                FriendUiEvent.FriendAdded -> friendAdded = true
+                is FriendUiEvent.ShowMessage -> bannerMessage = event.message
+                FriendUiEvent.FriendsLoaded -> TODO()
             }
         }
     }
@@ -72,19 +75,28 @@ fun AddFriendScreen(
         name = name,
         email = email,
         phone = phone,
+        bannerMessage = bannerMessage,
         onNameChange = { name = it },
-        onEmailChange = { email = it },
+        onEmailChange = {
+            email = it
+            coroutineScope.launch {
+                viewModel.intents.send(AddFriendIntent.SearchEmail(it))
+            }
+        },
+        onSuggestionClick = { suggestion ->
+            name = suggestion.name
+            email = suggestion.email
+            viewModel.clearSuggestions()
+        },
         onPhoneChange = { phone = it },
         onSaveClick = {
             if (name.isBlank() || email.isBlank()) {
-                Toast.makeText(context, "Please fill name and email", Toast.LENGTH_SHORT).show()
+                bannerMessage = "Please fill name and email"
             } else {
                 val currentUser = FirebaseAuth.getInstance().currentUser
                 val userId = currentUser?.uid ?: ""
                 coroutineScope.launch {
-                    val friendId = UUID.randomUUID().toString()
                     val newFriend = Friend(
-//                        id = friendId,
                         name = name,
                         email = email,
                         phone = phone,
@@ -94,9 +106,7 @@ fun AddFriendScreen(
                 }
             }
         },
-        onImportClick = {
-            pickContact()
-        }
+        onImportClick = { pickContact() }
     )
 }
 
@@ -106,8 +116,10 @@ fun AddFriendContent(
     name: String,
     email: String,
     phone: String,
+    bannerMessage: String? = null,
     onNameChange: (String) -> Unit,
     onEmailChange: (String) -> Unit,
+    onSuggestionClick: (EmailSuggestion) -> Unit,
     onPhoneChange: (String) -> Unit,
     onSaveClick: () -> Unit,
     onImportClick: () -> Unit
@@ -117,7 +129,7 @@ fun AddFriendContent(
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        val (title, importBtn, nameField, emailField, phoneField, message, saveBtn) = createRefs()
+        val (title, importBtn, nameField, emailField, suggestionBox, banner, phoneField, saveBtn) = createRefs()
 
         TextAddFriend(
             modifier = Modifier.constrainAs(title) {
@@ -152,24 +164,64 @@ fun AddFriendContent(
             }
         )
 
-        PhoneAddFriendInputField(
-            value = phone,
-            onValueChange = onPhoneChange,
-            modifier = Modifier.constrainAs(phoneField) {
-                top.linkTo(emailField.bottom, margin = 20.dp)
-                start.linkTo(emailField.start)
-            }
-        )
+        if (!bannerMessage.isNullOrEmpty()) {
+            MessageBanner(
+                message = bannerMessage,
+                icon = Icons.Filled.ErrorOutline,
+                iconTint = Color.Red,
+                textColor = Color.Black ,
+                modifier = Modifier.constrainAs(banner) {
+                    top.linkTo(emailField.bottom, margin = 8.dp)
+                    start.linkTo(emailField.start)
+                    end.linkTo(emailField.end)
+                    width = Dimension.fillToConstraints
+                }
+            )
+        }
 
-//        if (state.successMessage != null) {
-//            MessageAddFriends(
-//                modifier = Modifier.constrainAs(message) {
-//                    top.linkTo(phoneField.bottom, margin = 20.dp)
-//                    start.linkTo(phoneField.start)
-//                },
-//                message = "Success!"
-//            )
-//        }
+        if (state.emailSuggestions.isNotEmpty()) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .constrainAs(suggestionBox) {
+                        top.linkTo(emailField.bottom, margin = 4.dp)
+                        start.linkTo(parent.start)
+                    },
+                shape = RoundedCornerShape(8.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                elevation = CardDefaults.cardElevation(4.dp)
+            ) {
+                Column {
+                    state.emailSuggestions.forEach { suggestion ->
+                        DropdownMenuItem(
+                            text = {
+                                Column {
+                                    Text(suggestion.name, fontWeight = FontWeight.Bold,  color = Color.Gray)
+                                    Text(suggestion.email, fontSize = 12.sp, color = Color.DarkGray)
+                                }
+                            },
+                            onClick = { onSuggestionClick(suggestion) }
+                        )
+                    }
+                }
+            }
+        }
+
+
+
+        if (false) {
+            PhoneAddFriendInputField(
+                value = phone,
+                onValueChange = onPhoneChange,
+                modifier = Modifier.constrainAs(phoneField) {
+                    top.linkTo(
+                        if (!bannerMessage.isNullOrEmpty()) banner.bottom else emailField.bottom,
+                        margin = 20.dp
+                    )
+                    start.linkTo(emailField.start)
+                }
+            )
+        }
 
         SaveFriendButton(
             modifier = Modifier.constrainAs(saveBtn) {
@@ -278,36 +330,6 @@ fun PhoneAddFriendInputField(
 }
 
 @Composable
-fun MessageAddFriends(modifier: Modifier = Modifier, message: String) {
-    Box(
-        modifier = modifier
-            .height(55.dp)
-            .fillMaxWidth()
-            .background(
-                color = Color(0xFF00E676).copy(alpha = 0.1f),
-                shape = RoundedCornerShape(14.dp)
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = Icons.Filled.CheckCircle,
-                contentDescription = "Check mark",
-                tint = Color(0xFF00E676),
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = message,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Normal,
-                color = Color.Gray
-            )
-        }
-    }
-}
-
-@Composable
 fun SaveFriendButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
     Button(
         onClick = onClick,
@@ -338,10 +360,12 @@ fun AddFriendScreenPreview() {
         name = "Jane Doe",
         email = "jane.doe@example.com",
         phone = "+1 555 123-4567",
+        bannerMessage = "",
         onNameChange = {},
         onEmailChange = {},
         onPhoneChange = {},
         onSaveClick = {},
-        onImportClick = {}
+        onImportClick = {},
+        onSuggestionClick = {},
     )
 }

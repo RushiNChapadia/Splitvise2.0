@@ -4,8 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.domain.ResultWrapper
+import com.code4galaxy.splitvise.domain.repository.UserRepository
 import com.code4galaxy.splitvise.domain.usecase.friend.AddFriendUseCase
 import com.code4galaxy.splitvise.domain.usecase.friend.GetFriendsUseCase
+import com.code4galaxy.splitvise.presentation.view.feature.friend.EmailSuggestion
 import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
 import com.code4galaxy.splitvise.presentation.view.state.AddFriendState
 import com.code4galaxy.splitvise.presentation.view.state.FriendUiEvent
@@ -21,7 +23,8 @@ import javax.inject.Inject
 @HiltViewModel
 class FriendViewModel @Inject constructor(
     private val addFriendUseCase: AddFriendUseCase,
-    private val getFriendsUseCase: GetFriendsUseCase
+    private val getFriendsUseCase: GetFriendsUseCase,
+    private val userRepository: UserRepository
 ) : ViewModel() {
     private val _state = MutableStateFlow(AddFriendState())
     val state: StateFlow<AddFriendState> = _state
@@ -45,9 +48,42 @@ class FriendViewModel @Inject constructor(
                     is AddFriendIntent.LoadFriends -> {
                         handleLoadFriends(intent.userId)
                     }
+                    is AddFriendIntent.SearchEmail -> handleSearchEmail(intent.query)
                 }
             }
         }
+    }
+
+    private fun handleSearchEmail(query: String) {
+        viewModelScope.launch {
+            if (query.isBlank()) {
+                _state.update { it.copy(emailSuggestions = emptyList()) }
+                return@launch
+            }
+
+            try {
+                when (val res = userRepository.searchUsersByEmail(query, limit = 5)) {
+                    is ResultWrapper.Success -> {
+                        val suggestions = res.data.map { user ->
+                            EmailSuggestion(name = user.name, email = user.email)
+                        }
+                        _state.update { it.copy(emailSuggestions = suggestions) }
+                    }
+
+                    is ResultWrapper.Error -> {
+                        _state.update { it.copy(emailSuggestions = emptyList()) }
+                    }
+
+                    else -> Unit
+                }
+            } catch (e: Exception) {
+                _state.update { it.copy(emailSuggestions = emptyList()) }
+            }
+        }
+    }
+
+    fun clearSuggestions() {
+        _state.update { it.copy(emailSuggestions = emptyList()) }
     }
 
     private fun handleAddFriend(friend: Friend) {
@@ -57,7 +93,6 @@ class FriendViewModel @Inject constructor(
                 is ResultWrapper.Success -> {
                     _state.update { it.copy(isLoading = false) }
                     _events.send(FriendUiEvent.FriendAdded)
-                    _events.send(FriendUiEvent.ShowMessage("Friend added"))
                 }
 
                 is ResultWrapper.Error -> {
@@ -76,6 +111,7 @@ class FriendViewModel @Inject constructor(
             }
         }
     }
+
 
 //    private fun handleLoadFriends(userId: String) {
 //        viewModelScope.launch {
