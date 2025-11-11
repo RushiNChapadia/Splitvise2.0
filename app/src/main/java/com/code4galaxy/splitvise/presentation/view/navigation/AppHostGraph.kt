@@ -20,8 +20,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.login.LoginScreen
 import com.code4galaxy.splitvise.presentation.view.feature.register.SignupScreen
 import com.code4galaxy.splitvise.presentation.view.feature.splash.SplashScreen
 import com.code4galaxy.splitvise.presentation.view.feature.groupdetailscreen.GroupDetailsScreen
-
-
+import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportScreen
 
 
 @Composable
@@ -154,13 +153,21 @@ fun SplitBuddyNavHost(
                                 restoreState = true
                             }
                         }
+                    },
+                    onOpenHelpSupport = {   // navigation callback
+                        navController.navigate(MainScreen.HelpSupport.route)
                     }
+
                 )
             }
 
             // About / Help
             composable(MainScreen.About.route) {
                 AboutScreen()
+            }
+
+            composable(MainScreen.HelpSupport.route) {
+                HelpSupportScreen(onBackClick = { navController.popBackStack() })
             }
 
             // Group details and inner group flows

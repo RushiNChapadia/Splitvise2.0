@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -22,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -105,6 +107,8 @@ fun AddExpenseScreen(
             .padding(horizontal = 24.dp, vertical = 36.dp)
     ) {
         // Header
+        Spacer(modifier = Modifier.height(16.dp))
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -119,12 +123,12 @@ fun AddExpenseScreen(
                     .size(32.dp)
                     .clickable { onSaved() }
             )
-            Spacer(modifier = Modifier.width(12.dp))
-            Text("Add New Expense", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Spacer(modifier = Modifier.width(24.dp))
+            Text("Add New Expense", fontSize = 22.sp, fontWeight = FontWeight.Medium)
         }
 
         // Title
-        Text("Expense Title", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+        Text("Expense Title", fontWeight = FontWeight.Light, fontSize = 18.sp)
         OutlinedTextField(
             value = expenseTitle.value,
             onValueChange = { expenseTitle.value = it },
@@ -155,10 +159,14 @@ fun AddExpenseScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Amount", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                Text("Amount", fontWeight = FontWeight.Light, fontSize = 18.sp)
                 OutlinedTextField(
                     value = amount.value,
-                    onValueChange = { amount.value = it },
+                    onValueChange = { input ->
+                        // Allow only digits and a single optional decimal point
+                        if (input.isEmpty() || input.matches(Regex("^\\d*\\.?\\d{0,2}\$"))) {
+                            amount.value = input
+                        } },
                     placeholder = { Text("0.00", color = Teal) },
                     leadingIcon = {
                         Icon(
@@ -170,7 +178,9 @@ fun AddExpenseScreen(
                     modifier = Modifier
                         .padding(top = 8.dp)
                         .fillMaxWidth(),
+                    singleLine = true,
                     shape = RoundedCornerShape(50.dp),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = Teal,
                         unfocusedBorderColor = Teal.copy(alpha = 0.6f),
@@ -178,9 +188,9 @@ fun AddExpenseScreen(
                     )
                 )
             }
-
+//Paid by
             Column(modifier = Modifier.weight(1f)) {
-                Text("Paid By", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                Text("Paid By", fontWeight = FontWeight.Light, fontSize = 18.sp)
                 ExposedDropdownMenuBox(
                     expanded = expandedDropDown.value,
                     onExpandedChange = { expandedDropDown.value = !expandedDropDown.value },
@@ -237,7 +247,7 @@ fun AddExpenseScreen(
         Spacer(modifier = Modifier.height(20.dp))
 
         // Date
-        Text("Date", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+        Text("Date", fontWeight = FontWeight.Light, fontSize = 18.sp)
         OutlinedTextField(
             value = selectedDate.value,
             onValueChange = {},
@@ -268,11 +278,11 @@ fun AddExpenseScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("Split Among", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text("Split Among", fontWeight = FontWeight.Light, fontSize = 18.sp)
             Text(
                 "Select All",
                 color = Teal,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.Light,
                 modifier = Modifier.clickable {
                     people.value = people.value.map { it.copy(isSelected = true) }
                 }
@@ -325,24 +335,29 @@ fun AddExpenseScreen(
                     }
 
                 if (selectedPeople.isEmpty()) {
-                    Toast.makeText(context, "Please select at least one member", Toast.LENGTH_SHORT)
+                    Toast.makeText(context, "Please select at least one member", Toast.LENGTH_LONG)
                         .show()
                     return@Button
                 }
 
+                if (selectedPeople.size == 1 && selectedPeople.contains(currentUserId)) {
+                    Toast.makeText(context, "You cannot create an expense only for yourself", Toast.LENGTH_LONG).show()
+                    return@Button
+                }
+
                 if (expenseTitle.value.isBlank()) {
-                    Toast.makeText(context, "Please enter a title", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Please enter a title", Toast.LENGTH_LONG).show()
                     return@Button
                 }
 
                 if (amount.value.isBlank()) {
-                    Toast.makeText(context, "Please enter an amount", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Please enter an amount", Toast.LENGTH_LONG).show()
                     return@Button
                 }
 
                 val totalAmount = amount.value.toDoubleOrNull()
                 if (totalAmount == null || totalAmount <= 0) {
-                    Toast.makeText(context, "Enter a valid amount", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Enter a valid amount", Toast.LENGTH_LONG).show()
                     return@Button
                 }
 
@@ -458,6 +473,6 @@ fun PersonAvatarTest(
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
-        Text(person.name, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        Text(person.name, fontSize = 13.sp, fontWeight = FontWeight.Light)
     }
 }
