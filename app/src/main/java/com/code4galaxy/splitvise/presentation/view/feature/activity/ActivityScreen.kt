@@ -3,6 +3,7 @@ package com.code4galaxy.splitvise.presentation.view.feature.activity
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -68,13 +69,13 @@ fun ActivityItemCard(item: ActivityItem) {
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(item.iconBgColor),
+                    .background(item.iconBgColor.copy(alpha = 0.2f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(id = item.icon),
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = item.iconBgColor,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -96,19 +97,23 @@ fun ActivityItemCard(item: ActivityItem) {
                 }
             }
 
-            Column(horizontalAlignment = Alignment.End) {
-                if (item.amount.isNotEmpty()) {
+            Box(modifier = Modifier.fillMaxHeight(),
+                contentAlignment = Alignment.TopEnd
+            ){
+                Column(horizontalAlignment = Alignment.End) {
+                    if (item.amount.isNotEmpty()) {
+                        Text(
+                            text = item.amount,
+                            color = item.amountColor,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                     Text(
-                        text = item.amount,
-                        color = item.amountColor,
-                        fontWeight = FontWeight.Bold
+                        text = item.time,
+                        fontSize = 12.sp,
+                        color = Color.Gray
                     )
                 }
-                Text(
-                    text = item.time,
-                    fontSize = 12.sp,
-                    color = Color.Gray
-                )
             }
         }
     }
@@ -351,6 +356,4 @@ private fun ActivityItemCardPrev() {
     )
 
     sampleActivities.forEach { item -> ActivityItemCard(item) }
-
-
 }
