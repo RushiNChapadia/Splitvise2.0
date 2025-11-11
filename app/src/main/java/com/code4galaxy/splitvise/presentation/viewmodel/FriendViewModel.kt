@@ -86,6 +86,29 @@ class FriendViewModel @Inject constructor(
         _state.update { it.copy(emailSuggestions = emptyList()) }
     }
 
+    fun onNameChange(newName: String) {
+        _state.update { it.copy(name = newName) }
+    }
+
+    fun onEmailChange(newEmail: String) {
+        _state.update { it.copy(email = newEmail) }
+        viewModelScope.launch {
+            intents.send(AddFriendIntent.SearchEmail(newEmail))
+        }
+    }
+
+    fun setEmailWithoutSearch(newEmail: String) {
+        _state.update { it.copy(email = newEmail) }
+    }
+
+    fun onPhoneChange(newPhone: String) {
+        _state.update { it.copy(phone = newPhone) }
+    }
+
+    fun clearForm() {
+        _state.update { it.copy(name = "", email = "", phone = "") }
+    }
+
     private fun handleAddFriend(friend: Friend) {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, error = null) }

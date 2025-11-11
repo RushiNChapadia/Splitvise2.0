@@ -20,6 +20,7 @@ class FirestoreFriendsRepository @Inject constructor(
     private fun friendsCollection() = firestore.collection("friends")
     override suspend fun addFriend(friend: Friend): ResultWrapper<Unit> {
         return try {
+
             val friendEmail = friend.email
 
             val userQuery = firestore.collection("users")
