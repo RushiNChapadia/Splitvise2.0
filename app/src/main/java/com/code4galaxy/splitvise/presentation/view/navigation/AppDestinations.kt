@@ -37,4 +37,6 @@ sealed class MainScreen(val route: String) {
     object About : MainScreen("about")
 
     object CreateGroup : MainScreen("create_group")
+
+    object HelpSupport : MainScreen("help_support")
 }

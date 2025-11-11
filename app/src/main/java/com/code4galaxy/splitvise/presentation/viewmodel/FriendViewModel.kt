@@ -198,4 +198,42 @@ class FriendViewModel @Inject constructor(
             }
         }
     }
+
+    fun settleFriend(friend: Friend) {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+
+            val settledFriend = friend.copy(
+                statusText = "Settled up",
+                amount = 0.0
+            )
+
+
+            when (val result = addFriendUseCase(settledFriend)) {
+                is ResultWrapper.Success -> {
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            friends = it.friends.map { f ->
+                                if (f.id == friend.id)
+                                    f.copy(amount = 0.0, statusText = "Settled up")
+                                else f
+                            }
+                        )
+                    }
+                    _events.send(FriendUiEvent.ShowMessage("Friend settled successfully"))
+                }
+
+                is ResultWrapper.Error -> {
+                    _state.update { it.copy(isLoading = false, error = result.throwable.message) }
+                    _events.send(FriendUiEvent.ShowMessage("Error: ${result.throwable.message}"))
+                }
+
+                else -> _state.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+
+
 }

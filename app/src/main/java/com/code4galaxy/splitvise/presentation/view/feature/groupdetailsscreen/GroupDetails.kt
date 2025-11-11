@@ -50,25 +50,16 @@ fun GroupDetailsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(groupName, color = Color.White) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onBack) {
                         Icon(
-                            Icons.Default.ArrowBack,
+                            imageVector = Icons.Default.ArrowBack,
                             contentDescription = "Back",
                             tint = Color.White
                         )
                     }
                 },
-                actions = {
-                    IconButton(onClick = { /* menu later */ }) {
-                        Icon(
-                            Icons.Default.MoreVert,
-                            contentDescription = "Menu",
-                            tint = Color.White
-                        )
-                    }
-                },
+                title = {}, // no title
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Teal)
             )
         },

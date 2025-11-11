@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.di
 
+import com.code4galaxy.splitvise.data.repository.ChatRepositoryImpl
 import com.code4galaxy.splitvise.data.repository.FirestoreActivityRepository
 import com.code4galaxy.splitvise.data.repository.FirestoreExpenseRepository
 import com.code4galaxy.splitvise.data.repository.FirestoreFriendsRepository
@@ -7,6 +8,7 @@ import com.code4galaxy.splitvise.data.repository.FirestoreGroupRepository
 import com.code4galaxy.splitvise.data.repository.FirestoreSettlementRepository
 import com.code4galaxy.splitvise.data.repository.FirestoreUserRepository
 import com.code4galaxy.splitvise.domain.repository.ActivityRepository
+import com.code4galaxy.splitvise.domain.repository.ChatRepository
 import com.code4galaxy.splitvise.domain.repository.ExpenseRepository
 import com.code4galaxy.splitvise.domain.repository.FriendsRepository
 import com.code4galaxy.splitvise.domain.repository.GroupRepository
@@ -57,4 +59,10 @@ abstract class RepositoryModule {
     abstract fun bindFirestoreActivityRepository(
         firestoreActivityRepository: FirestoreActivityRepository
     ): ActivityRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindChatRepository(
+        impl: ChatRepositoryImpl
+    ): ChatRepository
 }
