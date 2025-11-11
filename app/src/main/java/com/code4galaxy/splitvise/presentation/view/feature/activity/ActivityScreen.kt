@@ -127,10 +127,18 @@ fun ActivityScreen(
     }
 
     when {
-        state.isLoading -> Text("Loading...", modifier = Modifier.padding(16.dp))
+        state.isLoading -> {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = Color(0xFF00E676))
+            }
+        }
         state.error != null -> Text("Error: ${state.error}", color = Color.Red, modifier = Modifier.padding(16.dp))
         state.activities.isEmpty() -> {
-            // ✅ Show this if no activities
+            // Show this if no activities
             Box(
                 modifier = Modifier
                     .fillMaxSize()

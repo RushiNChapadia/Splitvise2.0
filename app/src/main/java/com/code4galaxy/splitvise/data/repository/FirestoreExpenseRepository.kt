@@ -7,52 +7,57 @@ import com.code4galaxy.splitvise.data.mapper.toDto
 import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.repository.ExpenseRepository
+import com.code4galaxy.splitvise.domain.usecase.UserPreferencesManager
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
 class FirestoreExpenseRepository @Inject constructor(
-    private val firestore: FirebaseFirestore
+    private val firestore: FirebaseFirestore,
+    private val activityRepo: FirestoreActivityRepository,
+    private val userPrefs: UserPreferencesManager
 ) : ExpenseRepository {
 
     private fun expensesCollection(groupId: String) =
         firestore.collection("groups").document(groupId).collection("expenses")
 
-    override fun observeExpenses(groupId: String): Flow<ResultWrapper<List<Expense>>> = callbackFlow {
-        trySend(ResultWrapper.Loading)
+    override fun observeExpenses(groupId: String): Flow<ResultWrapper<List<Expense>>> =
+        callbackFlow {
+            trySend(ResultWrapper.Loading)
 
-        val registration: ListenerRegistration = expensesCollection(groupId)
-            // Fetch most recent first
-            .orderBy("date", Query.Direction.DESCENDING)
-            .addSnapshotListener { snapshot, error ->
-                if (error != null) {
-                    trySend(ResultWrapper.Error(error))
-                    return@addSnapshotListener
-                }
-
-                if (snapshot != null) {
-                    val list = snapshot.documents.mapNotNull { doc ->
-                        try {
-                            val dto = doc.toObject(ExpenseDto::class.java)
-                            dto?.expenseId = doc.id
-                            dto?.toDomain()
-                        } catch (e: Exception) {
-                            null
-                        }
+            val registration: ListenerRegistration = expensesCollection(groupId)
+                // Fetch most recent first
+                .orderBy("date", Query.Direction.DESCENDING)
+                .addSnapshotListener { snapshot, error ->
+                    if (error != null) {
+                        trySend(ResultWrapper.Error(error))
+                        return@addSnapshotListener
                     }
-                    trySend(ResultWrapper.Success(list))
-                } else {
-                    trySend(ResultWrapper.Success(emptyList()))
-                }
-            }
 
-        awaitClose { registration.remove() }
-    }
+                    if (snapshot != null) {
+                        val list = snapshot.documents.mapNotNull { doc ->
+                            try {
+                                val dto = doc.toObject(ExpenseDto::class.java)
+                                dto?.expenseId = doc.id
+                                dto?.toDomain()
+                            } catch (e: Exception) {
+                                null
+                            }
+                        }
+                        trySend(ResultWrapper.Success(list))
+                    } else {
+                        trySend(ResultWrapper.Success(emptyList()))
+                    }
+                }
+
+            awaitClose { registration.remove() }
+        }
 
     override suspend fun addExpense(groupId: String, expense: Expense): ResultWrapper<Unit> {
         return try {
@@ -72,9 +77,46 @@ class FirestoreExpenseRepository @Inject constructor(
             }
 
             docRef.set(dto).await()
+
+            val docSnapshot = firestore.collection("groups")
+                .document(groupId)
+                .get()
+                .await()
+
+            val groupName = docSnapshot.getString("groupName")
+            // Add activity after expense creation
+            addActivityForExpense(groupName, dto)
+
             ResultWrapper.Success(Unit)
         } catch (e: Exception) {
             ResultWrapper.Error(e)
+        }
+    }
+
+    suspend fun addActivityForExpense(
+        groupName: String?,
+        expenseDto: ExpenseDto
+    ) {
+        ResultWrapper.Loading
+        userPrefs.getCurrency().first() {
+            try {
+                val activity = hashMapOf(
+                    "type" to "ADD_EXPENSE",
+                    "message" to "You added expense in '${expenseDto.title}' of  ${it} ${expenseDto.amount}",
+                    "userId" to (expenseDto.paidBy ?: ""),
+                    "groupId" to groupName,
+                    "createdAt" to System.currentTimeMillis()
+                )
+                // collect can't be used because it can't be suspended
+                firestore.collection("activities")
+                    .add(activity)
+                    .await()
+                ResultWrapper.Success(Unit)
+                return@first true
+            } catch (e: Exception) {
+                ResultWrapper.Error(e)
+                return@first true
+            }
         }
     }
 
