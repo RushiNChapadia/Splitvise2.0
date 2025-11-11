@@ -10,4 +10,5 @@ interface UserRepository {
     fun observeUser(userId: String): Flow<ResultWrapper<UserDto>>
 
     suspend fun updateUserDetails(userId: String, name: String, phone: String)
+    suspend fun searchUsersByEmail(query: String, limit: Int = 10): ResultWrapper<List<UserDto>>
 }

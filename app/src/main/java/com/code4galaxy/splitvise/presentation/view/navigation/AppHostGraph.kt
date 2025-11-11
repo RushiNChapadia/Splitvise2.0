@@ -22,6 +22,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.register.SignupScreen
 import com.code4galaxy.splitvise.presentation.view.feature.splash.SplashScreen
 import com.code4galaxy.splitvise.presentation.view.feature.groupdetailscreen.GroupDetailsScreen
 import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportScreen
+import com.code4galaxy.splitvise.presentation.view.feature.terms.TermsAndConditionsScreen
 
 
 @Composable
@@ -48,6 +49,13 @@ fun SplitBuddyNavHost(
                         popUpTo(RootRoute.Splash.route) { inclusive = true }
                     }
                 }
+            )
+        }
+
+        // Terms & Conditions
+        composable(RootRoute.Terms.route) {
+            TermsAndConditionsScreen(
+                onBackClick = { navController.popBackStack() }
             )
         }
 
@@ -81,7 +89,8 @@ fun SplitBuddyNavHost(
                         }
                     },
                     //onLoginClick = { navController.navigate(AuthScreen.Login.route) }
-                    onLoginClick = { navController.popBackStack() }
+                    onLoginClick = { navController.popBackStack() },
+                    onTermsClick = {navController.navigate(RootRoute.Terms.route)}
                 )
             }
         }

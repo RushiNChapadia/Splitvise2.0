@@ -13,6 +13,8 @@ interface GroupRepository {
 
     suspend fun getGroupMembers(groupId: String): List<UserDto>
 
+    suspend fun getGroupMembersv1(groupId: String): List<UserDto>
+
     /*suspend fun updateGroup(groupDto: GroupDto): ResultWrapper<Unit>
     fun observeGroups(userId: String): Flow<ResultWrapper<List<GroupDto>>>
     suspend fun addMemberToGroup(groupId: String, member: UserDto): ResultWrapper<Unit>

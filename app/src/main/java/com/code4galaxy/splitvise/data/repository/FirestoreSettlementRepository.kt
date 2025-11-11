@@ -4,7 +4,7 @@ import com.code4galaxy.splitvise.data.datamodel.SettlementDto
 import com.code4galaxy.splitvise.data.mapper.toDomain
 import com.code4galaxy.splitvise.data.mapper.toDto
 import com.code4galaxy.splitvise.domain.ResultWrapper
-import com.code4galaxy.splitvise.domain.Settlement
+import com.code4galaxy.splitvise.domain.model.Settlement
 import com.code4galaxy.splitvise.domain.repository.SettlementRepository
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
@@ -19,10 +19,16 @@ class FirestoreSettlementRepository @Inject constructor(
     override suspend fun addSettlement(settlement: Settlement): ResultWrapper<Unit> {
         return try {
             val dto = settlement.toDto()
+
+            // Generate Firestore document reference
             val ref = settlementsCollection().document()
+
             dto.id = ref.id
             dto.createdAt = System.currentTimeMillis()
+
+            // Save all fields (including note and type)
             ref.set(dto).await()
+
             ResultWrapper.Success(Unit)
         } catch (e: Exception) {
             ResultWrapper.Error(e)
