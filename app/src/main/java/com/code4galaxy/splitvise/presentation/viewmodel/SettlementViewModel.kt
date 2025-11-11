@@ -1,11 +1,15 @@
 package com.code4galaxy.splitvise.presentation.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.code4galaxy.splitvise.domain.ResultWrapper
-import com.code4galaxy.splitvise.domain.Settlement
+import com.code4galaxy.splitvise.domain.model.Friend
+import com.code4galaxy.splitvise.domain.model.Settlement
+import com.code4galaxy.splitvise.domain.repository.FriendsRepository
 import com.code4galaxy.splitvise.domain.usecase.expense.AddSettlementUseCase
 import com.code4galaxy.splitvise.domain.usecase.expense.GetAllSettlementsUseCase
+import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,37 +19,64 @@ import javax.inject.Inject
 @HiltViewModel
 class SettlementViewModel @Inject constructor(
     private val addSettlementUseCase: AddSettlementUseCase,
-    private val getAllSettlementsUseCase: GetAllSettlementsUseCase
+    private val getAllSettlementsUseCase: GetAllSettlementsUseCase,
+    private val friendsRepository: FriendsRepository
 ) : ViewModel() {
 
-    private val _settlements = MutableStateFlow<List<Settlement>>(emptyList())
-    val settlements: StateFlow<List<Settlement>> = _settlements
+    private val _state = MutableStateFlow<List<Settlement>>(emptyList())
+    val state: StateFlow<List<Settlement>> = _state
 
-
-    fun addSettlement(
-        fromUserId: String,
-        toUserId: String,
-        amount: Double,
-        note: String
-    ) {
-        val settlement = Settlement(
-            fromUserId = fromUserId,
-            toUserId = toUserId,
-            amount = amount,
-            groupId = "group_dummy",
-            status = "completed"
-        )
-
+    fun settleFriend(friend: Friend, amount: Double, note: String) {
         viewModelScope.launch {
-            when (val res = addSettlementUseCase(settlement)) {
-                is ResultWrapper.Success -> {
-                    println("✅ Settlement added successfully! Note: $note")
-                    getAllSettlements()
+            try {
+                val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: "unknown_user"
+
+                // Create a settlement entry for Firestore
+                val settlement = Settlement(
+                    fromUserId = currentUserId,
+                    toUserId = friend.id,
+                    amount = amount,
+                    note = note,
+                    groupId = null,
+                    type = "friend",
+                    status = "completed",
+                    createdAt = System.currentTimeMillis()
+                )
+
+                Log.d("SettlementViewModel", "Adding settlement for friend: ${friend.name}")
+
+                // Step 1️⃣ Add the settlement entry
+                when (val addResult = addSettlementUseCase(settlement)) {
+                    is ResultWrapper.Success -> {
+                        Log.d("SettlementViewModel", "Settlement added successfully")
+
+                        // Step 2️⃣ Update friend record to show settled
+                        val updatedFriend = friend.copy(
+                            amount = 0.0,
+                            statusText = "Settled up"
+                        )
+
+                        when (val friendUpdate = friendsRepository.addFriend(updatedFriend)) {
+                            is ResultWrapper.Success -> {
+                                Log.d("SettlementViewModel", "Friend updated successfully.")
+                                getAllSettlements() // refresh local data
+                            }
+                            is ResultWrapper.Error -> {
+                                Log.e("SettlementViewModel", "Error updating friend: ${friendUpdate.throwable.message}")
+                            }
+                            else -> Unit
+                        }
+                    }
+
+                    is ResultWrapper.Error -> {
+                        Log.e("SettlementViewModel", "Error adding settlement: ${addResult.throwable.message}")
+                    }
+
+                    else -> Unit
                 }
-                is ResultWrapper.Error -> {
-                    println("❌ Error adding settlement: ${res.throwable.message}")
-                }
-                else -> Unit
+
+            } catch (e: Exception) {
+                Log.e("SettlementViewModel", "Unexpected error during settlement: ${e.message}")
             }
         }
     }
@@ -54,11 +85,11 @@ class SettlementViewModel @Inject constructor(
         viewModelScope.launch {
             when (val res = getAllSettlementsUseCase()) {
                 is ResultWrapper.Success -> {
-                    _settlements.value = res.data
-                    println("📊 Total settlements fetched: ${res.data.size}")
+                    _state.value = res.data
+                    Log.d("SettlementViewModel", "Fetched ${res.data.size} settlements from Firestore")
                 }
                 is ResultWrapper.Error -> {
-                    println("❌ Error fetching settlements: ${res.throwable.message}")
+                    Log.e("SettlementViewModel", "Error fetching settlements: ${res.throwable.message}")
                 }
                 else -> Unit
             }
