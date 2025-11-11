@@ -1,4 +1,7 @@
 package com.code4galaxy.splitvise.domain.model
+import androidx.compose.ui.graphics.Color
+import com.code4galaxy.splitvise.presentation.view.theme.GreenOwed
+import com.code4galaxy.splitvise.presentation.view.theme.RedOwe
 
 data class Friend(
     val id: String = "",
@@ -8,8 +11,16 @@ data class Friend(
     val imageUrl: String = "",
     val statusText: String = "settled up",
     val amount: Double = 0.00,
-    val statusColor: String= "#030303", // replace this with some enum as status and based on that status handle the color everywhere and make sure to use serialization
     val userId: String = "",
     val createdAt: Long = System.currentTimeMillis(),
     var userRef: String = ""
-)
+) {
+    fun getStatusColor(): Color {
+        return when {
+            amount > 0 -> GreenOwed
+            amount < 0 -> RedOwe
+            else -> Color.Gray
+        }
+    }
+}
+
