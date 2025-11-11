@@ -20,7 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
@@ -101,7 +101,7 @@ fun CreateGroupScreen(
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
-                            imageVector = Icons.Default.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back"
                         )
                     }
@@ -123,7 +123,7 @@ fun CreateGroupScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Color.White)
-                    .padding(24.dp)
+                    .padding(24.dp, 0.dp, 24.dp, 24.dp)
             ) {
                 Text(
                     text = "Group Name",
@@ -134,7 +134,11 @@ fun CreateGroupScreen(
                 )
                 OutlinedTextField(
                     value = groupName,
-                    onValueChange = { groupName = it },
+                    onValueChange = {
+                        if (it.length <= 30) {
+                            groupName = it
+                        }
+                    },
                     placeholder = { Text("Enter group name", color = Color.Gray) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
