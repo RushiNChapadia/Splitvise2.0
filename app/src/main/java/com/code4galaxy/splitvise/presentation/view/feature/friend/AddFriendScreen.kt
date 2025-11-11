@@ -73,19 +73,26 @@ fun AddFriendScreen(
     AddFriendContent(
         state = state,
         bannerMessage = bannerMessage,
-        onNameChange = { viewModel.onNameChange(it) },
+        onNameChange = {
+            bannerMessage = null
+            viewModel.onNameChange(it)
+                       },
         onEmailChange = {
+            bannerMessage = null
             viewModel.onEmailChange(it)
             coroutineScope.launch {
                 viewModel.intents.send(AddFriendIntent.SearchEmail(it))
             }
         },
         onSuggestionClick = { suggestion ->
+            bannerMessage = null
             viewModel.onNameChange(suggestion.name)
             viewModel.setEmailWithoutSearch(suggestion.email)
             viewModel.clearSuggestions()
         },
-        onPhoneChange = { viewModel.onPhoneChange(it) },
+        onPhoneChange = {
+            bannerMessage = null
+            viewModel.onPhoneChange(it) },
         onSaveClick = {
             if (state.name.isBlank() || state.email.isBlank()) {
                 bannerMessage = context.getString(R.string.fill_name_email)
@@ -107,7 +114,9 @@ fun AddFriendScreen(
                 }
             }
         },
-        onImportClick = { pickContact() }
+        onImportClick = {
+            bannerMessage = null
+            pickContact() }
     )
 }
 

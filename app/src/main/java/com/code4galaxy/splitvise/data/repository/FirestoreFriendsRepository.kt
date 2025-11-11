@@ -6,6 +6,7 @@ import com.code4galaxy.splitvise.data.mapper.toDto
 import com.code4galaxy.splitvise.data.mapper.toFriend
 import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.domain.ResultWrapper
+import com.google.firebase.firestore.FieldValue
 import com.code4galaxy.splitvise.domain.repository.FriendsRepository
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
@@ -35,14 +36,35 @@ class FirestoreFriendsRepository @Inject constructor(
             val userDoc = userQuery.documents.first()
             val userId = userDoc.id
 
+            //check if user already exist
+            val existingFriendQuery = friendsCollection()
+                .whereEqualTo("userRef", userId)
+                .whereEqualTo("userId", friend.userId)
+                .get()
+                .await()
+
+            if (!existingFriendQuery.isEmpty) {
+                return ResultWrapper.Error(Exception("This friend already exists"))
+            }
+
+
             val dto = friend.toDto()
             val ref = friendsCollection().document()
 
             dto.id = ref.id
             dto.userRef = userId
+
+            //check if you try add themself like friend
+            if (dto.userId ==  dto.userRef) {
+                return ResultWrapper.Error(Exception("You cannot add yourself as a friend"))
+            }
+
             if (dto.createdAt == null) dto.createdAt = friend.createdAt
 
             ref.set(dto).await()
+
+            val userRef = firestore.collection("users").document(friend.userId)
+            userRef.update("friends", FieldValue.arrayUnion(dto)).await()
 
             // Add activity for adding friend
             val activity = Activities(
