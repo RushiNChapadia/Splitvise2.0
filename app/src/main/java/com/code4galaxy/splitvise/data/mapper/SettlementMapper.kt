@@ -1,16 +1,18 @@
 package com.code4galaxy.splitvise.data.mapper
 
 import com.code4galaxy.splitvise.data.datamodel.SettlementDto
-import com.code4galaxy.splitvise.domain.Settlement
+import com.code4galaxy.splitvise.domain.model.Settlement
 
 fun SettlementDto.toDomain(): Settlement = Settlement(
     id = id ?: "",
     fromUserId = fromUserId ?: "",
     toUserId = toUserId ?: "",
     amount = amount ?: 0.0,
+    note = note ?: "",
     groupId = groupId,
-    createdAt = createdAt ?: 0L,
-    status = status ?: "dummy"
+    type = type ?: "friend",
+    status = status ?: "completed",
+    createdAt = createdAt ?: System.currentTimeMillis()
 )
 
 fun Settlement.toDto(): SettlementDto = SettlementDto(
@@ -18,7 +20,9 @@ fun Settlement.toDto(): SettlementDto = SettlementDto(
     fromUserId = fromUserId,
     toUserId = toUserId,
     amount = amount,
+    note = note,
     groupId = groupId,
-    createdAt = createdAt,
-    status = status
+    type = type,
+    status = status,
+    createdAt = createdAt
 )
