@@ -120,4 +120,16 @@ class FirestoreExpenseRepository @Inject constructor(
             ResultWrapper.Error(e)
         }
     }
+
+
+    override fun getExpensesByGroup(groupId: String): Flow<List<Expense>> = callbackFlow {
+        val listener = firestore.collection("groups")
+            .document(groupId)
+            .collection("expenses")
+            .addSnapshotListener { snapshot, _ ->
+                val expenses = snapshot?.documents?.mapNotNull { it.toObject(Expense::class.java) } ?: emptyList()
+                trySend(expenses)
+            }
+        awaitClose { listener.remove() }
+    }
 }
