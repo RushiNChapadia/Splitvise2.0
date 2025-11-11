@@ -9,6 +9,7 @@ import com.code4galaxy.splitvise.domain.model.Settlement
 import com.code4galaxy.splitvise.domain.repository.FriendsRepository
 import com.code4galaxy.splitvise.domain.usecase.expense.AddSettlementUseCase
 import com.code4galaxy.splitvise.domain.usecase.expense.GetAllSettlementsUseCase
+import com.code4galaxy.splitvise.domain.usecase.expense.GetUserBalancesUseCase
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,12 +20,19 @@ import javax.inject.Inject
 @HiltViewModel
 class SettlementViewModel @Inject constructor(
     private val addSettlementUseCase: AddSettlementUseCase,
+    private val getUserBalancesUseCase: GetUserBalancesUseCase,
     private val getAllSettlementsUseCase: GetAllSettlementsUseCase,
     private val friendsRepository: FriendsRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<List<Settlement>>(emptyList())
     val state: StateFlow<List<Settlement>> = _state
+
+    private val _balances = MutableStateFlow<Map<String, Double>>(emptyMap())
+    val balances: StateFlow<Map<String, Double>> = _balances
+
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading
 
     fun settleFriend(friend: Friend, amount: Double, note: String) {
         viewModelScope.launch {
@@ -90,6 +98,50 @@ class SettlementViewModel @Inject constructor(
                 }
                 is ResultWrapper.Error -> {
                     Log.e("SettlementViewModel", "Error fetching settlements: ${res.throwable.message}")
+                }
+                else -> Unit
+            }
+        }
+    }
+
+    fun loadUserBalances() {
+        viewModelScope.launch {
+            _isLoading.value = true
+            val userId = FirebaseAuth.getInstance().currentUser?.uid ?: return@launch
+
+            when (val result = getUserBalancesUseCase(userId)) {
+                is ResultWrapper.Success -> {
+                    _balances.value = result.data
+                }
+                is ResultWrapper.Error -> {
+                    Log.e("SettlementViewModel", "Error: ${result.throwable.message}")
+                }
+                else -> Unit
+            }
+            _isLoading.value = false
+        }
+    }
+
+    fun settleAmount(otherUserId: String, amount: Double, note: String) {
+        viewModelScope.launch {
+            val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: return@launch
+
+            val settlement = Settlement(
+                fromUserId = currentUserId,
+                toUserId = otherUserId,
+                amount = amount,
+                note = note,
+                type = "partial", // or "full" based on balance
+                status = "completed",
+                createdAt = System.currentTimeMillis()
+            )
+
+            when (addSettlementUseCase(settlement)) {
+                is ResultWrapper.Success -> {
+                    loadUserBalances() // Refresh
+                }
+                is ResultWrapper.Error -> {
+                    Log.e("SettlementViewModel", "Settlement failed")
                 }
                 else -> Unit
             }

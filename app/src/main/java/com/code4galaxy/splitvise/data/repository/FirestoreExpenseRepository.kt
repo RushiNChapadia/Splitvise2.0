@@ -176,4 +176,36 @@ class FirestoreExpenseRepository @Inject constructor(
             }
         awaitClose { listener.remove() }
     }
+
+    override suspend fun getAllUserExpenses(userId: String): ResultWrapper<List<Expense>> {
+        return try {
+            // Get all groups user is in
+            val groupsSnapshot = firestore.collection("groups")
+                .whereArrayContains("memberIds", userId)
+                .get()
+                .await()
+
+            val allExpenses = mutableListOf<Expense>()
+
+            // For each group, get all expenses
+            groupsSnapshot.documents.forEach { groupDoc ->
+                val groupId = groupDoc.id
+                val expensesSnapshot = expensesCollection(groupId).get().await()
+
+                expensesSnapshot.documents.mapNotNullTo(allExpenses) { doc ->
+                    try {
+                        val dto = doc.toObject(ExpenseDto::class.java)
+                        dto?.expenseId = doc.id
+                        dto?.toDomain()
+                    } catch (e: Exception) {
+                        null
+                    }
+                }
+            }
+
+            ResultWrapper.Success(allExpenses)
+        } catch (e: Exception) {
+            ResultWrapper.Error(e)
+        }
+    }
 }

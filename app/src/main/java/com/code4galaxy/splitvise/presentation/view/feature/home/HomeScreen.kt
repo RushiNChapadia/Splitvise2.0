@@ -174,9 +174,7 @@ fun HomeScreen(
                 )
 
                 3 -> SettleUpScreen(
-                    friendId = "",
                     onSettled = { },
-
                 )
             }
         }

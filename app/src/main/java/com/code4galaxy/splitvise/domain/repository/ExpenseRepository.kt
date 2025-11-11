@@ -11,5 +11,6 @@ interface ExpenseRepository {
     suspend fun deleteExpense(groupId: String, expenseId: String): ResultWrapper<Unit>
 
     fun getExpensesByGroup(groupId: String): Flow<List<Expense>>
+    suspend fun getAllUserExpenses(userId: String): ResultWrapper<List<Expense>>
 
 }
