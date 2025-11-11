@@ -1,19 +1,11 @@
 package com.code4galaxy.splitvise.data.mapper
 
-import androidx.compose.ui.graphics.Color
 import com.code4galaxy.splitvise.data.datamodel.FriendDto
 import com.code4galaxy.splitvise.domain.model.Friend
-import com.code4galaxy.splitvise.presentation.view.theme.GreenOwed
-import com.code4galaxy.splitvise.presentation.view.theme.RedOwe
 
 fun FriendDto.toFriend(): Friend {
     val netAmount = owedAmount - oweAmount
 
-    val statusColor = when {
-        netAmount > 0 -> GreenOwed
-        netAmount < 0 -> RedOwe
-        else -> Color.Gray
-    }
 
     val statusText = when {
         netAmount > 0 -> "You are owed"
@@ -29,7 +21,6 @@ fun FriendDto.toFriend(): Friend {
         imageUrl = profileImage,
         statusText = statusText,
         amount = netAmount,
-        statusColor = statusColor,
         userId = userId,
         userRef = userRef
     )

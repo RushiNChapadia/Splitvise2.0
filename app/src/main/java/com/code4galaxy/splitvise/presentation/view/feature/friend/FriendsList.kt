@@ -203,14 +203,14 @@ fun FriendCard(friend: Friend) {
                 Text(friend.name, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Text(
                     friend.statusText,
-                    color = friend.statusColor,
+                    color = friend.getStatusColor(),
                     fontSize = 13.sp
                 )
             }
 
             Text(
                 text = friend.amount.toString(),
-                color = friend.statusColor,
+                color = friend.getStatusColor(),
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp
             )
