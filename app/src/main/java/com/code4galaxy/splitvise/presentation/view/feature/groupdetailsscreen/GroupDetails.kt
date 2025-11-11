@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.feature.groupdetailscreen
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -7,7 +8,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -29,6 +29,8 @@ import com.google.firebase.auth.FirebaseAuth
 import java.text.SimpleDateFormat
 import java.util.*
 
+
+private fun norm(id: String?): String = id?.trim().orEmpty()
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GroupDetailsScreen(
@@ -40,6 +42,7 @@ fun GroupDetailsScreen(
     val state by viewModel.state.collectAsState()
     val groupName by viewModel.groupName.collectAsState()
     val members by viewModel.members.collectAsState() // List<UserDto>
+
 
     LaunchedEffect(groupId) {
         viewModel.loadGroupName(groupId)
@@ -59,7 +62,7 @@ fun GroupDetailsScreen(
                         )
                     }
                 },
-                title = {}, // no title
+                title = {},
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Teal)
             )
         },
@@ -92,13 +95,13 @@ fun GroupDetailsContent(
     groupName: String,
     members: List<UserDto>
 ) {
+
+
     val auth = FirebaseAuth.getInstance()
     val currentUserId = auth.currentUser?.uid ?: ""
     val userMap = remember(members) { members.associateBy { it.userId } }
 
-    val (totalOwe, totalOwed) = calculateBalance(state.expenses, currentUserId)
-    val mainBalance = findPrimaryBalance(state.expenses, currentUserId)
-    val net = totalOwed - totalOwe
+
 
     Column(
         modifier = modifier
@@ -112,60 +115,144 @@ fun GroupDetailsContent(
                 .background(Teal)
                 .padding(horizontal = 16.dp, vertical = 18.dp)
         ) {
-            Column {
-                Text(
-                    text = groupName,
-                    color = Color.White,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                when {
-                    mainBalance != null -> {
-                        val (otherUserId, amount) = mainBalance
-                        val otherName = otherUserId.toDisplayName(userMap, currentUserId)
-
-                        if (amount > 0) {
-                            Text(
-                                text = "You owe $otherName $${"%.2f".format(amount)}",
-                                color = Color(0xFFFFF59D),
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        } else {
-                            Text(
-                                text = "$otherName owes you $${"%.2f".format(-amount)}",
-                                color = Color(0xFFC8E6C9),
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-
-                    net > 0 -> Text(
-                        text = "You are owed $${"%.2f".format(net)}",
-                        color = Color(0xFFC8E6C9),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-
-                    net < 0 -> Text(
-                        text = "You owe $${"%.2f".format(-net)}",
-                        color = Color(0xFFFFF59D),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-
-                    else -> Text(
-                        text = "All settled up!",
-                        color = Color.White,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            }
+//            Column {
+//                Text(
+//                    text = groupName,
+//                    color = Color.White,
+//                    fontSize = 22.sp,
+//                    fontWeight = FontWeight.Bold
+//                )
+//
+//                Spacer(modifier = Modifier.height(4.dp))
+//                val me = remember(currentUserId) { norm(currentUserId) }
+//
+//                // Build per-member balances from the current user's perspective
+//                val memberBalances = remember(state.expenses, currentUserId, members) {
+//                    calculateMemberBalances(state.expenses, currentUserId, members.map { it.userId })
+//                }.filter { it.userId != currentUserId }   // ensure no self slips through
+//
+//
+//                // Split into "they owe you" (positive) and "you owe them" (negative)
+//                val (theyOweYou, youOweThem) = remember(memberBalances) {
+//                    memberBalances.partition { it.amount > 0.0 }
+//                }
+////                LaunchedEffect(memberBalances, currentUserId) {
+////                    Log.d("BalancesDEBUG", "current=$currentUserId; balances=" +
+////                            memberBalances.joinToString { "${it.userId}:${"%.2f".format(it.amount)}" })
+////                }
+//                LaunchedEffect(memberBalances, me) {
+//                    android.util.Log.d(
+//                        "BalancesDEBUG",
+//                        buildString {
+//                            append("me=").append(me).append(" len=").append(me.length).append("; ")
+//                            memberBalances.forEach { mb ->
+//                                val id = norm(mb.userId)
+//                                append(" [id=").append(id)
+//                                    .append(" len=").append(id.length)
+//                                    .append(" eqMe=").append(id == me)
+//                                    .append(" amt=").append("%.2f".format(mb.amount))
+//                                    .append(" name=").append(id.toDisplayName(userMap, me))
+//                                    .append("]")
+//                            }
+//                        }
+//                    )
+//                }
+//
+//
+//
+//                // Helper to render a single line like "Alice owes you $12.50" or "You owe Bob $8.00"
+//                @Composable
+//                fun BalanceLine(name: String, textColor: Color, label: String, amount: Double) {
+//                    Text(
+//                        text = "$name $label $${"%.2f".format(kotlin.math.abs(amount))}",
+//                        color = textColor,
+//                        fontSize = 16.sp,
+//                        fontWeight = FontWeight.SemiBold
+//                    )
+//                }
+//
+//                if (theyOweYou.isEmpty() && youOweThem.isEmpty()) {
+//                    Text(
+//                        text = "All settled up!",
+//                        color = Color.White,
+//                        fontSize = 16.sp,
+//                        fontWeight = FontWeight.SemiBold
+//                    )
+//                } else {
+//                    val maxLines = 3
+//
+//                    // 1) Who owes you
+//                    theyOweYou
+//                        .sortedByDescending { it.amount }
+//                        .take(maxLines)
+//                        .forEach { mb ->
+//                            val name = mb.userId.toDisplayName(userMap, currentUserId)
+//                            BalanceLine(
+//                                name = name,
+//                                textColor = Color(0xFFC8E6C9), // greenish
+//                                label = "owes you",
+//                                amount = mb.amount
+//                            )
+//                        }
+//                    val remainingOweYou = (theyOweYou.size - maxLines).coerceAtLeast(0)
+//                    if (remainingOweYou > 0) {
+//                        Text(
+//                            text = "+$remainingOweYou more owe you",
+//                            color = Color(0xFFC8E6C9),
+//                            fontSize = 14.sp,
+//                            fontWeight = FontWeight.Medium
+//                        )
+//                    }
+//
+//                    if (theyOweYou.isNotEmpty() && youOweThem.isNotEmpty()) {
+//                        Spacer(modifier = Modifier.height(2.dp))
+//                    }
+//
+//                    // 2) You owe whom
+//                    youOweThem
+//                        .sortedByDescending { -it.amount } // negative numbers → sort by absolute desc
+//                        .take(maxLines)
+//                        .forEach { mb ->
+//                            val name = mb.userId.toDisplayName(userMap, currentUserId)
+//                            BalanceLine(
+//                                name = name,
+//                                textColor = Color(0xFFFFF59D), // yellowish
+//                                label = "— you owe",
+//                                amount = mb.amount // negative; BalanceLine uses abs()
+//                            )
+//                        }
+//                    val remainingYouOwe = (youOweThem.size - maxLines).coerceAtLeast(0)
+//                    if (remainingYouOwe > 0) {
+//                        Text(
+//                            text = "+$remainingYouOwe more you owe",
+//                            color = Color(0xFFFFF59D),
+//                            fontSize = 14.sp,
+//                            fontWeight = FontWeight.Medium
+//                        )
+//                    }
+//
+//                    // Optional: show net at the end
+//                    val netHeader = theyOweYou.sumOf { it.amount } + youOweThem.sumOf { it.amount }
+//                    if (netHeader != 0.0) {
+//                        Spacer(modifier = Modifier.height(2.dp))
+//                        Text(
+//                            text = if (netHeader > 0)
+//                                "Net: you are owed $${"%.2f".format(netHeader)}"
+//                            else
+//                                "Net: you owe $${"%.2f".format(kotlin.math.abs(netHeader))}",
+//                            color = Color.White,
+//                            fontSize = 14.sp,
+//                            fontWeight = FontWeight.Medium
+//                        )
+//                    }
+//                }
+//            }
+            Text(
+                text = groupName,
+                color = Color.White,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
 
         // ===== Tabs row =====
@@ -178,10 +265,9 @@ fun GroupDetailsContent(
         ) {
             SummaryTab(text = "Settle up", isPrimary = true)
             SummaryTab(text = "Balances")
-
         }
 
-        // ===== Expenses grouped by month =====
+        // ===== Expenses grouped by month (newest first) =====
         val sortedExpenses = state.expenses.sortedByDescending { it.date }
         val grouped = linkedMapOf<String, MutableList<Expense>>()
         sortedExpenses.forEach { expense ->
@@ -385,41 +471,21 @@ fun ExpenseItemRow(
     }
 }
 
-// ===== Helpers & balance logic (now using userIds) =====
+// ===== Helpers & balance logic (userIds-based) =====
 
 private fun String.toDisplayName(
     userMap: Map<String, UserDto>,
     currentUserId: String
 ): String {
-    if (this.isBlank()) return "Unknown"
-    if (this == currentUserId) return "You"
+    val me = norm(currentUserId)
+    val id = norm(this)
 
-    val user = userMap[this]
+    if (id.isBlank()) return "Unknown"
+    if (id == me) return "You"
+    val user = userMap[id]
     val name = user?.name?.takeIf { it.isNotBlank() }
     val emailName = user?.email?.substringBefore("@")
-
-    return name ?: emailName ?: this // fallback to raw (rare)
-}
-
-fun calculateBalance(expenses: List<Expense>, currentUserId: String): Pair<Double, Double> {
-    var totalOwe = 0.0
-    var totalOwed = 0.0
-
-    expenses.forEach { expense ->
-        val payer = expense.paidBy
-        expense.shares.forEach { share ->
-            val userId = share.userId ?: return@forEach
-            val amount = share.amountOwed ?: 0.0
-
-            if (userId == currentUserId && payer != currentUserId) {
-                totalOwe += amount
-            }
-            if (payer == currentUserId && userId != currentUserId) {
-                totalOwed += amount
-            }
-        }
-    }
-    return totalOwe to totalOwed
+    return name ?: emailName ?: id
 }
 
 fun calculateMemberBalances(
@@ -427,65 +493,43 @@ fun calculateMemberBalances(
     currentUserId: String,
     members: List<String>
 ): List<MemberBalanceUiModel> {
+    val me = norm(currentUserId)
     val balances = mutableMapOf<String, Double>()
 
     expenses.forEach { expense ->
-        val payer = expense.paidBy
+        val payer = norm(expense.paidBy)
         expense.shares.forEach { share ->
-            val userId = share.userId ?: return@forEach
+            val userId = norm(share.userId)
             val amount = share.amountOwed ?: 0.0
 
-            if (payer == currentUserId && userId != currentUserId) {
+            // If share references no user, skip
+            if (userId.isBlank()) return@forEach
+
+            // From current user's perspective:
+            // Positive → they owe me; Negative → I owe them
+            if (payer == me && userId != me) {
                 balances[userId] = (balances[userId] ?: 0.0) + amount
             }
-            if (userId == currentUserId && payer != currentUserId) {
+            if (userId == me && payer != me) {
                 balances[payer] = (balances[payer] ?: 0.0) - amount
             }
         }
     }
 
-    return balances.filterValues { it != 0.0 }
+    // Drop self keys & zeros (even if data contained a self-share)
+    return balances
+        .filter { (userId, amt) -> norm(userId) != me && amt != 0.0 }
         .map { (userId, amt) ->
             MemberBalanceUiModel(
-                userName = userId, // will be mapped to name in UI if needed
-                userId = userId,
+                userName = userId,
+                userId = norm(userId),
                 amount = amt
             )
         }
 }
 
-fun findPrimaryBalance(
-    expenses: List<Expense>,
-    currentUserId: String
-): Pair<String, Double>? {
-    val balances = mutableMapOf<String, Double>()
 
-    for (expense in expenses) {
-        val paidBy = expense.paidBy
-        if (expense.splitAmong.isEmpty()) continue
-        val amountPerPerson = expense.amount / expense.splitAmong.size
 
-        for (userId in expense.splitAmong) {
-            if (userId != paidBy) {
-                balances[paidBy] = (balances[paidBy] ?: 0.0) + amountPerPerson
-                balances[userId] = (balances[userId] ?: 0.0) - amountPerPerson
-            }
-        }
-    }
-
-    val net = balances[currentUserId] ?: 0.0
-    return when {
-        net > 0 -> {
-            val owesYou = balances.filterValues { it < 0 }.minByOrNull { it.value }
-            owesYou?.key?.let { it to net }
-        }
-        net < 0 -> {
-            val oweTo = balances.filterValues { it > 0 }.maxByOrNull { it.value }
-            oweTo?.key?.let { it to -net }
-        }
-        else -> null
-    }
-}
 
 fun Expense.getFormattedMonthYear(): String {
     val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())

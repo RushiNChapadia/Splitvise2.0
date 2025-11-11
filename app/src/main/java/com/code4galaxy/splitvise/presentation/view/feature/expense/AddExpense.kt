@@ -101,6 +101,38 @@ fun AddExpenseScreen(
         )
     }
 
+    // ---------- Helpers to ensure we always save UIDs ----------
+    fun buildAliasMap(members: List<UserDto>): Map<String, String> {
+        val m = mutableMapOf<String, String>()
+        members.forEach { u ->
+            val uid = u.userId.trim()
+            if (uid.isNotBlank()) {
+                m[uid.lowercase()] = uid // uid → uid
+            }
+            u.name?.takeIf { it.isNotBlank() }?.let { m[it.trim().lowercase()] = uid }
+            u.email?.substringBefore("@")?.takeIf { it.isNotBlank() }?.let {
+                m[it.trim().lowercase()] = uid
+            }
+            u.email?.takeIf { it.isNotBlank() }?.let {
+                m[it.trim().lowercase()] = uid
+            }
+        }
+        // also map "you" and the current user's display name → current UID
+        m["you"] = currentUserId
+        if (currentUserName.isNotBlank()) m[currentUserName.trim().lowercase()] = currentUserId
+        return m
+    }
+
+    fun normalizeId(raw: String?, alias: Map<String, String>): String? {
+        val x = raw?.trim().orEmpty()
+        if (x.isBlank()) return null
+        // if alias knows it (name/email/uid), return UID
+        alias[x.lowercase()]?.let { return it }
+        // otherwise assume it's already a UID (unknown to alias) and keep as-is
+        return x
+    }
+    // ----------------------------------------------------------
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -224,16 +256,7 @@ fun AddExpenseScreen(
                         expanded = expandedDropDown.value,
                         onDismissRequest = { expandedDropDown.value = false }
                     ) {
-                        // You
-//                        DropdownMenuItem(
-//                            text = { Text("You") },
-//                            onClick = {
-//                                selectedItem.value = UserDto(userId = currentUserId, name = "You")
-//                                expandedDropDown.value = false
-//                            },
-//                            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
-//                        )
-                        // Members
+                        // Members (your loadMembers already renames current user to "You")
                         members.forEach { item ->
                             DropdownMenuItem(
                                 text = { Text(item.name.ifBlank { item.email.substringBefore("@") }) },
@@ -331,17 +354,17 @@ fun AddExpenseScreen(
         // Save
         Button(
             onClick = {
-                val selectedPeople = people.value
+                val selectedPeopleRaw = people.value
                     .filter { it.isSelected }
                     .map { it.user.userId }
 
-                if (selectedPeople.isEmpty()) {
+                if (selectedPeopleRaw.isEmpty()) {
                     Toast.makeText(context, "Please select at least one member", Toast.LENGTH_LONG)
                         .show()
                     return@Button
                 }
 
-                if (selectedPeople.size == 1 && selectedPeople.contains(currentUserId)) {
+                if (selectedPeopleRaw.size == 1 && selectedPeopleRaw.contains(currentUserId)) {
                     Toast.makeText(
                         context,
                         "You cannot create an expense only for yourself",
@@ -373,13 +396,27 @@ fun AddExpenseScreen(
                     System.currentTimeMillis()
                 }
 
-                val resolvedPaidBy = selectedItem.value.userId
+                // ---------- Normalize to UIDs before saving ----------
+                val alias = buildAliasMap(members)
+
+                val normalizedPeople = selectedPeopleRaw
+                    .mapNotNull { normalizeId(it, alias) }
+                    .distinct()
+
+                val resolvedPaidByRaw = selectedItem.value.userId
+                val normalizedPaidBy = normalizeId(resolvedPaidByRaw, alias)
+
+                if (normalizedPaidBy == null || normalizedPeople.isEmpty()) {
+                    Toast.makeText(context, "Could not resolve members to UIDs", Toast.LENGTH_LONG).show()
+                    return@Button
+                }
+                // -----------------------------------------------------
 
                 val input = ExpenseInputUiModel(
                     title = expenseTitle.value.trim(),
                     amount = totalAmount,
-                    paidBy = resolvedPaidBy,
-                    selectedPeople = selectedPeople,
+                    paidBy = normalizedPaidBy,
+                    selectedPeople = normalizedPeople,
                     groupId = groupId,
                     date = safeMillis
                 )
