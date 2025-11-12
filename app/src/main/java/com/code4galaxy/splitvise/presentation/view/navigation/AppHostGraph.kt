@@ -21,6 +21,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.login.LoginScreen
 import com.code4galaxy.splitvise.presentation.view.feature.register.SignupScreen
 import com.code4galaxy.splitvise.presentation.view.feature.splash.SplashScreen
 import com.code4galaxy.splitvise.presentation.view.feature.groupdetailscreen.GroupDetailsScreen
+import com.code4galaxy.splitvise.presentation.view.feature.notifications.NotificationScreen
 import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportScreen
 import com.code4galaxy.splitvise.presentation.view.feature.terms.TermsAndConditionsScreen
 
@@ -90,7 +91,7 @@ fun SplitBuddyNavHost(
                     },
                     //onLoginClick = { navController.navigate(AuthScreen.Login.route) }
                     onLoginClick = { navController.popBackStack() },
-                    onTermsClick = {navController.navigate(RootRoute.Terms.route)}
+                    onTermsClick = { navController.navigate(RootRoute.Terms.route) }
                 )
             }
         }
@@ -101,11 +102,23 @@ fun SplitBuddyNavHost(
             // Home / Groups list
             composable(MainScreen.Home.route) {
                 HomeScreen(
-                    onOpenGroup = { groupId -> navController.navigate(MainScreen.GroupDetails.createRoute(groupId)) },
+                    onOpenGroup = { groupId ->
+                        navController.navigate(
+                            MainScreen.GroupDetails.createRoute(
+                                groupId
+                            )
+                        )
+                    },
                     onOpenAddGroup = { navController.navigate(MainScreen.CreateGroup.route) },
                     onOpenFriends = { },
                     onOpenAddFriend = { navController.navigate(MainScreen.AddFriend.route) },
-                    onOpenSettleUp = { friendId -> navController.navigate(MainScreen.SettleUp.createRoute(friendId)) },
+                    onOpenSettleUp = { friendId ->
+                        navController.navigate(
+                            MainScreen.SettleUp.createRoute(
+                                friendId
+                            )
+                        )
+                    },
                     onOpenActivity = { navController.navigate(MainScreen.Activity.route) },
                     onOpenProfile = { navController.navigate(MainScreen.Profile.route) }
                 )
@@ -118,19 +131,19 @@ fun SplitBuddyNavHost(
                 })
             }
 
-                // Friends list and add friend
-                composable(MainScreen.Friends.route) {
-                    FriendsScreen(
-                        onAddFriend = { navController.navigate(MainScreen.AddFriend.route) },
-                        onSettleUp = { friendId ->
-                            navController.navigate(
-                                MainScreen.SettleUp.createRoute(
-                                    friendId
-                                )
+            // Friends list and add friend
+            composable(MainScreen.Friends.route) {
+                FriendsScreen(
+                    onAddFriend = { navController.navigate(MainScreen.AddFriend.route) },
+                    onSettleUp = { friendId ->
+                        navController.navigate(
+                            MainScreen.SettleUp.createRoute(
+                                friendId
                             )
-                        }
-                    )
-                }
+                        )
+                    }
+                )
+            }
 
             composable(MainScreen.AddFriend.route) {
                 AddFriendScreen(onFriendAdded = {
@@ -186,6 +199,9 @@ fun SplitBuddyNavHost(
                 HelpSupportScreen(onBackClick = { navController.popBackStack() })
             }
 
+            composable (route = MainScreen.Notifications.route){
+                NotificationScreen(onBackClick = {navController.popBackStack()})
+            }
             // Group details and inner group flows
             composable(
                 route = MainScreen.GroupDetails.route,
@@ -255,6 +271,9 @@ fun SplitBuddyNavHost(
                     },
                     onOpenHelpSupport = {
                         navController.navigate(MainScreen.HelpSupport.route)
+                    },
+                    onNotifications = {
+                        navController.navigate(MainScreen.Notifications.route)
                     }
                 )
             }

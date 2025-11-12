@@ -62,14 +62,14 @@ fun ActivityItemCard(item: ActivityItem) {
         shape = RoundedCornerShape(16.dp)
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier.padding(12.dp)
         ) {
             Box(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(item.iconBgColor.copy(alpha = 0.2f)),
+                    .background(item.iconBgColor.copy(alpha = 0.2f))
+                    .align(Alignment.CenterVertically),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -82,7 +82,11 @@ fun ActivityItemCard(item: ActivityItem) {
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .align(Alignment.CenterVertically)
+            ) {
                 Text(
                     text = item.title,
                     fontWeight = FontWeight.SemiBold,
@@ -97,24 +101,24 @@ fun ActivityItemCard(item: ActivityItem) {
                 }
             }
 
-            Box(modifier = Modifier.fillMaxHeight(),
-                contentAlignment = Alignment.TopEnd
-            ){
-                Column(horizontalAlignment = Alignment.End) {
-                    if (item.amount.isNotEmpty()) {
-                        Text(
-                            text = item.amount,
-                            color = item.amountColor,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+            Column(
+                horizontalAlignment = Alignment.End,
+                modifier = Modifier.align(Alignment.Top)
+            ) {
+                Text(
+                    text = item.time,
+                    fontSize = 12.sp,
+                    color = Color.Gray
+                )
+                if (item.amount.isNotEmpty()) {
                     Text(
-                        text = item.time,
-                        fontSize = 12.sp,
-                        color = Color.Gray
+                        text = item.amount,
+                        color = item.amountColor,
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }
+
         }
     }
 }
