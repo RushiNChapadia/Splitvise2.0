@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.feature.group
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -47,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,6 +71,7 @@ fun CreateGroupScreen(
     viewModel: GroupViewModel = hiltViewModel(),
     friendViewModel: FriendViewModel = hiltViewModel()
 ) {
+    val context = LocalContext.current
     var groupName by remember { mutableStateOf("") }
     var selectedFriends by remember { mutableStateOf<Set<String>>(emptySet()) }
     val state by viewModel.state.collectAsState()
@@ -245,6 +248,19 @@ fun CreateGroupScreen(
 
             Button(
                 onClick = {
+                    if (groupName.isBlank()) return@Button
+
+                    if (selectedFriends.isEmpty()) {
+
+                        Toast.makeText(
+                            context,
+                            "Add at least one friend to create a group",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        return@Button
+                    }
+
+
                     if (groupName.isNotBlank()) {
                         // Convert Friend to UserDto for group members
                         val selectedMembers = friendState.friends
