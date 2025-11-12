@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.domain.usecase.expense
 
+import android.util.Log
 import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.model.Settlement
@@ -47,32 +48,36 @@ class GetUserBalancesUseCase @Inject constructor(
                 val amount = share.amountOwed
 
                 if (payer == currentUserId && userId != currentUserId) {
-                    // Others owe me
                     balances[userId] = (balances[userId] ?: 0.0) + amount
+                    Log.d("SettlementCalc", "They owe me: $userId owes $amount")
                 }
                 if (userId == currentUserId && payer != currentUserId) {
-                    // I owe others
                     balances[payer] = (balances[payer] ?: 0.0) - amount
+                    Log.d("SettlementCalc", "I owe them: I owe $payer $amount")
                 }
             }
         }
 
-        // Subtract settlements
+        // Apply settlements - they reduce the owed amount
         settlements.forEach { settlement ->
+            val from = settlement.fromUserId
+            val to = settlement.toUserId
+            val amt = settlement.amount
+
+            Log.d("SettlementCalc", "Settlement: from=$from to=$to amount=$amt")
+
             when {
-                settlement.fromUserId == currentUserId -> {
-                    // I paid someone
-                    balances[settlement.toUserId] =
-                        (balances[settlement.toUserId] ?: 0.0) - settlement.amount
+                from == currentUserId && to != currentUserId -> {
+                    Log.d("SettlementCalc", "I paid $to: $amt")
+                    balances[to] = (balances[to] ?: 0.0) + amt
                 }
-                settlement.toUserId == currentUserId -> {
-                    // Someone paid me
-                    balances[settlement.fromUserId] =
-                        (balances[settlement.fromUserId] ?: 0.0) + settlement.amount
+                to == currentUserId && from != currentUserId -> {
+                    Log.d("SettlementCalc", "They paid me $from: $amt")
+                    balances[from] = (balances[from] ?: 0.0) - amt
                 }
             }
         }
-
+        Log.d("SettlementCalc", "After settlements: $balances")
         return balances.filter { it.value != 0.0 }
     }
 }
