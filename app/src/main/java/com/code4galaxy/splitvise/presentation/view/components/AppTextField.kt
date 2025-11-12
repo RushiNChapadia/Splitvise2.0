@@ -47,7 +47,7 @@ fun AppTextField(
 
         Text(
             text = label,
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.onBackground,
             fontSize = 14.sp,
             modifier = Modifier.padding(bottom = 2.dp)
         )
