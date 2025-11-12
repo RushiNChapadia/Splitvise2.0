@@ -213,7 +213,7 @@ fun AddFriendContent(
                     state.emailSuggestions.forEach { suggestion ->
                         DropdownMenuItem(
                             text = {
-                                Column {
+                                Column (modifier = Modifier.padding(vertical = 4.dp)){
                                     Text(suggestion.name, fontWeight = FontWeight.Bold,  color = Color.Gray)
                                     Text(suggestion.email, fontSize = 12.sp, color = Color.DarkGray)
                                 }
