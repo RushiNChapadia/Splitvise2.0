@@ -2,6 +2,7 @@ package com.code4galaxy.splitvise.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.repository.UserRepository
 import com.code4galaxy.splitvise.domain.usecase.UserPreferencesManager
@@ -50,8 +51,28 @@ class AuthViewModel @Inject constructor(
                             result = AuthResult.Success(user),
                             user = user
                         )
+
+                        // Save session to DataStore
                         viewModelScope.launch {
                             user?.uid?.let { userPrefs.saveUserSession(it) }
+                        }
+
+                        // ✅ Add this block to register the user in Firestore if missing
+                        viewModelScope.launch {
+                            user?.let { firebaseUser ->
+                                val userRepo = userRepository  // Make sure you injected UserRepository into this ViewModel
+                                val result = userRepo.getUser(firebaseUser.uid)
+                                if (result is ResultWrapper.Error) {
+                                    val newUser = UserDto(
+                                        userId = firebaseUser.uid,
+                                        name = firebaseUser.displayName ?: "Unknown",
+                                        email = firebaseUser.email ?: "",
+                                        phone = firebaseUser.phoneNumber ?: "",
+                                        isPremiumUser = false
+                                    )
+                                    userRepo.addUser(newUser)
+                                }
+                            }
                         }
                     } else {
                         _state.value = AuthState(
@@ -73,7 +94,7 @@ class AuthViewModel @Inject constructor(
                     if (task.isSuccessful) {
                         val currentUser = auth.currentUser
                         if (currentUser != null && currentUser.isEmailVerified) {
-                            // 🔥 Fetch Firestore user profile
+                            // Fetch Firestore user profile
                             viewModelScope.launch {
                                 when (val result = userRepository.getUser(currentUser.uid)) {
                                     is ResultWrapper.Success -> {
