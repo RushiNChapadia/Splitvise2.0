@@ -120,50 +120,50 @@ fun GroupDetailsContent(
                     fontWeight = FontWeight.Bold
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
+//                Spacer(modifier = Modifier.height(4.dp))
 
-                // Sum positives (they owe you) and negatives (you owe them)
-                val youAreOwed = remember(memberBalances) {
-                    memberBalances.filter { it.amount > 0.0 }.sumOf { it.amount }
-                }
-                val youOwe = remember(memberBalances) {
-                    memberBalances.filter { it.amount < 0.0 }.sumOf { -it.amount }
-                }
-
-                when {
-                    youAreOwed > 0.0 -> Text(
-                        text = "You are owed $${"%.2f".format(youAreOwed)}",
-                        color = Color(0xFFC8E6C9),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    youOwe > 0.0 -> Text(
-                        text = "You owe $${"%.2f".format(youOwe)}",
-                        color = Color(0xFFFFF59D),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    else -> Text(
-                        text = "All settled up!",
-                        color = Color.White,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
+//                // Sum positives (they owe you) and negatives (you owe them)
+//                val youAreOwed = remember(memberBalances) {
+//                    memberBalances.filter { it.amount > 0.0 }.sumOf { it.amount }
+//                }
+//                val youOwe = remember(memberBalances) {
+//                    memberBalances.filter { it.amount < 0.0 }.sumOf { -it.amount }
+//                }
+//
+//                when {
+//                    youAreOwed > 0.0 -> Text(
+//                        text = "You are owed $${"%.2f".format(youAreOwed)}",
+//                        color = Color(0xFFC8E6C9),
+//                        fontSize = 16.sp,
+//                        fontWeight = FontWeight.SemiBold
+//                    )
+//                    youOwe > 0.0 -> Text(
+//                        text = "You owe $${"%.2f".format(youOwe)}",
+//                        color = Color(0xFFFFF59D),
+//                        fontSize = 16.sp,
+//                        fontWeight = FontWeight.SemiBold
+//                    )
+//                    else -> Text(
+//                        text = "All settled up!",
+//                        color = Color.White,
+//                        fontSize = 16.sp,
+//                        fontWeight = FontWeight.SemiBold
+//                    )
+//                }
             }
         }
 
         // ===== Tabs row =====
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            SummaryTab(text = "Settle up", isPrimary = true)
-            SummaryTab(text = "Balances")
-        }
+//        Row(
+//            modifier = Modifier
+//                .fillMaxWidth()
+//                .padding(horizontal = 16.dp, vertical = 12.dp),
+//            horizontalArrangement = Arrangement.spacedBy(8.dp),
+//            verticalAlignment = Alignment.CenterVertically
+//        ) {
+////            SummaryTab(text = "Settle up", isPrimary = true)
+////            SummaryTab(text = "Balances")
+//        }
 
         // ===== Expenses grouped by month =====
         LazyColumn(
@@ -196,30 +196,30 @@ fun GroupDetailsContent(
     }
 }
 
-@Composable
-fun SummaryTab(text: String, isPrimary: Boolean = false) {
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = if (isPrimary) Color(0xFFFF7043) else Color.White,
-        shadowElevation = if (isPrimary) 4.dp else 1.dp,
-        tonalElevation = 0.dp,
-        modifier = Modifier.height(34.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .padding(horizontal = 14.dp)
-                .fillMaxHeight(),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = text,
-                color = if (isPrimary) Color.White else Color.DarkGray,
-                fontSize = 13.sp,
-                fontWeight = if (isPrimary) FontWeight.SemiBold else FontWeight.Medium
-            )
-        }
-    }
-}
+//@Composable
+//fun SummaryTab(text: String, isPrimary: Boolean = false) {
+//    Surface(
+//        shape = RoundedCornerShape(20.dp),
+//        color = if (isPrimary) Color(0xFFFF7043) else Color.White,
+//        shadowElevation = if (isPrimary) 4.dp else 1.dp,
+//        tonalElevation = 0.dp,
+//        modifier = Modifier.height(34.dp)
+//    ) {
+//        Box(
+//            modifier = Modifier
+//                .padding(horizontal = 14.dp)
+//                .fillMaxHeight(),
+//            contentAlignment = Alignment.Center
+//        ) {
+//            Text(
+//                text = text,
+//                color = if (isPrimary) Color.White else Color.DarkGray,
+//                fontSize = 13.sp,
+//                fontWeight = if (isPrimary) FontWeight.SemiBold else FontWeight.Medium
+//            )
+//        }
+//    }
+//}
 
 @Composable
 fun ExpenseItemRow(
