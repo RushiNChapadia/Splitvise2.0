@@ -63,7 +63,17 @@ fun AddExpenseScreen(
     }
 
     // Date picker
-    val datePickerState = rememberDatePickerState()
+//    val datePickerState = rememberDatePickerState()
+//    val showDatePicker = remember { mutableStateOf(false) }
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = System.currentTimeMillis(),
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                // Block future dates
+                return utcTimeMillis <= System.currentTimeMillis()
+            }
+        }
+    )
     val showDatePicker = remember { mutableStateOf(false) }
 
     val defaultFormatter = remember { SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()) }
@@ -164,7 +174,16 @@ fun AddExpenseScreen(
         Text("Expense Title", fontWeight = FontWeight.Light, fontSize = 18.sp)
         OutlinedTextField(
             value = expenseTitle.value,
-            onValueChange = { expenseTitle.value = it },
+            onValueChange = {
+//                expenseTitle.value = it
+                if (it.matches(Regex("^[a-zA-Z0-9 ]{0,25}$"))) {
+                    expenseTitle.value = it
+                } else {
+                    Toast.makeText(context, "Only alphanumeric, max 25 characters", Toast.LENGTH_SHORT).show()
+                }
+
+
+            },
             placeholder = { Text("eg: Dinner with friends", color = Teal) },
             leadingIcon = {
                 Icon(
@@ -198,7 +217,13 @@ fun AddExpenseScreen(
                     onValueChange = { input ->
                         // Only digits with optional single decimal and up to 2 places
                         if (input.isEmpty() || input.matches(Regex("^\\d*\\.?\\d{0,2}\$"))) {
-                            amount.value = input
+//                            amount.value = input
+                            val value = input.toDoubleOrNull()
+                            if (value == null || value <= 10000) {
+                                amount.value = input
+                            } else {
+                                Toast.makeText(context, "Maximum allowed amount is 10,000", Toast.LENGTH_LONG).show()
+                            }
                         }
                     },
                     placeholder = { Text("0.00", color = Teal) },
