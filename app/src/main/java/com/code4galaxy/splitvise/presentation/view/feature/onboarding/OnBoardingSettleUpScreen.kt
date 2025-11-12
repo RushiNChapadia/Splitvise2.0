@@ -1,4 +1,4 @@
-package com.code4galaxy.splitvise.presentation.view.feature
+package com.code4galaxy.splitvise.presentation.view.feature.onboarding
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme

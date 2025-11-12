@@ -11,9 +11,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.code4galaxy.splitvise.presentation.view.feature.onboard_getstarted.GetStartedScreen
-import com.code4galaxy.splitvise.presentation.view.feature.onboardingsplitexpenses.SplitEquallyOnboardingScreen
-import com.code4galaxy.splitvise.presentation.view.navigation.OnboardingScreen
 import com.code4galaxy.splitvise.presentation.viewmodel.OnboardingViewModel
 import kotlinx.coroutines.launch
 

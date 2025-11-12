@@ -1,4 +1,4 @@
-package com.code4galaxy.splitvise.presentation.view.feature.onboard_getstarted
+package com.code4galaxy.splitvise.presentation.view.feature.onboarding
 
 import androidx.compose.foundation.Image
 import com.code4galaxy.splitvise.R
