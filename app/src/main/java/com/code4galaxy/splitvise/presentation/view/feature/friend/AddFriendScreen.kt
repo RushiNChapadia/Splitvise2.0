@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.feature.friend
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -143,6 +144,7 @@ fun AddFriendContent(
     ConstraintLayout(
         modifier = Modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
         val (title, importBtn, nameField, emailField, suggestionBox, banner, phoneField, saveBtn) = createRefs()
@@ -269,7 +271,7 @@ fun TextAddFriend(modifier: Modifier) {
     Text(
         text = context.getString(R.string.add_a_friend),
         fontSize = 28.sp,
-        color = Color.Black,
+        color = MaterialTheme.colorScheme.onBackground,
         fontWeight = FontWeight.Bold,
         modifier = modifier.padding(top = 30.dp)
     )
