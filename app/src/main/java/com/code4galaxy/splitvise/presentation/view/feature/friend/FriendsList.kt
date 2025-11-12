@@ -29,7 +29,6 @@ import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
 import com.code4galaxy.splitvise.presentation.viewmodel.FriendViewModel
 import com.google.firebase.auth.FirebaseAuth
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.code4galaxy.splitvise.presentation.view.theme.TabBackgroundColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,71 +53,6 @@ fun FriendsScreen(
 
     Scaffold(
         containerColor = Color(0xFFF9FAFB),
-        topBar = {
-            TopAppBar(
-                modifier = Modifier
-                    .height(62.dp), // 👈 reduced height
-                title = {
-                    Text(
-                        text = "Friends",
-                        fontSize = 18.sp,
-                        color = Color.Black,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center
-                    )
-                },
-                actions = {
-                    Box {
-                        IconButton(onClick = { showSortMenu = true }) {
-                            Icon(
-                                imageVector = Icons.Default.SwapVert,
-                                contentDescription = "Sort",
-                                tint = Color.Black,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-
-                        DropdownMenu(
-                            expanded = showSortMenu,
-                            onDismissRequest = { showSortMenu = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text("Name (A–Z)") },
-                                onClick = {
-                                    sortType = "Name (A–Z)"
-                                    showSortMenu = false
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Name (Z–A)") },
-                                onClick = {
-                                    sortType = "Name (Z–A)"
-                                    showSortMenu = false
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Amount (Low → High)") },
-                                onClick = {
-                                    sortType = "Amount (Low → High)"
-                                    showSortMenu = false
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Amount (High → Low)") },
-                                onClick = {
-                                    sortType = "Amount (High → Low)"
-                                    showSortMenu = false
-                                }
-                            )
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFFF9FAFB)
-                )
-            )
-        },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { onAddFriend() },
@@ -177,25 +111,75 @@ fun FriendsScreen(
                         .padding(padding)
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
-                    // Search Bar
-                    OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        placeholder = { Text("Search by name or email") },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
-                        shape = RoundedCornerShape(50),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 8.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedContainerColor = Color.White,
-                            focusedContainerColor = Color.White
+                    // 🔍 Search bar + Sort icon row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            placeholder = { Text("Search by name or email") },
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+                            shape = RoundedCornerShape(50),
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(vertical = 8.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                unfocusedContainerColor = Color.White,
+                                focusedContainerColor = Color.White
+                            )
                         )
-                    )
+
+                        // Sort icon button
+                        Box {
+                            IconButton(onClick = { showSortMenu = true }) {
+                                Icon(
+                                    imageVector = Icons.Default.SwapVert,
+                                    contentDescription = "Sort",
+                                    tint = Color.Black
+                                )
+                            }
+
+                            DropdownMenu(
+                                expanded = showSortMenu,
+                                onDismissRequest = { showSortMenu = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("Name (A–Z)") },
+                                    onClick = {
+                                        sortType = "Name (A–Z)"
+                                        showSortMenu = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Name (Z–A)") },
+                                    onClick = {
+                                        sortType = "Name (Z–A)"
+                                        showSortMenu = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Amount (Low → High)") },
+                                    onClick = {
+                                        sortType = "Amount (Low → High)"
+                                        showSortMenu = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Amount (High → Low)") },
+                                    onClick = {
+                                        sortType = "Amount (High → Low)"
+                                        showSortMenu = false
+                                    }
+                                )
+                            }
+                        }
+                    }
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // Filter + Sort
+                    // Filter + Sort Logic
                     val filteredFriends = remember(searchQuery, sortType, state.friends) {
                         var list = state.friends.filter { friend ->
                             friend.name.contains(searchQuery, ignoreCase = true) ||
@@ -211,6 +195,7 @@ fun FriendsScreen(
                         list
                     }
 
+                    // 🧾 Friends list
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.fillMaxSize()
