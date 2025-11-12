@@ -1,19 +1,25 @@
 package com.code4galaxy.splitvise.presentation.view.navigation
 
-import androidx.compose.runtime.Composable
-
 sealed class RootRoute(val route: String) {
     object Splash : RootRoute("splash")
+    object Onboarding : RootRoute("onboarding")
     object Auth : RootRoute("auth_graph")
     object Main : RootRoute("main_graph")
-    object Terms: RootRoute("terms_conditions")
+    object Terms : RootRoute("terms_conditions")
+}
+
+// Onboarding nested graph screens
+sealed class OnboardingScreen(val route: String) {
+    object LogExpenses : OnboardingScreen("welcome")
+    object SplitBills : OnboardingScreen("split_bills")
+    object SettleUp : OnboardingScreen("settle_up")
+    object GetStarted : OnboardingScreen("get_started")
 }
 
 // Auth nested graph screens
 sealed class AuthScreen(val route: String) {
     object Login : AuthScreen("login")
     object Signup : AuthScreen("signup")
-
     object ForgotPassword : AuthScreen("forgot_password")
 }
 
@@ -38,11 +44,8 @@ sealed class MainScreen(val route: String) {
     }
 
     object About : MainScreen("about")
-
     object CreateGroup : MainScreen("create_group")
     object Notifications : MainScreen("notifications")
-
     object HelpSupport : MainScreen("help_support")
-
     object EditProfile : MainScreen("edit_profile")
 }

@@ -21,6 +21,7 @@ class UserPreferencesManager @Inject constructor(
         val KEY_THEME = stringPreferencesKey("theme_mode") // light / dark / system
         val KEY_LANGUAGE = stringPreferencesKey("language") // e.g. en, hi, fr
         val KEY_CURRENCY = stringPreferencesKey("currency") // e.g. USD, INR
+        val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("is_onboarding_completed")
     }
 
     suspend fun saveUserSession(userId: String) {
@@ -62,4 +63,13 @@ class UserPreferencesManager @Inject constructor(
 
     fun getCurrency(): Flow<String> =
         dataStore.data.map { prefs -> prefs[KEY_CURRENCY] ?: "USD" }
+
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[KEY_ONBOARDING_COMPLETED] = completed
+        }
+    }
+
+    fun isOnboardingCompleted(): Flow<Boolean> =
+        dataStore.data.map { prefs -> prefs[KEY_ONBOARDING_COMPLETED] ?: false }
 }
