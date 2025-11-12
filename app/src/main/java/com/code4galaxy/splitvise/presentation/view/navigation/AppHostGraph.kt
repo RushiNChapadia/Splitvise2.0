@@ -11,6 +11,7 @@ import androidx.navigation.navigation
 import com.code4galaxy.splitvise.presentation.view.feature.profile.ProfileScreen
 import com.code4galaxy.splitvise.presentation.view.feature.about.AboutScreen
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityScreen
+import com.code4galaxy.splitvise.presentation.view.feature.auth.ForgotPasswordScreen
 import com.code4galaxy.splitvise.presentation.view.feature.editprofile.EditProfileScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.AddExpenseScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.SettleUpScreen
@@ -77,6 +78,7 @@ fun SplitBuddyNavHost(
                         navController.navigate(AuthScreen.Signup.route)
                     },
                     onForgotPassword = {
+                        navController.navigate(AuthScreen.ForgotPassword.route)
                     }
                 )
             }
@@ -91,6 +93,17 @@ fun SplitBuddyNavHost(
                     //onLoginClick = { navController.navigate(AuthScreen.Login.route) }
                     onLoginClick = { navController.popBackStack() },
                     onTermsClick = {navController.navigate(RootRoute.Terms.route)}
+                )
+            }
+
+            composable(AuthScreen.ForgotPassword.route) {
+                ForgotPasswordScreen(
+                    onBackClick = { navController.popBackStack() },
+                    onResetSuccess = {
+                        navController.navigate(AuthScreen.Login.route) {
+                            popUpTo(AuthScreen.ForgotPassword.route) { inclusive = true }
+                        }
+                    }
                 )
             }
         }

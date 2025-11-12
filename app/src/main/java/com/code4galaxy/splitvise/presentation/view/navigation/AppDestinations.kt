@@ -13,6 +13,8 @@ sealed class RootRoute(val route: String) {
 sealed class AuthScreen(val route: String) {
     object Login : AuthScreen("login")
     object Signup : AuthScreen("signup")
+
+    object ForgotPassword : AuthScreen("forgot_password")
 }
 
 // Main nested graph - tabs and flows
