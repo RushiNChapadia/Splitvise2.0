@@ -232,8 +232,7 @@ fun SplitBuddyNavHost(
                 route = MainScreen.SettleUp.route,
                 arguments = listOf(navArgument("friendId") { type = NavType.StringType })
             ) { backStackEntry ->
-                val friendId = backStackEntry.arguments?.getString("friendId") ?: ""
-                SettleUpScreen(friendId = friendId, onSettled = { navController.popBackStack() })
+                SettleUpScreen(onSettled = { navController.popBackStack() })
             }
 
             composable(MainScreen.CreateGroup.route) {

@@ -4,11 +4,10 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.code4galaxy.splitvise.domain.ResultWrapper
-import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.domain.model.Settlement
-import com.code4galaxy.splitvise.domain.repository.FriendsRepository
+import com.code4galaxy.splitvise.domain.repository.UserRepository
 import com.code4galaxy.splitvise.domain.usecase.expense.AddSettlementUseCase
-import com.code4galaxy.splitvise.domain.usecase.expense.GetAllSettlementsUseCase
+import com.code4galaxy.splitvise.domain.usecase.expense.GetUserBalancesUseCase
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,77 +18,86 @@ import javax.inject.Inject
 @HiltViewModel
 class SettlementViewModel @Inject constructor(
     private val addSettlementUseCase: AddSettlementUseCase,
-    private val getAllSettlementsUseCase: GetAllSettlementsUseCase,
-    private val friendsRepository: FriendsRepository
+    private val getUserBalancesUseCase: GetUserBalancesUseCase,
+    private val userRepository: UserRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<List<Settlement>>(emptyList())
     val state: StateFlow<List<Settlement>> = _state
 
-    fun settleFriend(friend: Friend, amount: Double, note: String) {
+    private val _balances = MutableStateFlow<Map<String, Double>>(emptyMap())
+    val balances: StateFlow<Map<String, Double>> = _balances
+
+    private val _userNames = MutableStateFlow<Map<String, String>>(emptyMap())
+    val userNames: StateFlow<Map<String, String>> = _userNames
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading
+
+    fun loadUserBalances() {
         viewModelScope.launch {
-            try {
-                val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: "unknown_user"
+            _isLoading.value = true
+            val userId = FirebaseAuth.getInstance().currentUser?.uid ?: return@launch
 
-                // Create a settlement entry for Firestore
-                val settlement = Settlement(
-                    fromUserId = currentUserId,
-                    toUserId = friend.id,
-                    amount = amount,
-                    note = note,
-                    groupId = null,
-                    type = "friend",
-                    status = "completed",
-                    createdAt = System.currentTimeMillis()
-                )
-
-                Log.d("SettlementViewModel", "Adding settlement for friend: ${friend.name}")
-
-                // Step 1️⃣ Add the settlement entry
-                when (val addResult = addSettlementUseCase(settlement)) {
-                    is ResultWrapper.Success -> {
-                        Log.d("SettlementViewModel", "Settlement added successfully")
-
-                        // Step 2️⃣ Update friend record to show settled
-                        val updatedFriend = friend.copy(
-                            amount = 0.0,
-                            statusText = "Settled up"
-                        )
-
-                        when (val friendUpdate = friendsRepository.addFriend(updatedFriend)) {
-                            is ResultWrapper.Success -> {
-                                Log.d("SettlementViewModel", "Friend updated successfully.")
-                                getAllSettlements() // refresh local data
-                            }
-                            is ResultWrapper.Error -> {
-                                Log.e("SettlementViewModel", "Error updating friend: ${friendUpdate.throwable.message}")
-                            }
-                            else -> Unit
-                        }
-                    }
-
-                    is ResultWrapper.Error -> {
-                        Log.e("SettlementViewModel", "Error adding settlement: ${addResult.throwable.message}")
-                    }
-
-                    else -> Unit
+            when (val result = getUserBalancesUseCase(userId)) {
+                is ResultWrapper.Success -> {
+                    _balances.value = result.data
+                    // Fetch names for all users in balances
+                    fetchUserNames(result.data.keys.toList())
                 }
-
-            } catch (e: Exception) {
-                Log.e("SettlementViewModel", "Unexpected error during settlement: ${e.message}")
+                is ResultWrapper.Error -> {
+                    Log.e("SettlementViewModel", "Error: ${result.throwable.message}")
+                }
+                else -> Unit
             }
+            _isLoading.value = false
         }
     }
 
-    fun getAllSettlements() {
-        viewModelScope.launch {
-            when (val res = getAllSettlementsUseCase()) {
+    private suspend fun fetchUserNames(userIds: List<String>) {
+        val names = mutableMapOf<String, String>()
+        userIds.forEach { userId ->
+            when (val result = userRepository.getUser(userId)) {
                 is ResultWrapper.Success -> {
-                    _state.value = res.data
-                    Log.d("SettlementViewModel", "Fetched ${res.data.size} settlements from Firestore")
+                    names[userId] = result.data.name ?: userId
+                }
+                else -> {
+                    names[userId] = userId // Fallback to ID
+                }
+            }
+        }
+        _userNames.value = names
+    }
+
+    fun settleAmount(otherUserId: String, amount: Double, note: String) {
+        viewModelScope.launch {
+            val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: return@launch
+            val currentBalance = _balances.value[otherUserId] ?: 0.0
+
+            // Determine direction based on current balance
+            val (fromUser, toUser) = if (currentBalance < 0) {
+                // You owe them - you pay
+                currentUserId to otherUserId
+            } else {
+                // They owe you - they pay you
+                otherUserId to currentUserId
+            }
+
+            val settlement = Settlement(
+                fromUserId = fromUser,
+                toUserId = toUser,
+                amount = amount,
+                note = note,
+                type = "partial",
+                status = "completed",
+                createdAt = System.currentTimeMillis()
+            )
+
+            when (addSettlementUseCase(settlement)) {
+                is ResultWrapper.Success -> {
+                    loadUserBalances() // Refresh
                 }
                 is ResultWrapper.Error -> {
-                    Log.e("SettlementViewModel", "Error fetching settlements: ${res.throwable.message}")
+                    Log.e("SettlementViewModel", "Settlement failed")
                 }
                 else -> Unit
             }
