@@ -12,4 +12,25 @@
     <string name="save_friend">Save Friend</string>
     <string name="profile_and_settings"><![CDATA[Profile & Settings]]></string>
     <string name="chat_support">Chat support</string>
+    <string name="signup_get_started">Let\'s Get Started</string>
+    <string name="signup_description">Create an account to start splitting expenses\nwith your friends.</string>
+    <string name="signup_full_name_label">Full Name</string>
+    <string name="signup_full_name_placeholder">Enter your full name</string>
+    <string name="signup_email_label">Email</string>
+    <string name="signup_email_placeholder">Enter your email</string>
+    <string name="signup_password_label">Password</string>
+    <string name="signup_password_placeholder">Enter your password</string>
+    <string name="signup_confirm_password_label">Confirm password</string>
+    <string name="signup_confirm_password_placeholder">Confirm your password</string>
+    <string name="signup_button_text">Create account</string>
+    <string name="signup_already_have_account">Already have an account?</string>
+    <string name="signup_login_link">Login</string>
+    <string name="signup_terms_prefix">By signing up you agree to our </string>
+    <string name="signup_terms_link">Terms &amp; Conditions</string>
+
+    <string name="signup_success_toast">Registration Successful!</string>
+    <string name="signup_error_fill_fields">Please fill all fields correctly</string>
+
+    <string name="content_desc_person_icon">person icon</string>
+    <string name="content_desc_email_icon">email icon</string>
 </resources>
