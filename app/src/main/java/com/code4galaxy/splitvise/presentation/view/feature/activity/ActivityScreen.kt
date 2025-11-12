@@ -3,6 +3,7 @@ package com.code4galaxy.splitvise.presentation.view.feature.activity
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -61,27 +62,31 @@ fun ActivityItemCard(item: ActivityItem) {
         shape = RoundedCornerShape(16.dp)
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier.padding(12.dp)
         ) {
             Box(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(item.iconBgColor),
+                    .background(item.iconBgColor.copy(alpha = 0.2f))
+                    .align(Alignment.CenterVertically),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(id = item.icon),
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = item.iconBgColor,
                     modifier = Modifier.size(24.dp)
                 )
             }
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .align(Alignment.CenterVertically)
+            ) {
                 Text(
                     text = item.title,
                     fontWeight = FontWeight.SemiBold,
@@ -96,7 +101,15 @@ fun ActivityItemCard(item: ActivityItem) {
                 }
             }
 
-            Column(horizontalAlignment = Alignment.End) {
+            Column(
+                horizontalAlignment = Alignment.End,
+                modifier = Modifier.align(Alignment.Top)
+            ) {
+                Text(
+                    text = item.time,
+                    fontSize = 12.sp,
+                    color = Color.Gray
+                )
                 if (item.amount.isNotEmpty()) {
                     Text(
                         text = item.amount,
@@ -104,12 +117,8 @@ fun ActivityItemCard(item: ActivityItem) {
                         fontWeight = FontWeight.Bold
                     )
                 }
-                Text(
-                    text = item.time,
-                    fontSize = 12.sp,
-                    color = Color.Gray
-                )
             }
+
         }
     }
 }
@@ -351,6 +360,4 @@ private fun ActivityItemCardPrev() {
     )
 
     sampleActivities.forEach { item -> ActivityItemCard(item) }
-
-
 }

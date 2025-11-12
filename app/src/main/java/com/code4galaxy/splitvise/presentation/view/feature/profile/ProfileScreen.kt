@@ -1,7 +1,5 @@
 package com.code4galaxy.splitvise.presentation.view.feature.profile
 
-import android.annotation.SuppressLint
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -15,7 +13,6 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -29,21 +26,15 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.code4galaxy.splitvise.di.UserPrefsEntryPoint
-import com.code4galaxy.splitvise.di.dataStore
 import com.code4galaxy.splitvise.domain.ResultWrapper
-import com.code4galaxy.splitvise.domain.usecase.UserPreferencesManager
 import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
 import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
 import com.code4galaxy.splitvise.presentation.viewmodel.ThemeViewModel
 import com.code4galaxy.splitvise.presentation.viewmodel.UserViewModel
-import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.EntryPointAccessors
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.code4galaxy.splitvise.R
-import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,7 +42,8 @@ fun ProfileScreen(
     onEdit: () -> Unit,
     onLogout: () -> Unit = {},
     onBack: () -> Unit = {},
-    onOpenHelpSupport: () -> Unit = {}
+    onOpenHelpSupport: () -> Unit = {},
+    onNotifications: () -> Unit ={}
 )
 {
     var darkModeEnabled by remember { mutableStateOf(false) }
@@ -343,7 +335,7 @@ fun ProfileScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
-                SettingRow(Icons.Default.Notifications, "Notifications")
+                SettingRow(Icons.Default.Notifications, "Notifications", { onNotifications() })
                 SettingRow(Icons.Default.DarkMode, "Dark Mode") {
                     Switch(
                         checked = isChecked,
@@ -425,8 +417,8 @@ fun SettingRow(
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun ProfileScreenPreview() {
-    ProfileScreen(onEdit = {}, onLogout = {})
-}
+//@Preview(showBackground = true, showSystemUi = true)
+//@Composable
+//fun ProfileScreenPreview() {
+//    ProfileScreen {}
+//}
