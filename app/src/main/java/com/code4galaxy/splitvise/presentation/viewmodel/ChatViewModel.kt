@@ -22,8 +22,9 @@ class ChatViewModel @Inject constructor(
 
     fun onEvent(event: ChatEvent) {
         when (event) {
-            is ChatEvent.LoadQuestions -> loadQuestions()
+            ChatEvent.LoadQuestions -> loadQuestions()
             is ChatEvent.SendQuestion -> sendMessage(event.key, event.text)
+            ChatEvent.ClearError -> _state.value = _state.value.copy(error = null)
         }
     }
 
