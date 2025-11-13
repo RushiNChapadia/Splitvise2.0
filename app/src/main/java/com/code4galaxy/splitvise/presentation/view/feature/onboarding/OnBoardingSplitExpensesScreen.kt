@@ -140,9 +140,9 @@ fun SplitEquallyOnboardingScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Skip text
-                TextButton(onClick = onSkipClick) {
-                    Text(text = "Skip", color = Color.Gray)
-                }
+//                TextButton(onClick = onSkipClick) {
+//                    Text(text = "Skip", color = Color.Gray)
+//                }
             }
         }
     }

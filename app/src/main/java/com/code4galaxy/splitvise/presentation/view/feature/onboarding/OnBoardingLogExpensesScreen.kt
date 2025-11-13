@@ -52,13 +52,6 @@ fun ExpenseOnboardingCard(
                     fontSize = 22.sp,
                     fontWeight = FontWeight.SemiBold
                 )
-                IconButton(onClick = onClose) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
-                        tint = Color.Gray
-                    )
-                }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
