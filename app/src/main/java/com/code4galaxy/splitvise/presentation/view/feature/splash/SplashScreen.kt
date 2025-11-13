@@ -32,17 +32,24 @@ import kotlinx.coroutines.delay
 fun SplashScreen(
     onNavigateToMain: () -> Unit,
     onNavigateToAuth: () -> Unit,
+    onNavigateToOnboarding: () -> Unit,
     viewModel: SplashViewModel = hiltViewModel()
 ) {
     val isUserLoggedIn by viewModel.isUserLoggedIn.collectAsState()
+    val isOnboardingCompleted by viewModel.isOnboardingCompleted.collectAsState(false)
+
 
     LaunchedEffect(isUserLoggedIn) {
         if (isUserLoggedIn != null) {
             delay(1500) // splash delay
-            if (isUserLoggedIn == true) {
-                onNavigateToMain()
+            if (isOnboardingCompleted == false) {
+                onNavigateToOnboarding()
             } else {
-                onNavigateToAuth()
+                if (isUserLoggedIn == true) {
+                    onNavigateToMain()
+                } else {
+                    onNavigateToAuth()
+                }
             }
         }
     }
@@ -95,5 +102,5 @@ fun SplashScreen(
 @Preview(showBackground = true)
 @Composable
 fun SplashPreview() {
-    SplashScreen(onNavigateToMain = {}, onNavigateToAuth = {})
+    SplashScreen(onNavigateToMain = {}, onNavigateToAuth = {},  onNavigateToOnboarding = {})
 }

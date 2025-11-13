@@ -21,11 +21,12 @@ fun OnboardingPagerScreen(
     onFinish: () -> Unit
 ) {
     val pages = listOf(
-        "LogExpenses",
-        "SplitBills",
-        "SettleUp",
-        "GetStarted"
+        "expense",
+        "split",
+        "settle",
+        "get_started"
     )
+
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { pages.size })
     val coroutineScope = rememberCoroutineScope()
 
@@ -42,17 +43,13 @@ fun OnboardingPagerScreen(
         ) { page ->
 
             when (pages[page]) {
-                "get_started" -> GetStartedScreen(
-                    // "Get Started" now acts as a "Continue" button to the next page.
-                    onGetStartedClick = {
-                        coroutineScope.launch {
-                            pagerState.animateScrollToPage(page + 1)
+                "expense" -> OnboardingContent(
+                    onContinue = {
+                        if (page < pages.lastIndex) {
+                            coroutineScope.launch {
+                                pagerState.animateScrollToPage(page + 1)
+                            }
                         }
-                    },
-                    // "Log In" will complete onboarding and call the onFinish lambda.
-                    onLoginClick = {
-                        viewModel.completeOnboarding()
-                        onFinish()
                     }
                 )
 
@@ -70,13 +67,25 @@ fun OnboardingPagerScreen(
                     }
                 )
 
-                "expense" -> OnboardingContent(
-                    // On the final page, the "Continue" action finishes the flow.
-                    onContinue = {
-                        viewModel.completeOnboarding()
-                        onFinish()
+
+                "settle" -> OnBoardingSettleUpScreen (
+                    onSkip = {
+                        if (page < pages.lastIndex) {
+                            coroutineScope.launch {
+                                pagerState.animateScrollToPage(page + 1)
+                            }
+                        }
                     }
                 )
+
+                "get_started" -> GetStartedScreen(
+                     onGetStartedClick = {
+                        viewModel.completeOnboarding()
+                        onFinish()
+                    },
+
+                )
+
             }
         }
     }

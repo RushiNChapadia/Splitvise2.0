@@ -23,6 +23,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.register.SignupScreen
 import com.code4galaxy.splitvise.presentation.view.feature.splash.SplashScreen
 import com.code4galaxy.splitvise.presentation.view.feature.groupdetailscreen.GroupDetailsScreen
 import com.code4galaxy.splitvise.presentation.view.feature.notifications.NotificationScreen
+import com.code4galaxy.splitvise.presentation.view.feature.onboarding.OnboardingPagerScreen
 import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportScreen
 import com.code4galaxy.splitvise.presentation.view.feature.terms.TermsAndConditionsScreen
 
@@ -50,6 +51,11 @@ fun SplitBuddyNavHost(
                     navController.navigate(RootRoute.Auth.route) {
                         popUpTo(RootRoute.Splash.route) { inclusive = true }
                     }
+                },
+                onNavigateToOnboarding = {
+                    navController.navigate(RootRoute.Onboarding.route) {
+                        popUpTo(RootRoute.Splash.route) { inclusive = true }
+                    }
                 }
             )
         }
@@ -58,6 +64,17 @@ fun SplitBuddyNavHost(
         composable(RootRoute.Terms.route) {
             TermsAndConditionsScreen(
                 onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable(RootRoute.Onboarding.route) {
+            OnboardingPagerScreen(
+                navController = navController,
+                onFinish = {
+                    navController.navigate(RootRoute.Main.route) {
+                        popUpTo(RootRoute.Onboarding.route) { inclusive = true }
+                    }
+                }
             )
         }
 

@@ -2,6 +2,7 @@ package com.code4galaxy.splitvise.presentation.view.navigation
 
 sealed class RootRoute(val route: String) {
     object Splash : RootRoute("splash")
+
     object Onboarding : RootRoute("onboarding")
     object Auth : RootRoute("auth_graph")
     object Main : RootRoute("main_graph")

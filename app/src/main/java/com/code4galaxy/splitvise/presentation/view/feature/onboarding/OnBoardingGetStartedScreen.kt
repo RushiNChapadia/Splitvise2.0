@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,15 +37,13 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun GetStartedScreen(
-    onGetStartedClick: () -> Unit,
-    onLoginClick: () -> Unit
+    onGetStartedClick: () -> Unit
 ) {
     Surface(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF5F5F5))
             .padding(16.dp),
-        color = Color(0xFFF5F5F5)
+        color = Color.White
     ) {
         Box(
             modifier = Modifier
@@ -71,16 +70,19 @@ fun GetStartedScreen(
 
                 Text(
                     text = "You're all set!",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.Black
+                    ),
                     textAlign = TextAlign.Center
                 )
 
                 Text(
-                    text = "Say goodbye to awkward money conversations.\nSplitting bills with friends has never been easier.",
-                    color = Color.Gray,
-                    fontSize = 14.sp,
-                    textAlign = TextAlign.Center,
+                    text = "Say goodbye to awkward money conversations.\n \n Splitting bills with friends has never been easier.",
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = Color.Gray,
+                        textAlign = TextAlign.Center
+                    ),
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
 
@@ -98,23 +100,13 @@ fun GetStartedScreen(
                     onClick = onGetStartedClick,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00C853)),
-                    shape = RoundedCornerShape(12.dp)
+                        .height(55.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E676)),
+                    shape = RoundedCornerShape(14.dp)
                 ) {
-                    Text(text = "Get Started", color = Color.White, fontSize = 16.sp)
+                    Text(text = "Get Started", color = Color.Black,  fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 }
 
-
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(text = "Already have an account? ", color = Color.Gray, modifier = Modifier.padding(top = 15.dp))
-                    TextButton(onClick = onLoginClick) {
-                        Text(text = "Log In", color = Color(0xFF00C853))
-                    }
-                }
             }
         }
     }
@@ -149,5 +141,5 @@ fun FeatureButton(icon: Int, text: String) {
 @Preview(showBackground = true)
 @Composable
 fun GetStartedScreenPreview() {
-    GetStartedScreen({}, {})
+    GetStartedScreen({})
 }
