@@ -34,6 +34,79 @@
     <string name="content_desc_person_icon">person icon</string>
     <string name="content_desc_email_icon">email icon</string>
 
+    <!--Settle Up Screen-->
+
+    <string name="all_settled_up">All settled up! 🎉</string>
+    <string name="you_owe">You owe</string>
+    <string name="people_owe_you">People owe you</string>
+
+    <string name="pay">Pay</string>
+    <string name="record_payment">Record payment</string>
+    <string name="you_owe_user">You owe %1$s</string>
+    <string name="user_owes_you">%1$s owes you</string>
+
+    <string name="record_payment_to">Record payment to %1$s</string>
+    <string name="record_payment_from">Record payment from %1$s</string>
+    <string name="you_owe_amount">You owe %1$s</string>
+    <string name="user_owes_you_amount">%1$s owes you %2$s</string>
+    <string name="amount">Amount</string>
+    <string name="amount_placeholder">0.00</string>
+    <string name="amount_helper_text">Enter amount between $0.01 and %1$s</string>
+    <string name="full_amount">Full amount</string>
+    <string name="half">Half</string>
+    <string name="note_optional">Note (optional)</string>
+    <string name="note_placeholder">Add a note...(Max. 60 char)</string>
+    <string name="cancel">Cancel</string>
+
+    <!--Create Group Screen-->
+
+    <string name="create_group">Create Group</string>
+    <string name="back">Back</string>
+    <string name="group_name">Group Name</string>
+    <string name="enter_group_name_placeholder">Enter group name</string>
+    <string name="select_members">Select Members</string>
+    <string name="x_selected">%1$d selected</string>
+    <string name="no_friends_yet">No friends yet</string>
+    <string name="add_friends_to_include">Add friends to include them in groups</string>
+    <string name="add_at_least_one_friend_toast">Add at least one friend to create a group</string>
+
+    <!--Terms and Conditions Screen-->
+    <string name="terms_and_conditions">Terms &amp; Conditions</string>
+    <string name="terms_last_updated">Last Updated: November 11, 2025</string>
+    <string name="i_understand">I Understand</string>
+
+    <string name="terms_title_introduction">1. Introduction</string>
+    <string name="terms_content_introduction">Welcome to Splitvise! These Terms and Conditions govern your use of our expense splitting application. By creating an account and using our services, you agree to be bound by these terms.</string>
+
+    <string name="terms_title_accounts">2. User Accounts</string>
+    <string name="terms_content_accounts">You are responsible for maintaining the confidentiality of your account credentials. You must provide accurate and complete information during registration. You agree to notify us immediately of any unauthorized use of your account.</string>
+
+    <string name="terms_title_services">3. Expense Splitting Services</string>
+    <string name="terms_content_services">Splitvise provides a platform for users to track and split expenses with friends and groups. We are not responsible for disputes arising from expense calculations or payment arrangements between users.</string>
+
+    <string name="terms_title_responsibilities">4. User Responsibilities</string>
+    <string name="terms_content_responsibilities">You agree to use the service only for lawful purposes. You will not misuse the platform to harass, abuse, or harm other users. You are responsible for the accuracy of expense information you enter into the application.</string>
+
+    <string name="terms_title_privacy">5. Privacy and Data</string>
+    <string name="terms_content_privacy">Your use of Splitvise is also governed by our Privacy Policy. We collect and process your personal information as described in our Privacy Policy. You consent to such processing and warrant that all data provided by you is accurate.</string>
+
+    <string name="terms_title_payment">6. Payment and Settlements</string>
+    <string name="terms_content_payment">Splitvise is a tracking tool only. We do not process payments or settlements between users. All financial transactions between users are conducted outside of the application and are solely the responsibility of the users involved.</string>
+
+    <string name="terms_title_ip">7. Intellectual Property</string>
+    <string name="terms_content_ip">All content, features, and functionality of Splitvise are owned by us and are protected by copyright, trademark, and other intellectual property laws. You may not copy, modify, or distribute any part of our application without permission.</string>
+
+    <string name="terms_title_liability">8. Limitation of Liability</string>
+    <string name="terms_content_liability">Splitvise is provided on an \'as is\' and \'as available\' basis. We do not guarantee that the service will be uninterrupted or error-free. We are not liable for any damages arising from your use of the application.</string>
+
+    <string name="terms_title_termination">9. Termination</string>
+    <string name="terms_content_termination">We reserve the right to terminate or suspend your account at any time for violation of these terms. You may also delete your account at any time through the application settings.</string>
+
+    <string name="terms_title_changes">10. Changes to Terms</string>
+    <string name="terms_content_changes">We may modify these Terms and Conditions at any time. We will notify users of significant changes through the application or via email. Continued use of the service after changes constitutes acceptance of the new terms.</string>
+
+    <string name="terms_title_contact">11. Contact Information</string>
+    <string name="terms_content_contact">If you have any questions about these Terms and Conditions, please contact us at support@splitvise.com or through the Help section in the application.</string>
 
     <string name="back">Back</string>
     <string name="add_expense">Add Expense</string>

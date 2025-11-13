@@ -49,10 +49,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.GroupDto
 import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.domain.model.Friend
@@ -97,7 +99,7 @@ fun CreateGroupScreen(
             TopAppBar(
                 title = {
                     Text(
-                        "Create Group",
+                        stringResource(R.string.create_group),
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -105,7 +107,7 @@ fun CreateGroupScreen(
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.back)
                         )
                     }
                 },
@@ -129,7 +131,7 @@ fun CreateGroupScreen(
                     .padding(24.dp, 0.dp, 24.dp, 24.dp)
             ) {
                 Text(
-                    text = "Group Name",
+                    text = stringResource(R.string.group_name),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
                     color = Color.Black,
@@ -142,7 +144,12 @@ fun CreateGroupScreen(
                             groupName = it
                         }
                     },
-                    placeholder = { Text("Enter group name", color = Color.Gray) },
+                    placeholder = {
+                        Text(
+                            stringResource(R.string.enter_group_name_placeholder),
+                            color = Color.Gray
+                        )
+                    },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -173,13 +180,13 @@ fun CreateGroupScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Select Members",
+                        text = stringResource(R.string.select_members),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.Black
                     )
                     Text(
-                        text = "${selectedFriends.size} selected",
+                        text = stringResource(R.string.x_selected, selectedFriends.size),
                         fontSize = 14.sp,
                         color = Color(0xFF4B9965)
                     )
@@ -210,14 +217,14 @@ fun CreateGroupScreen(
                                 modifier = Modifier.padding(32.dp)
                             ) {
                                 Text(
-                                    text = "No friends yet",
+                                    text = stringResource(R.string.no_friends_yet),
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = Color.Black
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = "Add friends to include them in groups",
+                                    text = stringResource(R.string.add_friends_to_include),
                                     fontSize = 14.sp,
                                     color = Color.Gray
                                 )
@@ -251,10 +258,9 @@ fun CreateGroupScreen(
                     if (groupName.isBlank()) return@Button
 
                     if (selectedFriends.isEmpty()) {
-
                         Toast.makeText(
                             context,
-                            "Add at least one friend to create a group",
+                            context.getString(R.string.add_at_least_one_friend_toast),
                             Toast.LENGTH_SHORT
                         ).show()
                         return@Button
@@ -311,7 +317,7 @@ fun CreateGroupScreen(
                     )
                 } else {
                     Text(
-                        text = "Create Group",
+                        text = stringResource(R.string.create_group),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -346,7 +352,7 @@ fun FriendSelectionItemFromFriend(
         ) {
             Icon(
                 imageVector = Icons.Default.Person,
-                contentDescription = null,
+                contentDescription = null, // No user-facing string
                 tint = if (isSelected) Color(0xFF00E676) else Color.Gray,
                 modifier = Modifier.size(28.dp)
             )
@@ -387,7 +393,7 @@ fun FriendSelectionItemFromFriend(
             if (isSelected) {
                 Icon(
                     imageVector = Icons.Default.Check,
-                    contentDescription = null,
+                    contentDescription = null, // No user-facing string
                     tint = Color.Black,
                     modifier = Modifier.size(18.dp)
                 )
