@@ -22,6 +22,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.login.LoginScreen
 import com.code4galaxy.splitvise.presentation.view.feature.register.SignupScreen
 import com.code4galaxy.splitvise.presentation.view.feature.splash.SplashScreen
 import com.code4galaxy.splitvise.presentation.view.feature.groupdetailscreen.GroupDetailsScreen
+import com.code4galaxy.splitvise.presentation.view.feature.language.LanguageScreen
 import com.code4galaxy.splitvise.presentation.view.feature.notifications.NotificationScreen
 import com.code4galaxy.splitvise.presentation.view.feature.onboarding.OnboardingPagerScreen
 import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportScreen
@@ -187,6 +188,11 @@ fun SplitBuddyNavHost(
                 )
             }
 
+            composable(MainScreen.Language.route) {
+                LanguageScreen(
+                    onBack = { navController.popBackStack() }
+                )
+            }
             // Profile / Settings
 //            composable(MainScreen.Profile.route) {
 //                ProfileScreen(
@@ -303,7 +309,9 @@ fun SplitBuddyNavHost(
                     },
                     onNotifications = {
                         navController.navigate(MainScreen.Notifications.route)
-                    }
+                    },
+                    onNavigateToLanguage = { navController.navigate(MainScreen.Language.route) }
+
                 )
             }
         }
