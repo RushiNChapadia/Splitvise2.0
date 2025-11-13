@@ -48,4 +48,6 @@ sealed class MainScreen(val route: String) {
     object Notifications : MainScreen("notifications")
     object HelpSupport : MainScreen("help_support")
     object EditProfile : MainScreen("edit_profile")
+
+    object Language : MainScreen("language")
 }
