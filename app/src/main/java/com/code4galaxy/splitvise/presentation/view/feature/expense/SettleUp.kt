@@ -1,11 +1,13 @@
 package com.code4galaxy.splitvise.presentation.view.feature.expense
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -18,6 +20,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,13 +33,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.code4galaxy.splitvise.R
+import com.code4galaxy.splitvise.presentation.view.theme.TransparentGray
 import com.code4galaxy.splitvise.presentation.viewmodel.SettlementViewModel
 import kotlin.math.abs
+import kotlin.math.roundToLong
 
 @Composable
 fun SettleUpScreen(
@@ -75,7 +83,7 @@ fun SettleUpScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "All settled up! 🎉",
+                        text = stringResource(R.string.all_settled_up), 
                         fontSize = 16.sp,
                         color = Color.Gray
                     )
@@ -94,7 +102,7 @@ fun SettleUpScreen(
                     if (youOwe.isNotEmpty()) {
                         item {
                             Text(
-                                text = "You owe",
+                                text = stringResource(R.string.you_owe), 
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFFD32F2F),
@@ -117,12 +125,11 @@ fun SettleUpScreen(
                     if (theyOweYou.isNotEmpty()) {
                         item {
                             Text(
-                                text = "People owe you",
+                                text = stringResource(R.string.people_owe_you), 
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF388E3C),
-                                modifier = Modifier.
-                                padding(
+                                modifier = Modifier.padding(
                                     vertical = if (youOwe.isNotEmpty()) 16.dp else 8.dp
                                 )
                             )
@@ -169,7 +176,6 @@ fun UserBalanceItem(
     onPayClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Determine the relationship and colors
     val youOwe = balance < 0
     val amountValue = abs(balance)
 
@@ -177,9 +183,15 @@ fun UserBalanceItem(
     val backgroundColor = if (youOwe) Color(0xFFFFEBEE) else Color(0xFFE8F5E9)
 
     val relationshipText = if (youOwe) {
-        "You owe $userName"
+        stringResource(R.string.you_owe_user, userName)
     } else {
-        "$userName owes you"
+        stringResource(R.string.user_owes_you, userName)
+    }
+
+    val buttonText = if (youOwe) {
+        stringResource(R.string.pay)
+    } else {
+        stringResource(R.string.record_payment)
     }
 
     Card(
@@ -221,7 +233,7 @@ fun UserBalanceItem(
                 )
             ) {
                 Text(
-                    text = if (youOwe) "Pay" else "Record payment",
+                    text = buttonText,
                     fontSize = 14.sp
                 )
             }
@@ -241,34 +253,41 @@ fun PaymentDialog(
     var showError by remember { mutableStateOf(false) }
 
     val youOwe = balance < 0
-    val maxAmount = abs(balance)
+    val maxAmount = (abs(balance) * 100.0).roundToLong() / 100.0
+    val formattedMaxAmount = "%.2f".format(maxAmount)
 
     val title = if (youOwe) {
-        "Record payment to $userName"
+        stringResource(R.string.record_payment_to, userName)
     } else {
-        "Record payment from $userName"
+        stringResource(R.string.record_payment_from, userName)
     }
 
     val description = if (youOwe) {
-        "You owe $${"%.2f".format(maxAmount)}"
+        stringResource(R.string.you_owe_amount, "$$formattedMaxAmount")
     } else {
-        "$userName owes you $${"%.2f".format(maxAmount)}"
+        stringResource(R.string.user_owes_you_amount, userName, "$$formattedMaxAmount")
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            dismissOnBackPress = true,
+            dismissOnClickOutside = true
+        ),
+        containerColor = TransparentGray,
         title = {
             Column {
                 Text(
-                    text = title,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
+                    text = title, // <-- Use variable
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black
                 )
                 Text(
-                    text = description,
+                    text = description, // <-- Use variable
                     fontSize = 14.sp,
-                    color = Color.Gray,
-                    fontWeight = FontWeight.Normal,
+                    color = Color(0xFF4B9965),
+                    fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
@@ -279,27 +298,62 @@ fun PaymentDialog(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // Amount input
-                OutlinedTextField(
-                    value = amount,
-                    onValueChange = {
-                        amount = it
-                        showError = false
-                    },
-                    label = { Text("Amount") },
-                    placeholder = { Text("0.00") },
-                    leadingIcon = { Text("$", fontWeight = FontWeight.Bold) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    isError = showError,
-                    supportingText = if (showError) {
-                        { Text("Enter amount between $0.01 and $${"%.2f".format(maxAmount)}") }
-                    } else null,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Column {
+                    Text(
+                        text = stringResource(R.string.amount), 
+                        color = Color.Black,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                    OutlinedTextField(
+                        value = amount,
+                        onValueChange = {
+                            amount = it
+                            showError = false
+                        },
+                        placeholder = {
+                            Text(
+                                stringResource(R.string.amount_placeholder), 
+                                color = Color.Gray
+                            )
+                        },
+                        leadingIcon = {
+                            Text(
+                                "$",
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF4B9965),
+                                fontSize = 16.sp
+                            )
+                        },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        isError = showError,
+                        supportingText = if (showError) {
+                            {
+                                Text(
+                                    stringResource(R.string.amount_helper_text, "$$formattedMaxAmount"),
+                                    color = Color(0xFFD32F2F)
+                                )
+                            }
+                        } else null,
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = Color(0xFFF5F5F5),
+                            unfocusedContainerColor = Color(0xFFF5F5F5),
+                            focusedBorderColor = Color(0xFF00E676),
+                            unfocusedBorderColor = Color(0xFFE0E0E0),
+                            focusedTextColor = Color.Black,
+                            unfocusedTextColor = Color.Black,
+                            cursorColor = Color(0xFF00E676)
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
 
                 // Quick amount buttons
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     val quickAmounts = listOf(
                         maxAmount / 2,
@@ -309,44 +363,99 @@ fun PaymentDialog(
                     quickAmounts.forEach { quickAmount ->
                         OutlinedButton(
                             onClick = { amount = "%.2f".format(quickAmount) },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = Color(0xFF00C853)
+                            ),
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                Color(0xFF00C853)
+                            )
                         ) {
                             Text(
-                                text = if (quickAmount == maxAmount) "Full amount" else "Half",
-                                fontSize = 12.sp
+                                text = if (quickAmount == maxAmount)
+                                    stringResource(R.string.full_amount) 
+                                else
+                                    stringResource(R.string.half), 
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium
                             )
                         }
                     }
                 }
 
                 // Note input
-                OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it },
-                    label = { Text("Note (optional)") },
-                    placeholder = { Text("Add a note...") },
-                    modifier = Modifier.fillMaxWidth(),
-                    maxLines = 2
-                )
+                Column {
+                    Text(
+                        text = stringResource(R.string.note_optional), 
+                        color = Color.Black,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                    OutlinedTextField(
+                        value = note,
+                        onValueChange = {
+                            if (it.length < 60)
+                                note = it
+                        },
+                        placeholder = {
+                            Text(
+                                stringResource(R.string.note_placeholder), 
+                                color = Color.Gray
+                            )
+                        },
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = Color(0xFFF5F5F5),
+                            unfocusedContainerColor = Color(0xFFF5F5F5),
+                            focusedBorderColor = Color(0xFF00E676),
+                            unfocusedBorderColor = Color(0xFFE0E0E0),
+                            focusedTextColor = Color.Black,
+                            unfocusedTextColor = Color.Black,
+                            cursorColor = Color(0xFF00E676)
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                        maxLines = 2
+                    )
+                }
             }
         },
         confirmButton = {
             Button(
                 onClick = {
                     val amountValue = amount.toDoubleOrNull() ?: 0.0
+                    Log.d("SettleUpDialog", amountValue.toString())
+                    Log.d("SettleUpDialog", maxAmount.toString())
                     if (amountValue > 0 && amountValue <= maxAmount) {
                         onConfirm(amountValue, note)
                     } else {
                         showError = true
                     }
-                }
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF00E676),
+                    contentColor = Color.Black
+                ),
+                modifier = Modifier.height(48.dp)
             ) {
-                Text("Record payment")
+                Text(
+                    stringResource(R.string.record_payment), 
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp
+                )
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel")
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.height(48.dp)
+            ) {
+                Text(
+                    stringResource(R.string.cancel), 
+                    color = Color(0xFF4B9965),
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 15.sp
+                )
             }
         }
     )
