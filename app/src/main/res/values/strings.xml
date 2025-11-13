@@ -33,4 +33,10 @@
 
     <string name="content_desc_person_icon">person icon</string>
     <string name="content_desc_email_icon">email icon</string>
+<!--    Activity Screen-->
+    <string name="empty_activites_text">Your recent actions will appear here.</string>
+    <string name="empty_activites_title_text">No activities yet</string>
+    <string name="today_activites_text">Today</string>
+    <string name="yesterday_activites_text">Yesterday</string>
+
 </resources>

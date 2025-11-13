@@ -1,5 +1,4 @@
-package com.code4galaxy.splitvise.presentation.viewmodel
-
+package com.code4galaxy.splitvise.presentation.view.state
 
 import com.code4galaxy.splitvise.domain.Expense
 

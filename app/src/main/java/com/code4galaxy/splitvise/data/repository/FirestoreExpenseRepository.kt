@@ -1,6 +1,6 @@
 package com.code4galaxy.splitvise.data.repository
 
-import android.util.Log
+import com.code4galaxy.splitvise.data.datamodel.Activities
 import com.code4galaxy.splitvise.data.datamodel.ExpenseDto
 import com.code4galaxy.splitvise.data.datamodel.ParticipantShareDto
 import com.code4galaxy.splitvise.data.mapper.toDomain
@@ -9,6 +9,7 @@ import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.repository.ExpenseRepository
 import com.code4galaxy.splitvise.domain.usecase.UserPreferencesManager
+import com.code4galaxy.splitvise.presentation.view.navigation.RootRoute
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
@@ -63,9 +64,7 @@ class FirestoreExpenseRepository @Inject constructor(
     override suspend fun addExpense(groupId: String, expense: Expense): ResultWrapper<Unit> {
         return try {
             val dto = expense.toDto()
-            var user: String
             val docRef = expensesCollection(groupId).document()
-            Log.d("expenses repository",docRef.toString())
             dto.expenseId = docRef.id
             if (dto.date == null) dto.date = System.currentTimeMillis()
             // ensure shares list built from UID-based splitAmong
@@ -102,17 +101,26 @@ class FirestoreExpenseRepository @Inject constructor(
         ResultWrapper.Loading
         userPrefs.getCurrency().first() {
             try {
-                val activity = hashMapOf(
-                    "type" to "ADD_EXPENSE",
-                    "message" to "You added expense in '${expenseDto.title}' of  ${it} ${expenseDto.amount}",
-                    "userId" to (expenseDto.paidBy ?: ""),
-                    "groupId" to groupName,
-                    "createdAt" to System.currentTimeMillis()
+//                val activity = hashMapOf(
+//                    "type" to "ADD_EXPENSE",
+//                    "message" to "You added expense in '${expenseDto.title}' of  ${it} ${expenseDto.amount}",
+//                    "userId" to (expenseDto.paidBy ?: ""),
+//                    "groupId" to groupName,
+//                    "createdAt" to System.currentTimeMillis()
+//                )
+
+                val activity = Activities(
+                    type = "ADD_EXPENSE",
+                    message = "You added expense in '${expenseDto.title}' of  ${it} ${expenseDto.amount}",
+                    userId = expenseDto.paidBy?:"NONE",
+                    groupId = groupName?:"NONE",
+                    createdAt = System.currentTimeMillis()
                 )
+                activityRepo.addActivity(expenseDto.paidBy?:"NONE",activity)
                 // collect can't be used because it can't be suspended
-                firestore.collection("activities")
-                    .add(activity)
-                    .await()
+//                firestore.collection("activities")
+//                    .add(activity)
+//                    .await()
                 ResultWrapper.Success(Unit)
                 return@first true
             } catch (e: Exception) {

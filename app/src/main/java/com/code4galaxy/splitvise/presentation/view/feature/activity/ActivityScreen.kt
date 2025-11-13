@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -88,6 +89,8 @@ fun ActivityItemCard(item: ActivityItem) {
                     .align(Alignment.CenterVertically)
             ) {
                 Text(
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                     text = item.title,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 16.sp
@@ -166,14 +169,14 @@ fun ActivityScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        text = "No activities yet",
+                        text = "${R.string.empty_activites_title_text}",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color.Gray
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Your recent actions will appear here.",
+                        text = "${R.string.empty_activites_text}",
                         fontSize = 14.sp,
                         color = Color.LightGray
                     )
@@ -270,7 +273,7 @@ fun ActivityScreen(
                         )
 
                         else -> ActivityItem(
-                            icon = R.drawable.outline_note_stack_24,
+                            icon = R.drawable.outline_contract_24,
                             title = activity.message,
                             subtitle = "",
                             amount = "",
@@ -280,7 +283,7 @@ fun ActivityScreen(
                                 )
                             ),
                             amountColor = Color.Gray,
-                            iconBgColor = Color.LightGray
+                            iconBgColor = Color.Blue
                         )
                     }
                     ActivityItemCard(item)
@@ -312,42 +315,6 @@ fun getDateGroup(timestamp: Long): String {
 private fun ActivityItemCardPrev() {
     // Sample data: A list of activities
     val sampleActivities = listOf(
-        ActivityItem(
-            icon = R.drawable.ic_wallet,
-            title = "Bought groceries",
-            subtitle = "Group: Family",
-            amount = "$50",
-            time = "12:30 PM",
-            amountColor = Color(0xFFD93025),
-            iconBgColor = Color(0xFFD75348)
-        ),
-        ActivityItem(
-            icon = R.drawable.outline_contract_24,
-            title = "Settled up with John",
-            subtitle = "",
-            amount = "$100",
-            time = "1:15 PM",
-            amountColor = Color(0xFF00A86B),
-            iconBgColor = Color(0xFF00A86B)
-        ),
-        ActivityItem(
-            icon = R.drawable.outline_person_add_24,
-            title = "John added to the group",
-            subtitle = "",
-            amount = "",
-            time = "2:00 PM",
-            amountColor = Color.Gray,
-            iconBgColor = Color(0xFFB74BFF)
-        ),
-        ActivityItem(
-            icon = R.drawable.outline_supervised_user_circle_24,
-            title = "New group created",
-            subtitle = "",
-            amount = "",
-            time = "3:45 PM",
-            amountColor = Color.Gray,
-            iconBgColor = Color(0xFF6C63FF)
-        ),
         ActivityItem(
             icon = R.drawable.group_deleted,
             title = "Group deleted",
