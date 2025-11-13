@@ -21,16 +21,15 @@ class FirestoreActivityRepository @Inject constructor(
     private val firestore: FirebaseFirestore
 ) : ActivityRepository {
 
+    private fun activityCollection() = firestore.collection("activities")
 
     override suspend fun addActivity(userId: String, activity: Activities): ResultWrapper<Unit> {
         return try {
-            val ref = firestore.collection("activities").document()
+            val ref = activityCollection().document()
             val newActivity = activity.copy(activityId = ref.id)
             ref.set(newActivity).await()
-            Log.d("FirestoreActivityRepo", "Activity added for user: $userId")
             ResultWrapper.Success(Unit)
         } catch (e: Exception) {
-            Log.e("FirestoreActivityRepo", "Error adding activity", e)
             ResultWrapper.Error(e)
         }
     }
@@ -38,9 +37,9 @@ class FirestoreActivityRepository @Inject constructor(
     override suspend fun observeUserActivities(userId: String): Flow<ResultWrapper<List<Activities>>> = callbackFlow {
         trySend(ResultWrapper.Loading)
 
-        val listener = firestore.collection("activities")
+        val listener = activityCollection()
             .whereEqualTo("userId", userId)
-            .orderBy("createdAt", Query.Direction.DESCENDING) // 👈 new to old
+            .orderBy("createdAt", Query.Direction.DESCENDING) // new to old
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     trySend(ResultWrapper.Error(error))
@@ -60,7 +59,7 @@ class FirestoreActivityRepository @Inject constructor(
     fun observeGroupActivities(groupId: String): Flow<ResultWrapper<List<Activities>>> = callbackFlow {
         trySend(ResultWrapper.Loading)
 
-        val listener = firestore.collection("activities")
+        val listener = activityCollection()
             .whereEqualTo("groupId", groupId)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
