@@ -14,6 +14,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.language.LocaleUtils
 import com.code4galaxy.splitvise.presentation.view.navigation.SplitBuddyNavHost
 import com.code4galaxy.splitvise.presentation.view.theme.SplitViseTheme
 import com.code4galaxy.splitvise.presentation.viewmodel.ThemeViewModel
+import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -47,6 +48,14 @@ class MainActivity : ComponentActivity() {
             SplitViseTheme (darkTheme = dark){
 
                 SplitBuddyNavHost()
+            }
+        }
+    }
+
+    fun getFCM(){
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (task.isSuccessful){
+                val token = task.getResult()
             }
         }
     }

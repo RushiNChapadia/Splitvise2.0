@@ -115,6 +115,7 @@ fun GetStartedScreen(
 @Composable
 fun FeatureButton(icon: Int, text: String) {
     OutlinedButton(
+        enabled = false,
         onClick = {},
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier

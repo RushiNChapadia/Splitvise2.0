@@ -75,4 +75,10 @@ class FirestoreUserRepository @Inject constructor(
         ResultWrapper.Error(e)
     }
 
+    suspend fun saveUserToken(userId: String, token: String) {
+        firestore.collection("users")
+            .document(userId)
+            .update("fcmToken", token)
+            .await()
+    }
 }

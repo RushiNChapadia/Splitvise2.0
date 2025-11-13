@@ -11,6 +11,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.code4galaxy.splitvise.presentation.view.navigation.RootRoute
 import com.code4galaxy.splitvise.presentation.viewmodel.OnboardingViewModel
 import kotlinx.coroutines.launch
 
@@ -63,7 +64,9 @@ fun OnboardingPagerScreen(
                     },
                     onSkipClick = {
                         viewModel.completeOnboarding()
-                        onFinish()
+                        navController.navigate(RootRoute.Auth.route) {
+                            popUpTo(RootRoute.Splash.route) { inclusive = true }
+                        }
                     }
                 )
 
@@ -81,7 +84,9 @@ fun OnboardingPagerScreen(
                 "get_started" -> GetStartedScreen(
                      onGetStartedClick = {
                         viewModel.completeOnboarding()
-                        onFinish()
+                         navController.navigate(RootRoute.Auth.route) {
+                             popUpTo(RootRoute.Splash.route) { inclusive = true }
+                         }
                     },
 
                 )

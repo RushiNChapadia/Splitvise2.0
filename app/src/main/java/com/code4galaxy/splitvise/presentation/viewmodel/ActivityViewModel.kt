@@ -26,9 +26,6 @@ class ActivityViewModel @Inject constructor(
           when (intent) {
                is ActivityIntent.LoadActivities -> observeUserActivities(intent.userId)
                is ActivityIntent.AddExpense -> addExpense(intent.userId, intent.expense)
-              is ActivityIntent.AddFriend -> TODO()
-              is ActivityIntent.CreateGroup -> TODO()
-              is ActivityIntent.SettleUp -> TODO()
           }
      }
 
