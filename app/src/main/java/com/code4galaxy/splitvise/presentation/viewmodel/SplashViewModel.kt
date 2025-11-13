@@ -20,9 +20,13 @@ class SplashViewModel @Inject constructor(
 
     private val _isUserLoggedIn = MutableStateFlow<Boolean?>(null)
     val isUserLoggedIn: StateFlow<Boolean?> = _isUserLoggedIn
+    private val _isOnboardingCompleted = MutableStateFlow<Boolean?>(null)
+    val isOnboardingCompleted: StateFlow<Boolean?> = _isOnboardingCompleted
+
 
     init {
         checkUserSession()
+        checkOnboarding()
     }
 
     private fun checkUserSession() {
@@ -31,6 +35,12 @@ class SplashViewModel @Inject constructor(
             val datastoreLoggedIn = userPrefs.isLoggedIn().first()
 
             _isUserLoggedIn.value = firebaseUser != null && datastoreLoggedIn
+        }
+    }
+
+    private fun checkOnboarding() {
+        viewModelScope.launch {
+            _isOnboardingCompleted.value = userPrefs.isOnboardingCompleted().first()
         }
     }
 }

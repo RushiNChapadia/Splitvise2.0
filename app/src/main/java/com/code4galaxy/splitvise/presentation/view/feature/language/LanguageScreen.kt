@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.feature.language
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -16,19 +17,35 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.code4galaxy.splitvise.data.local.PreferencesHelper
+
 
 val suggestedLanguages = listOf("English (US)", "Español")
-val allLanguages = listOf("Deutsch", "Français", "Italiano", "Português")
+val allLanguages = listOf(
+    "Deutsch",
+    "Français",
+    "Italiano",
+    "Português",
+    "हिन्दी (Hindi)",
+    "తెలుగు (Telugu)",
+    "தமிழ் (Tamil)"
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LanguageScreen(modifier: Modifier = Modifier) {
+fun LanguageScreen(
+    onBack: () -> Unit = {}
+) {
+    val context = LocalContext.current
+    val prefs = remember { PreferencesHelper(context) }
     var searchQuery by remember { mutableStateOf("") }
-    var selectedLanguage by remember { mutableStateOf("English (US)") }
+    var selectedLanguage by remember { mutableStateOf(prefs.getLanguage()) }
+    val filteredSuggested = suggestedLanguages.filter { it.contains(searchQuery, ignoreCase = true) }
+    val filteredAll = allLanguages.filter { it.contains(searchQuery, ignoreCase = true) }
 
     Scaffold(
         topBar = {
@@ -41,7 +58,7 @@ fun LanguageScreen(modifier: Modifier = Modifier) {
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { /* Handle back navigation */ }) {
+                    IconButton(onClick = { onBack() }) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
                             contentDescription = "Back"
@@ -53,30 +70,10 @@ fun LanguageScreen(modifier: Modifier = Modifier) {
                 )
             )
         },
-        bottomBar = {
-            Button(
-                onClick = { /* Handling back button */ },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-                    .height(56.dp),
-                shape = RoundedCornerShape(28.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF00D66F)
-                )
-            ) {
-                Text(
-                    text = "Save",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.Black
-                )
-            }
-        },
         containerColor = Color(0xFFF5F5F5)
     ) { paddingValues ->
         LazyColumn(
-            modifier = modifier
+            modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
                 .padding(horizontal = 16.dp)
@@ -84,7 +81,7 @@ fun LanguageScreen(modifier: Modifier = Modifier) {
             item {
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Search bar
+
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
@@ -115,18 +112,18 @@ fun LanguageScreen(modifier: Modifier = Modifier) {
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Suggested languages header
-                Text(
-                    text = "SUGGESTED LANGUAGES",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color.Gray,
-                    modifier = Modifier.padding(bottom = 12.dp)
-                )
+                if (filteredSuggested.isNotEmpty()) {
+                    Text(
+                        text = "SUGGESTED LANGUAGES",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.Gray,
+                        modifier = Modifier.padding(bottom = 12.dp)
+                    )
+                }
             }
 
-            // Suggested languages list
-            items(suggestedLanguages) { language ->
+            items(filteredSuggested) { language ->
                 LanguageCard(
                     languageName = language,
                     isSelected = selectedLanguage == language,
@@ -138,18 +135,18 @@ fun LanguageScreen(modifier: Modifier = Modifier) {
             item {
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // All languages header
-                Text(
-                    text = "ALL LANGUAGES",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color.Gray,
-                    modifier = Modifier.padding(bottom = 12.dp)
-                )
+                if (filteredAll.isNotEmpty()) {
+                    Text(
+                        text = "ALL LANGUAGES",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.Gray,
+                        modifier = Modifier.padding(bottom = 12.dp)
+                    )
+                }
             }
 
-            // All languages list
-            items(allLanguages) { language ->
+            items(filteredAll) { language ->
                 LanguageCard(
                     languageName = language,
                     isSelected = selectedLanguage == language,
@@ -159,7 +156,30 @@ fun LanguageScreen(modifier: Modifier = Modifier) {
             }
 
             item {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(32.dp))
+                Button(
+                    onClick = {
+                        prefs.saveLanguage(selectedLanguage)
+                        Toast.makeText(context, "Language saved: $selectedLanguage", Toast.LENGTH_SHORT).show()
+                        onBack()
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .padding(bottom = 20.dp),
+                    shape = RoundedCornerShape(28.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF00D66F)
+                    )
+                ) {
+                    Text(
+                        text = "Save",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.Black
+                    )
+                }
+                Spacer(modifier = Modifier.height(20.dp))
             }
         }
     }
@@ -172,7 +192,6 @@ fun LanguageCard(
     onSelect: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Extract first two letters and make them uppercase
     val languageCode = languageName.take(2).uppercase()
 
     Card(
@@ -183,9 +202,7 @@ fun LanguageCard(
         colors = CardDefaults.cardColors(
             containerColor = Color.White
         ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 0.dp
-        )
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
@@ -193,7 +210,7 @@ fun LanguageCard(
                 .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Language code circle
+
             Box(
                 modifier = Modifier
                     .size(48.dp)
@@ -211,7 +228,6 @@ fun LanguageCard(
 
             Spacer(modifier = Modifier.width(16.dp))
 
-            // Language name
             Text(
                 text = languageName,
                 fontSize = 16.sp,
@@ -220,7 +236,7 @@ fun LanguageCard(
                 modifier = Modifier.weight(1f)
             )
 
-            // Radio button
+
             RadioButton(
                 selected = isSelected,
                 onClick = onSelect,
@@ -233,8 +249,3 @@ fun LanguageCard(
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun LanguageScreenPreview() {
-    LanguageScreen()
-}

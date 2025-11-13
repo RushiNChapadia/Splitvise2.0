@@ -11,10 +11,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.code4galaxy.splitvise.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,7 +28,7 @@ fun TermsAndConditionsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Terms & Conditions",
+                        text = stringResource(R.string.terms_and_conditions), 
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.Black
@@ -36,7 +38,7 @@ fun TermsAndConditionsScreen(
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.back), 
                             tint = Color.Black
                         )
                     }
@@ -57,75 +59,75 @@ fun TermsAndConditionsScreen(
         ) {
             // Last Updated Date
             Text(
-                text = "Last Updated: November 11, 2025",
+                text = stringResource(R.string.terms_last_updated), 
                 fontSize = 12.sp,
                 color = Color.Gray
             )
 
             // Introduction
-            SectionTitle(title = "1. Introduction")
+            SectionTitle(title = stringResource(R.string.terms_title_introduction)) 
             SectionContent(
-                content = "Welcome to Splitvise! These Terms and Conditions govern your use of our expense splitting application. By creating an account and using our services, you agree to be bound by these terms."
+                content = stringResource(R.string.terms_content_introduction) 
             )
 
             // User Accounts
-            SectionTitle(title = "2. User Accounts")
+            SectionTitle(title = stringResource(R.string.terms_title_accounts)) 
             SectionContent(
-                content = "You are responsible for maintaining the confidentiality of your account credentials. You must provide accurate and complete information during registration. You agree to notify us immediately of any unauthorized use of your account."
+                content = stringResource(R.string.terms_content_accounts) 
             )
 
             // Expense Splitting Services
-            SectionTitle(title = "3. Expense Splitting Services")
+            SectionTitle(title = stringResource(R.string.terms_title_services)) 
             SectionContent(
-                content = "Splitvise provides a platform for users to track and split expenses with friends and groups. We are not responsible for disputes arising from expense calculations or payment arrangements between users."
+                content = stringResource(R.string.terms_content_services) 
             )
 
             // User Responsibilities
-            SectionTitle(title = "4. User Responsibilities")
+            SectionTitle(title = stringResource(R.string.terms_title_responsibilities)) 
             SectionContent(
-                content = "You agree to use the service only for lawful purposes. You will not misuse the platform to harass, abuse, or harm other users. You are responsible for the accuracy of expense information you enter into the application."
+                content = stringResource(R.string.terms_content_responsibilities) 
             )
 
             // Privacy and Data
-            SectionTitle(title = "5. Privacy and Data")
+            SectionTitle(title = stringResource(R.string.terms_title_privacy)) 
             SectionContent(
-                content = "Your use of Splitvise is also governed by our Privacy Policy. We collect and process your personal information as described in our Privacy Policy. You consent to such processing and warrant that all data provided by you is accurate."
+                content = stringResource(R.string.terms_content_privacy) 
             )
 
             // Payment and Settlements
-            SectionTitle(title = "6. Payment and Settlements")
+            SectionTitle(title = stringResource(R.string.terms_title_payment)) 
             SectionContent(
-                content = "Splitvise is a tracking tool only. We do not process payments or settlements between users. All financial transactions between users are conducted outside of the application and are solely the responsibility of the users involved."
+                content = stringResource(R.string.terms_content_payment) 
             )
 
             // Intellectual Property
-            SectionTitle(title = "7. Intellectual Property")
+            SectionTitle(title = stringResource(R.string.terms_title_ip)) 
             SectionContent(
-                content = "All content, features, and functionality of Splitvise are owned by us and are protected by copyright, trademark, and other intellectual property laws. You may not copy, modify, or distribute any part of our application without permission."
+                content = stringResource(R.string.terms_content_ip) 
             )
 
             // Limitation of Liability
-            SectionTitle(title = "8. Limitation of Liability")
+            SectionTitle(title = stringResource(R.string.terms_title_liability)) 
             SectionContent(
-                content = "Splitvise is provided on an 'as is' and 'as available' basis. We do not guarantee that the service will be uninterrupted or error-free. We are not liable for any damages arising from your use of the application."
+                content = stringResource(R.string.terms_content_liability) 
             )
 
             // Termination
-            SectionTitle(title = "9. Termination")
+            SectionTitle(title = stringResource(R.string.terms_title_termination)) 
             SectionContent(
-                content = "We reserve the right to terminate or suspend your account at any time for violation of these terms. You may also delete your account at any time through the application settings."
+                content = stringResource(R.string.terms_content_termination) 
             )
 
             // Changes to Terms
-            SectionTitle(title = "10. Changes to Terms")
+            SectionTitle(title = stringResource(R.string.terms_title_changes)) 
             SectionContent(
-                content = "We may modify these Terms and Conditions at any time. We will notify users of significant changes through the application or via email. Continued use of the service after changes constitutes acceptance of the new terms."
+                content = stringResource(R.string.terms_content_changes) 
             )
 
             // Contact Information
-            SectionTitle(title = "11. Contact Information")
+            SectionTitle(title = stringResource(R.string.terms_title_contact)) 
             SectionContent(
-                content = "If you have any questions about these Terms and Conditions, please contact us at support@splitvise.com or through the Help section in the application."
+                content = stringResource(R.string.terms_content_contact) 
             )
 
             // Accept Button
@@ -141,7 +143,7 @@ fun TermsAndConditionsScreen(
                 )
             ) {
                 Text(
-                    text = "I Understand",
+                    text = stringResource(R.string.i_understand), 
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )

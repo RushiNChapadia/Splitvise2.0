@@ -1,5 +1,9 @@
 package com.code4galaxy.splitvise.presentation.view.feature.support
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,7 +42,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -54,6 +58,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -74,10 +79,23 @@ fun HelpSupportScreen(
     val state by viewModel.state.collectAsState()
     var userMessage by remember { mutableStateOf("") }
     val coroutineScope = rememberCoroutineScope()
+    val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
+
+    val context = LocalContext.current
+    val supportPhone = "+1-111-555-7777"           // <-- put your number here
+    val supportEmail = "support@splitbuddy.com"
 
     // 🔹 Load predefined question options from Firebase once
     LaunchedEffect(Unit) {
         viewModel.onEvent(ChatEvent.LoadQuestions)
+    }
+
+    // Show error once
+    LaunchedEffect(state.error) {
+        state.error?.let { msg ->
+            snackbarHostState.showSnackbar(message = msg)
+            viewModel.onEvent(ChatEvent.ClearError)
+        }
     }
 
     Scaffold(
@@ -93,6 +111,7 @@ fun HelpSupportScreen(
             )
         },
         containerColor = Color.White,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
             Row(
                 modifier = Modifier
@@ -200,7 +219,21 @@ fun HelpSupportScreen(
                         Text("Still need help?", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                         Text("Talk to a real person.", color = Color.Gray, fontSize = 14.sp)
                         Button(
-                            onClick = { },
+                            onClick = {
+                                // Open email chooser
+                                val intent = Intent(Intent.ACTION_SENDTO).apply {
+                                    data = Uri.parse("mailto:") // important: ensures only email apps handle it
+                                    putExtra(Intent.EXTRA_EMAIL, arrayOf(supportEmail))
+                                    putExtra(Intent.EXTRA_SUBJECT, "SplitBuddy Support")
+                                    // You can also prefill body:
+                                    // putExtra(Intent.EXTRA_TEXT, "Hi SplitBuddy team, …")
+                                }
+                                try {
+                                    context.startActivity(Intent.createChooser(intent, "Contact support"))
+                                } catch (_: ActivityNotFoundException) {
+                                    Toast.makeText(context, "No email app found", Toast.LENGTH_SHORT).show()
+                                }
+                            },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color.White,
                                 contentColor = Color.Black
@@ -213,7 +246,17 @@ fun HelpSupportScreen(
                             Text("Email Support", fontWeight = FontWeight.Medium)
                         }
                         Button(
-                            onClick = { },
+                            onClick = {
+                                // Open dial pad with number filled in
+                                val intent = Intent(Intent.ACTION_DIAL).apply {
+                                    data = Uri.parse("tel:${supportPhone.replace(" ", "")}")
+                                }
+                                try {
+                                    context.startActivity(intent)
+                                } catch (_: ActivityNotFoundException) {
+                                    Toast.makeText(context, "No dialer app found", Toast.LENGTH_SHORT).show()
+                                }
+                            },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color.White,
                                 contentColor = Color.Black
@@ -247,12 +290,6 @@ fun HelpSupportScreen(
         LaunchedEffect(error) {
             // Reset error after showing
             viewModel.onEvent(ChatEvent.LoadQuestions)
-        }
-        Snackbar(
-            modifier = Modifier.padding(16.dp),
-            containerColor = Color.Red.copy(alpha = 0.8f)
-        ) {
-            Text(error, color = Color.White)
         }
     }
 }
