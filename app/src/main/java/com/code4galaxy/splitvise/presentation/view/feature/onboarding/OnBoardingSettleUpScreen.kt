@@ -46,11 +46,12 @@ fun OnBoardingSettleUpScreen(
             modifier = Modifier
                 .fillMaxWidth(0.9f)
                 .aspectRatio(1.4f)
-                .clip(RoundedCornerShape(24.dp))
                 .shadow(
                     elevation = 12.dp,
-                    shape = RoundedCornerShape(24.dp)
+                    shape = RoundedCornerShape(24.dp),
+                    clip = false
                 )
+                .clip(RoundedCornerShape(24.dp))
                 .constrainAs(image) {
                     top.linkTo(parent.top, margin = 100.dp)
                     centerHorizontallyTo(parent)
