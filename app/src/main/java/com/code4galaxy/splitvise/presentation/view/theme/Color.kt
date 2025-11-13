@@ -31,3 +31,5 @@ val BackgroundLight = Color(0xFFF5F5F5)
 
 val PurpleIcon = Color(0xFF9575CD)
 val DarkGrayIcon = Color(0xFF455A64)
+
+val TransparentGray = Color(0xFFF5F5F5)
