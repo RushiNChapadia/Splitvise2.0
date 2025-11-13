@@ -4,11 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.*
+import com.code4galaxy.splitvise.R
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +24,7 @@ import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiState
 import com.code4galaxy.splitvise.presentation.view.theme.Teal
 import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseViewModel
 import com.google.firebase.auth.FirebaseAuth
+import androidx.compose.ui.res.stringResource
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -52,12 +53,19 @@ fun GroupDetailsScreen(
                     IconButton(onBack) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.back),
                             tint = Color.White
                         )
                     }
                 },
-                title = {},
+                title = {
+                    Text(
+                        text = groupName,
+                        color = Color.White,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Teal)
             )
         },
@@ -68,7 +76,7 @@ fun GroupDetailsScreen(
             ) {
                 Icon(
                     Icons.Default.ReceiptLong,
-                    contentDescription = "Add Expense",
+                    contentDescription = stringResource(R.string.add_expense),
                     tint = Color.White
                 )
             }
@@ -105,67 +113,23 @@ fun GroupDetailsContent(
             .fillMaxSize()
             .background(Color(0xFFF7FAFA))
     ) {
-        // ===== Header =====
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Teal)
-                .padding(horizontal = 16.dp, vertical = 18.dp)
-        ) {
-            Column {
+        if (grouped.isEmpty() || grouped.all { it.value.isEmpty() }) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(32.dp),
+                contentAlignment = Alignment.Center
+            ) {
                 Text(
-                    text = groupName,
-                    color = Color.White,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold
+                    text = stringResource(R.string.add_expense_to_start),
+                    color = Color.Gray,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Light
                 )
 
-//                Spacer(modifier = Modifier.height(4.dp))
-
-//                // Sum positives (they owe you) and negatives (you owe them)
-//                val youAreOwed = remember(memberBalances) {
-//                    memberBalances.filter { it.amount > 0.0 }.sumOf { it.amount }
-//                }
-//                val youOwe = remember(memberBalances) {
-//                    memberBalances.filter { it.amount < 0.0 }.sumOf { -it.amount }
-//                }
-//
-//                when {
-//                    youAreOwed > 0.0 -> Text(
-//                        text = "You are owed $${"%.2f".format(youAreOwed)}",
-//                        color = Color(0xFFC8E6C9),
-//                        fontSize = 16.sp,
-//                        fontWeight = FontWeight.SemiBold
-//                    )
-//                    youOwe > 0.0 -> Text(
-//                        text = "You owe $${"%.2f".format(youOwe)}",
-//                        color = Color(0xFFFFF59D),
-//                        fontSize = 16.sp,
-//                        fontWeight = FontWeight.SemiBold
-//                    )
-//                    else -> Text(
-//                        text = "All settled up!",
-//                        color = Color.White,
-//                        fontSize = 16.sp,
-//                        fontWeight = FontWeight.SemiBold
-//                    )
-//                }
             }
-        }
-
-        // ===== Tabs row =====
-//        Row(
-//            modifier = Modifier
-//                .fillMaxWidth()
-//                .padding(horizontal = 16.dp, vertical = 12.dp),
-//            horizontalArrangement = Arrangement.spacedBy(8.dp),
-//            verticalAlignment = Alignment.CenterVertically
-//        ) {
-////            SummaryTab(text = "Settle up", isPrimary = true)
-////            SummaryTab(text = "Balances")
-//        }
-
-        // ===== Expenses grouped by month =====
+        } else {
+        //Expenses grouped by month
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -192,34 +156,11 @@ fun GroupDetailsContent(
                     )
                 }
             }
-        }
+        }}
     }
 }
 
-//@Composable
-//fun SummaryTab(text: String, isPrimary: Boolean = false) {
-//    Surface(
-//        shape = RoundedCornerShape(20.dp),
-//        color = if (isPrimary) Color(0xFFFF7043) else Color.White,
-//        shadowElevation = if (isPrimary) 4.dp else 1.dp,
-//        tonalElevation = 0.dp,
-//        modifier = Modifier.height(34.dp)
-//    ) {
-//        Box(
-//            modifier = Modifier
-//                .padding(horizontal = 14.dp)
-//                .fillMaxHeight(),
-//            contentAlignment = Alignment.Center
-//        ) {
-//            Text(
-//                text = text,
-//                color = if (isPrimary) Color.White else Color.DarkGray,
-//                fontSize = 13.sp,
-//                fontWeight = if (isPrimary) FontWeight.SemiBold else FontWeight.Medium
-//            )
-//        }
-//    }
-//}
+
 
 @Composable
 fun ExpenseItemRow(
@@ -260,19 +201,20 @@ fun ExpenseItemRow(
 
     val (label, labelColor, valueText) = when {
         youBorrowed > 0.0 -> Triple(
-            "you borrowed",
+            stringResource(R.string.you_borrowed),
             Color(0xFFD35400),
             "$${"%.2f".format(youBorrowed)}"
         )
         youLent > 0.0 -> Triple(
-            "you lent",
+            stringResource(R.string.you_lent),
             Color(0xFF2E7D32),
             "$${"%.2f".format(youLent)}"
         )
         else -> Triple("", Color.Gray, "")
     }
 
-    val payerName = if (payerIsYou) "You" else userMap[payerId]?.name ?: "Unknown"
+    val payerName = if (payerIsYou) "You" else userMap[payerId]?.name ?: stringResource(R.string.unknown_user)
+
 
     val paidByText = if (payerIsYou)
         "You paid $${"%.2f".format(expense.amount)}"
