@@ -33,4 +33,19 @@
 
     <string name="content_desc_person_icon">person icon</string>
     <string name="content_desc_email_icon">email icon</string>
+
+
+    <string name="back">Back</string>
+    <string name="add_expense">Add Expense</string>
+    <string name="add_expense_to_start">Add an expense to start</string>
+
+    <!-- Expense Item Row -->
+    <string name="you_paid">You paid $%1$.2f</string>
+    <string name="user_paid">%1$s paid $%2$.2f</string>
+    <string name="you_borrowed">you borrowed</string>
+    <string name="you_lent">you lent</string>
+    <string name="unknown_user">Unknown</string>
+
+    <!-- Months & Labels -->
+    <string name="month_label">%1$s</string>
 </resources>

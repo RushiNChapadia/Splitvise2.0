@@ -63,8 +63,6 @@ fun AddExpenseScreen(
     }
 
     // Date picker
-//    val datePickerState = rememberDatePickerState()
-//    val showDatePicker = remember { mutableStateOf(false) }
     val datePickerState = rememberDatePickerState(
         initialSelectedDateMillis = System.currentTimeMillis(),
         selectableDates = object : SelectableDates {
@@ -96,7 +94,7 @@ fun AddExpenseScreen(
         )
     }
 
-    // UI-only wrapper to track selection without mutating UserDto
+
     data class SelectableUser(val user: UserDto, val isSelected: Boolean)
 
     // People list state: You + members (exclude duplicate You)
@@ -111,7 +109,7 @@ fun AddExpenseScreen(
         )
     }
 
-    // ---------- Helpers to ensure we always save UIDs ----------
+    // Helpers to ensure we always save UIDs
     fun buildAliasMap(members: List<UserDto>): Map<String, String> {
         val m = mutableMapOf<String, String>()
         members.forEach { u ->
@@ -127,7 +125,7 @@ fun AddExpenseScreen(
                 m[it.trim().lowercase()] = uid
             }
         }
-        // also map "you" and the current user's display name → current UID
+        //  map "you" and the current user's display name → current UID
         m["you"] = currentUserId
         if (currentUserName.isNotBlank()) m[currentUserName.trim().lowercase()] = currentUserId
         return m
@@ -175,7 +173,6 @@ fun AddExpenseScreen(
         OutlinedTextField(
             value = expenseTitle.value,
             onValueChange = {
-//                expenseTitle.value = it
                 if (it.matches(Regex("^[a-zA-Z0-9 ]{0,25}$"))) {
                     expenseTitle.value = it
                 } else {
@@ -217,12 +214,12 @@ fun AddExpenseScreen(
                     onValueChange = { input ->
                         // Only digits with optional single decimal and up to 2 places
                         if (input.isEmpty() || input.matches(Regex("^\\d*\\.?\\d{0,2}\$"))) {
-//                            amount.value = input
+
                             val value = input.toDoubleOrNull()
-                            if (value == null || value <= 10000) {
+                            if (value == null || value <= 100000) {
                                 amount.value = input
                             } else {
-                                Toast.makeText(context, "Maximum allowed amount is 10,000", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, "Maximum allowed amount is 10,0000", Toast.LENGTH_LONG).show()
                             }
                         }
                     },
@@ -281,7 +278,7 @@ fun AddExpenseScreen(
                         expanded = expandedDropDown.value,
                         onDismissRequest = { expandedDropDown.value = false }
                     ) {
-                        // Members (your loadMembers already renames current user to "You")
+                        // Members
                         members.forEach { item ->
                             DropdownMenuItem(
                                 text = { Text(item.name.ifBlank { item.email.substringBefore("@") }) },
@@ -421,7 +418,7 @@ fun AddExpenseScreen(
                     System.currentTimeMillis()
                 }
 
-                // ---------- Normalize to UIDs before saving ----------
+                // Normalize to UIDs before saving
                 val alias = buildAliasMap(members)
 
                 val normalizedPeople = selectedPeopleRaw
