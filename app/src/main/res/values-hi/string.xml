@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">स्प्लिटवाइज</string>
+    <string name="fill_name_email">कृपया नाम और ईमेल भरें</string>
+    <string name="add_a_friend">एक दोस्त जोड़ें</string>
+    <string name="import_from_contacts">संपर्कों से आयात करें</string>
+    <string name="full_name">पूरा नाम</string>
+    <string name="full_name_placeholder">जैसे: जेन डो</string>
+    <string name="email_address">ईमेल पता</string>
+    <string name="email_placeholder">jane.doe@example.com</string>
+    <string name="phone_number_optional">फ़ोन नंबर (वैकल्पिक)</string>
+    <string name="phone_placeholder">+1 (555) 123-4567</string>
+    <string name="save_friend">दोस्त सहेजें</string>
+    <string name="profile_and_settings"><![CDATA[प्रोफ़ाइल और सेटिंग्स]]></string>
+    <string name="chat_support">चैट सपोर्ट</string>
+    <string name="signup_get_started">शुरू करें</string>
+    <string name="signup_description">अपने दोस्तों के साथ खर्च विभाजित करना शुरू करने के लिए एक खाता बनाएं।</string>
+    <string name="signup_full_name_label">पूरा नाम</string>
+    <string name="signup_full_name_placeholder">अपना पूरा नाम दर्ज करें</string>
+    <string name="signup_email_label">ईमेल</string>
+    <string name="signup_email_placeholder">अपना ईमेल दर्ज करें</string>
+    <string name="signup_password_label">पासवर्ड</string>
+    <string name="signup_password_placeholder">अपना पासवर्ड दर्ज करें</string>
+    <string name="signup_confirm_password_label">पासवर्ड की पुष्टि करें</string>
+    <string name="signup_confirm_password_placeholder">अपना पासवर्ड पुष्टि करें</string>
+    <string name="signup_button_text">खाता बनाएं</string>
+    <string name="signup_already_have_account">पहले से खाता है?</string>
+    <string name="signup_login_link">लॉगिन</string>
+    <string name="signup_terms_prefix">साइन अप करके आप हमारी शर्तों और नीतियों से सहमत होते हैं </string>
+    <string name="signup_terms_link">शर्तें और नियम</string>
+
+    <string name="signup_success_toast">पंजीकरण सफल!</string>
+    <string name="signup_error_fill_fields">कृपया सभी फ़ील्ड सही ढंग से भरें</string>
+
+    <string name="content_desc_person_icon">व्यक्ति आइकन</string>
+    <string name="content_desc_email_icon">ईमेल आइकन</string>
+
+    <!--Settle Up Screen-->
+    <string name="all_settled_up">सभी निपटाए गए! 🎉</string>
+    <string name="you_owe">आपका देय</string>
+    <string name="people_owe_you">लोग आपसे पैसे मांगते हैं</string>
+
+    <string name="pay">भुगतान करें</string>
+    <string name="record_payment">भुगतान रिकॉर्ड करें</string>
+    <string name="you_owe_user">आपका देय %1$s</string>
+    <string name="user_owes_you">%1$s आपसे पैसे मांगता है</string>
+
+    <string name="record_payment_to">%1$s को भुगतान रिकॉर्ड करें</string>
+    <string name="record_payment_from">%1$s से भुगतान रिकॉर्ड करें</string>
+    <string name="you_owe_amount">आपका देय %1$s</string>
+    <string name="user_owes_you_amount">%1$s आपसे %2$s मांगता है</string>
+    <string name="amount">राशि</string>
+    <string name="amount_placeholder">0.00</string>
+    <string name="amount_helper_text">राशि $0.01 और %1$s के बीच दर्ज करें</string>
+    <string name="full_amount">पूर्ण राशि</string>
+    <string name="half">आधा</string>
+    <string name="note_optional">टिप्पणी (वैकल्पिक)</string>
+    <string name="note_placeholder">एक नोट जोड़ें...(अधिकतम 60 वर्ण)</string>
+    <string name="cancel">रद्द करें</string>
+
+    <!--Create Group Screen-->
+    <string name="create_group">समूह बनाएं</string>
+    <string name="group_name">समूह का नाम</string>
+    <string name="enter_group_name_placeholder">समूह का नाम दर्ज करें</string>
+    <string name="select_members">सदस्यों का चयन करें</string>
+    <string name="x_selected">%1$d चयनित</string>
+    <string name="no_friends_yet">अभी तक कोई दोस्त नहीं</string>
+    <string name="add_friends_to_include">समूह में शामिल करने के लिए दोस्तों को जोड़ें</string>
+    <string name="add_at_least_one_friend_toast">समूह बनाने के लिए कम से कम एक दोस्त जोड़ें</string>
+
+    <!--Terms and Conditions Screen-->
+    <string name="terms_and_conditions">शर्तें और नियम</string>
+    <string name="terms_last_updated">अंतिम अद्यतन: 11 नवम्बर, 2025</string>
+    <string name="i_understand">मैं समझता हूँ</string>
+
+    <string name="terms_title_introduction">1. परिचय</string>
+    <string name="terms_content_introduction">स्प्लिटवाइज में आपका स्वागत है! ये शर्तें और नियम आपके हमारे खर्च विभाजन ऐप के उपयोग को नियंत्रित करते हैं। खाता बनाकर और हमारी सेवाओं का उपयोग करके, आप इन नियमों से बंधने के लिए सहमत होते हैं।</string>
+
+    <string name="terms_title_accounts">2. उपयोगकर्ता खाते</string>
+    <string name="terms_content_accounts">आप अपने खाते की गोपनीयता बनाए रखने के लिए जिम्मेदार हैं। पंजीकरण के दौरान आपको सही और पूर्ण जानकारी प्रदान करनी होगी। किसी भी अनधिकृत उपयोग की तुरंत सूचना देने के लिए आप सहमत हैं।</string>
+
+    <string name="terms_title_services">3. खर्च विभाजन सेवाएँ</string>
+    <string name="terms_content_services">स्प्लिटवाइज उपयोगकर्ताओं को दोस्तों और समूहों के साथ खर्च ट्रैक और विभाजित करने का प्लेटफ़ॉर्म प्रदान करता है। हम उपयोगकर्ताओं के बीच खर्च की गणना या भुगतान व्यवस्था से उत्पन्न विवादों के लिए जिम्मेदार नहीं हैं।</string>
+
+    <string name="terms_title_responsibilities">4. उपयोगकर्ता जिम्मेदारियां</string>
+    <string name="terms_content_responsibilities">आप सेवा का उपयोग केवल कानूनी उद्देश्यों के लिए करेंगे। आप प्लेटफ़ॉर्म का दुरुपयोग करके किसी अन्य उपयोगकर्ता को परेशान, दुर्व्यवहार या नुकसान नहीं पहुंचाएंगे। आप ऐप में दर्ज खर्च जानकारी की सटीकता के लिए जिम्मेदार हैं।</string>
+
+    <string name="terms_title_privacy">5. गोपनीयता और डेटा</string>
+    <string name="terms_content_privacy">स्प्लिटवाइज का आपका उपयोग हमारी गोपनीयता नीति द्वारा भी नियंत्रित है। हम आपकी व्यक्तिगत जानकारी एकत्र और संसाधित करते हैं। आप इस संसाधन की अनुमति देते हैं और यह सुनिश्चित करते हैं कि प्रदान किया गया डेटा सही है।</string>
+
+    <string name="terms_title_payment">6. भुगतान और निपटान</string>
+    <string name="terms_content_payment">स्प्लिटवाइज केवल एक ट्रैकिंग टूल है। हम उपयोगकर्ताओं के बीच भुगतान या निपटान संसाधित नहीं करते। सभी वित्तीय लेन-देन उपयोगकर्ताओं की जिम्मेदारी है।</string>
+
+    <string name="terms_title_ip">7. बौद्धिक संपदा</string>
+    <string name="terms_content_ip">स्प्लिटवाइज की सभी सामग्री, सुविधाएँ और कार्यक्षमता हमारी संपत्ति हैं और कॉपीराइट, ट्रेडमार्क और अन्य बौद्धिक संपदा कानूनों द्वारा सुरक्षित हैं। बिना अनुमति कोई भी हिस्सा कॉपी, संशोधित या वितरित नहीं कर सकते।</string>
+
+    <string name="terms_title_liability">8. दायित्व की सीमा</string>
+    <string name="terms_content_liability">स्प्लिटवाइज "जैसा है" और "जैसा उपलब्ध है" आधार पर प्रदान किया गया है। हम सेवा के निर्बाध या त्रुटिरहित होने की गारंटी नहीं देते। उपयोग से उत्पन्न किसी भी नुकसान के लिए हम उत्तरदायी नहीं हैं।</string>
+
+    <string name="terms_title_termination">9. समाप्ति</string>
+    <string name="terms_content_termination">हम किसी भी समय आपके खाते को समाप्त या निलंबित करने का अधिकार रखते हैं। आप किसी भी समय ऐप सेटिंग्स के माध्यम से अपना खाता हटा सकते हैं।</string>
+
+    <string name="terms_title_changes">10. नियमों में बदलाव</string>
+    <string name="terms_content_changes">हम किसी भी समय इन शर्तों और नियमों को संशोधित कर सकते हैं। महत्वपूर्ण परिवर्तनों की सूचना हम ऐप या ईमेल के माध्यम से देंगे। परिवर्तनों के बाद सेवा का लगातार उपयोग नई शर्तों को स्वीकार करने के बराबर है।</string>
+
+    <string name="terms_title_contact">11. संपर्क जानकारी</string>
+    <string name="terms_content_contact">यदि आपको इन शर्तों और नियमों के बारे में कोई प्रश्न है, तो कृपया support@splitvise.com पर संपर्क करें या ऐप के हेल्प सेक्शन के माध्यम से।</string>
+
+    <string name="back">वापस</string>
+    <string name="add_expense">खर्च जोड़ें</string>
+    <string name="add_expense_to_start">शुरू करने के लिए खर्च जोड़ें</string>
+
+    <!-- Expense Item Row -->
+    <string name="you_paid">आपने $%1$.2f भुगतान किया</string>
+    <string name="user_paid">%1$s ने $%2$.2f भुगतान किया</string>
+    <string name="you_borrowed">आपने उधार लिया</string>
+    <string name="you_lent">आपने उधार दिया</string>
+    <string name="unknown_user">अज्ञात</string>
+
+    <!-- Months & Labels -->
+    <string name="month_label">%1$s</string>
+
+    <string name="search_language">भाषा खोजें...</string>
+    <!-- Tabs / Navigation -->
+    <string name="tab_groups">समूह</string>
+    <string name="tab_friends">दोस्त</string>
+    <string name="tab_activity">गतिविधि</string>
+    <string name="tab_settle">निपटाएँ</string>
+</resources>

@@ -1,0 +1,128 @@
+<resources>
+    <string name="app_name">SplitVise</string>
+    <string name="fill_name_email">Por favor, completa el nombre y el correo electrónico</string>
+    <string name="add_a_friend">Agregar un amigo</string>
+    <string name="import_from_contacts">Importar desde Contactos</string>
+    <string name="full_name">Nombre completo</string>
+    <string name="full_name_placeholder">Ej. Jane Doe</string>
+    <string name="email_address">Correo electrónico</string>
+    <string name="email_placeholder">jane.doe@ejemplo.com</string>
+    <string name="phone_number_optional">Número de teléfono (opcional)</string>
+    <string name="phone_placeholder">+1 (555) 123-4567</string>
+    <string name="save_friend">Guardar amigo</string>
+    <string name="profile_and_settings"><![CDATA[Perfil y Configuración]]></string>
+    <string name="chat_support">Soporte por chat</string>
+    <string name="signup_get_started">Comencemos</string>
+    <string name="signup_description">Crea una cuenta para empezar a dividir gastos\ncon tus amigos.</string>
+    <string name="signup_full_name_label">Nombre completo</string>
+    <string name="signup_full_name_placeholder">Ingresa tu nombre completo</string>
+    <string name="signup_email_label">Correo electrónico</string>
+    <string name="signup_email_placeholder">Ingresa tu correo electrónico</string>
+    <string name="signup_password_label">Contraseña</string>
+    <string name="signup_password_placeholder">Ingresa tu contraseña</string>
+    <string name="signup_confirm_password_label">Confirmar contraseña</string>
+    <string name="signup_confirm_password_placeholder">Confirma tu contraseña</string>
+    <string name="signup_button_text">Crear cuenta</string>
+    <string name="signup_already_have_account">¿Ya tienes una cuenta?</string>
+    <string name="signup_login_link">Iniciar sesión</string>
+    <string name="signup_terms_prefix">Al registrarte, aceptas nuestros </string>
+    <string name="signup_terms_link">Términos y Condiciones</string>
+
+    <string name="signup_success_toast">¡Registro exitoso!</string>
+    <string name="signup_error_fill_fields">Por favor, completa todos los campos correctamente</string>
+
+    <string name="content_desc_person_icon">icono de persona</string>
+    <string name="content_desc_email_icon">icono de correo electrónico</string>
+
+    <!-- Settle Up Screen -->
+    <string name="all_settled_up">¡Todo saldado! 🎉</string>
+    <string name="you_owe">Debes</string>
+    <string name="people_owe_you">Te deben</string>
+
+    <string name="pay">Pagar</string>
+    <string name="record_payment">Registrar pago</string>
+    <string name="you_owe_user">Debes a %1$s</string>
+    <string name="user_owes_you">%1$s te debe</string>
+
+    <string name="record_payment_to">Registrar pago a %1$s</string>
+    <string name="record_payment_from">Registrar pago de %1$s</string>
+    <string name="you_owe_amount">Debes %1$s</string>
+    <string name="user_owes_you_amount">%1$s te debe %2$s</string>
+    <string name="amount">Cantidad</string>
+    <string name="amount_placeholder">0.00</string>
+    <string name="amount_helper_text">Ingresa una cantidad entre $0.01 y %1$s</string>
+    <string name="full_amount">Cantidad completa</string>
+    <string name="half">Mitad</string>
+    <string name="note_optional">Nota (opcional)</string>
+    <string name="note_placeholder">Agrega una nota... (Máx. 60 caracteres)</string>
+    <string name="cancel">Cancelar</string>
+
+    <!-- Create Group Screen -->
+    <string name="create_group">Crear grupo</string>
+    <string name="group_name">Nombre del grupo</string>
+    <string name="enter_group_name_placeholder">Ingresa el nombre del grupo</string>
+    <string name="select_members">Seleccionar miembros</string>
+    <string name="x_selected">%1$d seleccionado(s)</string>
+    <string name="no_friends_yet">Aún no tienes amigos</string>
+    <string name="add_friends_to_include">Agrega amigos para incluirlos en los grupos</string>
+    <string name="add_at_least_one_friend_toast">Agrega al menos un amigo para crear un grupo</string>
+
+    <!-- Terms and Conditions Screen -->
+    <string name="terms_and_conditions">Términos y Condiciones</string>
+    <string name="terms_last_updated">Última actualización: 11 de noviembre de 2025</string>
+    <string name="i_understand">Entiendo</string>
+
+    <string name="terms_title_introduction">1. Introducción</string>
+    <string name="terms_content_introduction">¡Bienvenido a Splitvise! Estos Términos y Condiciones regulan el uso de nuestra aplicación para dividir gastos. Al crear una cuenta y usar nuestros servicios, aceptas estar sujeto a estos términos.</string>
+
+    <string name="terms_title_accounts">2. Cuentas de usuario</string>
+    <string name="terms_content_accounts">Eres responsable de mantener la confidencialidad de tus credenciales. Debes proporcionar información precisa y completa durante el registro. Aceptas notificarnos inmediatamente sobre el uso no autorizado de tu cuenta.</string>
+
+    <string name="terms_title_services">3. Servicios de división de gastos</string>
+    <string name="terms_content_services">Splitvise proporciona una plataforma para que los usuarios registren y dividan gastos con amigos y grupos. No somos responsables de disputas derivadas de cálculos de gastos o acuerdos de pago entre usuarios.</string>
+
+    <string name="terms_title_responsibilities">4. Responsabilidades del usuario</string>
+    <string name="terms_content_responsibilities">Aceptas usar el servicio solo con fines legales. No usarás la plataforma para acosar, abusar o dañar a otros usuarios. Eres responsable de la precisión de la información de gastos que ingreses en la aplicación.</string>
+
+    <string name="terms_title_privacy">5. Privacidad y datos</string>
+    <string name="terms_content_privacy">Tu uso de Splitvise también está regido por nuestra Política de Privacidad. Recopilamos y procesamos tu información personal según se describe allí. Consientes dicho procesamiento y garantizas que los datos proporcionados son precisos.</string>
+
+    <string name="terms_title_payment">6. Pagos y liquidaciones</string>
+    <string name="terms_content_payment">Splitvise es solo una herramienta de seguimiento. No procesamos pagos ni liquidaciones entre usuarios. Todas las transacciones financieras se realizan fuera de la aplicación y son responsabilidad exclusiva de los usuarios involucrados.</string>
+
+    <string name="terms_title_ip">7. Propiedad intelectual</string>
+    <string name="terms_content_ip">Todo el contenido, las funciones y la funcionalidad de Splitvise nos pertenecen y están protegidos por las leyes de derechos de autor, marcas registradas y otras leyes de propiedad intelectual. No puedes copiar, modificar ni distribuir ninguna parte de la aplicación sin permiso.</string>
+
+    <string name="terms_title_liability">8. Limitación de responsabilidad</string>
+    <string name="terms_content_liability">Splitvise se proporciona "tal cual" y "según disponibilidad". No garantizamos que el servicio sea ininterrumpido o libre de errores. No somos responsables de daños derivados del uso de la aplicación.</string>
+
+    <string name="terms_title_termination">9. Terminación</string>
+    <string name="terms_content_termination">Nos reservamos el derecho de suspender o eliminar tu cuenta en cualquier momento por violar estos términos. También puedes eliminar tu cuenta en cualquier momento desde la configuración de la aplicación.</string>
+
+    <string name="terms_title_changes">10. Cambios en los términos</string>
+    <string name="terms_content_changes">Podemos modificar estos Términos y Condiciones en cualquier momento. Notificaremos a los usuarios sobre cambios importantes a través de la aplicación o por correo electrónico. El uso continuado del servicio implica la aceptación de los nuevos términos.</string>
+
+    <string name="terms_title_contact">11. Información de contacto</string>
+    <string name="terms_content_contact">Si tienes preguntas sobre estos Términos y Condiciones, contáctanos en support@splitvise.com o a través de la sección de Ayuda en la aplicación.</string>
+
+    <string name="back">Atrás</string>
+    <string name="add_expense">Agregar gasto</string>
+    <string name="add_expense_to_start">Agrega un gasto para comenzar</string>
+
+    <!-- Expense Item Row -->
+    <string name="you_paid">Pagaste $%1$.2f</string>
+    <string name="user_paid">%1$s pagó $%2$.2f</string>
+    <string name="you_borrowed">prestaste</string>
+    <string name="you_lent">te prestaron</string>
+    <string name="unknown_user">Desconocido</string>
+
+    <!-- Months & Labels -->
+    <string name="month_label">%1$s</string>
+    <string name="search_language">espanish language </string>
+
+    <!-- Tabs / Navigation -->
+    <string name="tab_groups">Grupos</string>
+    <string name="tab_friends">Amigos</string>
+    <string name="tab_activity">Actividad</string>
+    <string name="tab_settle">Liquidar</string>
+</resources>

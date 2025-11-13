@@ -11,7 +11,7 @@
     <string name="phone_placeholder">+1 (555) 123-4567</string>
     <string name="save_friend">Save Friend</string>
     <string name="profile_and_settings"><![CDATA[Profile & Settings]]></string>
-    <string name="chat_support">Chat support</string>
+    <string name="chat_support">Chat <s></s>upport</string>
     <string name="signup_get_started">Let\'s Get Started</string>
     <string name="signup_description">Create an account to start splitting expenses\nwith your friends.</string>
     <string name="signup_full_name_label">Full Name</string>
@@ -120,4 +120,11 @@
 
     <!-- Months & Labels -->
     <string name="month_label">%1$s</string>
+
+    <string name="search_language">Search language...</string>
+    <!-- Tabs / Navigation -->
+    <string name="tab_groups">Groups</string>
+    <string name="tab_friends">Friends</string>
+    <string name="tab_activity">Activity</string>
+    <string name="tab_settle">Settle</string>
 </resources>

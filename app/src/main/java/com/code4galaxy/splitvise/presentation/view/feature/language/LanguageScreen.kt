@@ -18,56 +18,58 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.code4galaxy.splitvise.data.local.PreferencesHelper
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.code4galaxy.splitvise.R
+import com.code4galaxy.splitvise.presentation.viewmodel.LanguageViewModel
+import kotlinx.coroutines.launch
 
-
-val suggestedLanguages = listOf("English (US)", "Español")
-val allLanguages = listOf(
-    "Deutsch",
-    "Français",
-    "Italiano",
-    "Português",
-    "हिन्दी (Hindi)",
-    "తెలుగు (Telugu)",
-    "தமிழ் (Tamil)"
+// Language mapping
+val languageMap = mapOf(
+    "en" to "English (US)",
+    "es" to "Español",
+    "de" to "Deutsch",
+    "fr" to "Français",
+    "it" to "Italiano",
+    "pt" to "Português",
+    "hi" to "हिन्दी (Hindi)",
+    "te" to "తెలుగు (Telugu)",
+    "ta" to "தமிழ் (Tamil)"
 )
+
+val suggestedLanguages = listOf("en", "es")
+val allLanguages = listOf("de", "fr", "it", "pt", "hi", "te", "ta")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LanguageScreen(
-    onBack: () -> Unit = {}
+    onBack: () -> Unit = {},
+    viewModel: LanguageViewModel = hiltViewModel()
 ) {
+    val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
-    val prefs = remember { PreferencesHelper(context) }
-    var searchQuery by remember { mutableStateOf("") }
-    var selectedLanguage by remember { mutableStateOf(prefs.getLanguage()) }
-    val filteredSuggested = suggestedLanguages.filter { it.contains(searchQuery, ignoreCase = true) }
-    val filteredAll = allLanguages.filter { it.contains(searchQuery, ignoreCase = true) }
+    val coroutineScope = rememberCoroutineScope()
+
+    val filteredSuggested = suggestedLanguages.filter {
+        languageMap[it]?.contains(uiState.searchQuery, ignoreCase = true) == true
+    }
+    val filteredAll = allLanguages.filter {
+        languageMap[it]?.contains(uiState.searchQuery, ignoreCase = true) == true
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {
-                    Text(
-                        text = "Language",
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                },
+                title = { Text("Language", fontSize = 24.sp, fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = { onBack() }) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back"
-                        )
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFFF5F5F5)
-                )
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFFF5F5F5))
             )
         },
         containerColor = Color(0xFFF5F5F5)
@@ -79,42 +81,33 @@ fun LanguageScreen(
                 .padding(horizontal = 16.dp)
         ) {
             item {
-                Spacer(modifier = Modifier.height(8.dp))
-
-
                 OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
+                    value = uiState.searchQuery,
+                    onValueChange = { viewModel.onSearchQueryChanged(it) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp)),
                     placeholder = {
                         Text(
-                            text = "Search language...",
+                            stringResource(R.string.search_language),
                             color = Color.Gray
                         )
                     },
                     leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = "Search",
-                            tint = Color.Gray
-                        )
+                        Icon(Icons.Default.Search, contentDescription = "Search", tint = Color.Gray)
                     },
                     colors = OutlinedTextFieldDefaults.colors(
                         unfocusedContainerColor = Color.White,
                         focusedContainerColor = Color.White,
                         unfocusedBorderColor = Color.Transparent,
                         focusedBorderColor = Color(0xFF00D66F)
-                    ),
-                    shape = RoundedCornerShape(12.dp)
+                    )
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
-
                 if (filteredSuggested.isNotEmpty()) {
                     Text(
-                        text = "SUGGESTED LANGUAGES",
+                        "SUGGESTED LANGUAGES",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color.Gray,
@@ -123,21 +116,31 @@ fun LanguageScreen(
                 }
             }
 
-            items(filteredSuggested) { language ->
+            items(filteredSuggested) { code ->
                 LanguageCard(
-                    languageName = language,
-                    isSelected = selectedLanguage == language,
-                    onSelect = { selectedLanguage = language }
+                    languageCode = code,
+                    languageName = languageMap[code] ?: code,
+                    isSelected = uiState.selectedLanguage == code,
+                    onSelect = {
+                        coroutineScope.launch {
+                            viewModel.onLanguageSelected(code)
+                            LocaleUtils.setLocale(context, code)
+                            Toast.makeText(
+                                context,
+                                "Language saved: ${languageMap[code]}",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
                 )
                 Spacer(modifier = Modifier.height(8.dp))
             }
 
             item {
                 Spacer(modifier = Modifier.height(16.dp))
-
                 if (filteredAll.isNotEmpty()) {
                     Text(
-                        text = "ALL LANGUAGES",
+                        "ALL LANGUAGES",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color.Gray,
@@ -146,40 +149,24 @@ fun LanguageScreen(
                 }
             }
 
-            items(filteredAll) { language ->
+            items(filteredAll) { code ->
                 LanguageCard(
-                    languageName = language,
-                    isSelected = selectedLanguage == language,
-                    onSelect = { selectedLanguage = language }
+                    languageCode = code,
+                    languageName = languageMap[code] ?: code,
+                    isSelected = uiState.selectedLanguage == code,
+                    onSelect = {
+                        coroutineScope.launch {
+                            viewModel.onLanguageSelected(code)
+                            LocaleUtils.setLocale(context, code)
+                            Toast.makeText(
+                                context,
+                                "Language saved: ${languageMap[code]}",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-            }
-
-            item {
-                Spacer(modifier = Modifier.height(32.dp))
-                Button(
-                    onClick = {
-                        prefs.saveLanguage(selectedLanguage)
-                        Toast.makeText(context, "Language saved: $selectedLanguage", Toast.LENGTH_SHORT).show()
-                        onBack()
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
-                        .padding(bottom = 20.dp),
-                    shape = RoundedCornerShape(28.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF00D66F)
-                    )
-                ) {
-                    Text(
-                        text = "Save",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.Black
-                    )
-                }
-                Spacer(modifier = Modifier.height(20.dp))
             }
         }
     }
@@ -187,21 +174,17 @@ fun LanguageScreen(
 
 @Composable
 fun LanguageCard(
+    languageCode: String,
     languageName: String,
     isSelected: Boolean,
-    onSelect: () -> Unit,
-    modifier: Modifier = Modifier
+    onSelect: () -> Unit
 ) {
-    val languageCode = languageName.take(2).uppercase()
-
     Card(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .clickable { onSelect() },
         shape = RoundedCornerShape(25.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
@@ -210,7 +193,6 @@ fun LanguageCard(
                 .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             Box(
                 modifier = Modifier
                     .size(48.dp)
@@ -219,7 +201,7 @@ fun LanguageCard(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = languageCode,
+                    text = languageCode.uppercase(),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color.Black
@@ -236,7 +218,6 @@ fun LanguageCard(
                 modifier = Modifier.weight(1f)
             )
 
-
             RadioButton(
                 selected = isSelected,
                 onClick = onSelect,
@@ -248,4 +229,3 @@ fun LanguageCard(
         }
     }
 }
-

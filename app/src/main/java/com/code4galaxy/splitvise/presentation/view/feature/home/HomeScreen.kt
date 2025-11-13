@@ -33,10 +33,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.presentation.view.components.CustomPillTab
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.SettleUpScreen
@@ -91,7 +93,13 @@ fun CustomTabRow(
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val tabs = listOf("Groups", "Friends", "Activity", "Settle")
+
+    val tabs =  listOf(
+            stringResource(id = R.string.tab_groups),
+            stringResource(id = R.string.tab_friends),
+            stringResource(id = R.string.tab_activity),
+            stringResource(id = R.string.tab_settle)
+        )
 
     TabRow(
         selectedTabIndex = selectedIndex,
