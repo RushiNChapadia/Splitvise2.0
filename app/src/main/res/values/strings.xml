@@ -107,4 +107,18 @@
 
     <string name="terms_title_contact">11. Contact Information</string>
     <string name="terms_content_contact">If you have any questions about these Terms and Conditions, please contact us at support@splitvise.com or through the Help section in the application.</string>
+
+    <string name="back">Back</string>
+    <string name="add_expense">Add Expense</string>
+    <string name="add_expense_to_start">Add an expense to start</string>
+
+    <!-- Expense Item Row -->
+    <string name="you_paid">You paid $%1$.2f</string>
+    <string name="user_paid">%1$s paid $%2$.2f</string>
+    <string name="you_borrowed">you borrowed</string>
+    <string name="you_lent">you lent</string>
+    <string name="unknown_user">Unknown</string>
+
+    <!-- Months & Labels -->
+    <string name="month_label">%1$s</string>
 </resources>
