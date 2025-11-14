@@ -191,7 +191,6 @@ fun OnboardingContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF5F5F5))
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -207,18 +206,20 @@ fun OnboardingContent(
         ) {
             Text(
                 text = "Log Expenses in\nSeconds",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.Black
+                ),
                 textAlign = TextAlign.Center,
-                lineHeight = 36.sp
+                modifier = Modifier.padding(top = 10.dp)
             )
 
             Text(
                 text = "Quickly add what you paid for. We'll handle the\nmath so you can get back to your friends.",
-                fontSize = 15.sp,
-                color = Color.Gray,
-                textAlign = TextAlign.Center,
-                lineHeight = 22.sp
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    color = Color.Gray,
+                    textAlign = TextAlign.Center
+                )
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -227,16 +228,17 @@ fun OnboardingContent(
                 onClick = onContinue,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(54.dp),
-                shape = RoundedCornerShape(27.dp),
+                    .height(55.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Green
-                )
+                    containerColor = Color(0xFF00E676),
+                    contentColor = Color.Black
+                ),
             ) {
                 Text(
                     text = "Continue",
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
         }

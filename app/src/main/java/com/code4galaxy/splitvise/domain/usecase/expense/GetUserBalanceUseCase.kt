@@ -7,6 +7,7 @@ import com.code4galaxy.splitvise.domain.model.Settlement
 import com.code4galaxy.splitvise.domain.repository.ExpenseRepository
 import com.code4galaxy.splitvise.domain.repository.SettlementRepository
 import javax.inject.Inject
+import kotlin.math.abs
 
 class GetUserBalancesUseCase @Inject constructor(
     private val expenseRepository: ExpenseRepository,
@@ -78,6 +79,6 @@ class GetUserBalancesUseCase @Inject constructor(
             }
         }
         Log.d("SettlementCalc", "After settlements: $balances")
-        return balances.filter { it.value != 0.0 }
+        return balances.filter { abs(it.value) >= 0.01 }
     }
 }

@@ -1,6 +1,7 @@
 package com.code4galaxy.splitvise.presentation.view.feature.onboarding
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,6 +30,7 @@ fun OnBoardingSettleUpScreen(
 ) {
     ConstraintLayout(
         modifier = Modifier
+            .background(Color.White)
             .fillMaxSize()
             .padding(16.dp)
     ) {
@@ -42,13 +44,14 @@ fun OnBoardingSettleUpScreen(
             contentDescription = "Settle Up",
             contentScale = ContentScale.Crop,
             modifier = Modifier
-                .fillMaxWidth(0.8f)
-                .aspectRatio(1.6f)
-                .clip(RoundedCornerShape(24.dp))
+                .fillMaxWidth(0.9f)
+                .aspectRatio(1.4f)
                 .shadow(
                     elevation = 12.dp,
-                    shape = RoundedCornerShape(24.dp)
+                    shape = RoundedCornerShape(24.dp),
+                    clip = false
                 )
+                .clip(RoundedCornerShape(24.dp))
                 .constrainAs(image) {
                     top.linkTo(parent.top, margin = 100.dp)
                     centerHorizontallyTo(parent)
@@ -60,8 +63,10 @@ fun OnBoardingSettleUpScreen(
 
         Text(
             text = "Settle Up in Seconds",
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineSmall.copy(
+                fontWeight = FontWeight.SemiBold,
+                color = Color.Black
+            ),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.constrainAs(title) {
                 top.linkTo(image.bottom, margin = 30.dp)
@@ -73,10 +78,10 @@ fun OnBoardingSettleUpScreen(
             text = "Easily see who owes what. You can pay\n" +
                     "friends back directly and securely within the\n" +
                     "app.",
-            fontSize = 16.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            lineHeight = 22.sp,
+            style = MaterialTheme.typography.bodyMedium.copy(
+                color = Color.Gray,
+                textAlign = TextAlign.Center
+            ),
             modifier = Modifier
                 .padding(horizontal = 5.dp)
                 .constrainAs(subtitle) {

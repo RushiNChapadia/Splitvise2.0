@@ -97,26 +97,26 @@ fun SplitEquallyOnboardingScreen(
             ) {
 
                 Row (horizontalArrangement = Arrangement.Center) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF4CAF50))
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(CircleShape)
-                            .background(Color.LightGray)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(CircleShape)
-                            .background(Color.LightGray)
-                    )
+//                    Box(
+//                        modifier = Modifier
+//                            .size(10.dp)
+//                            .clip(CircleShape)
+//                            .background(Color(0xFF4CAF50))
+//                    )
+//                    Spacer(modifier = Modifier.width(6.dp))
+//                    Box(
+//                        modifier = Modifier
+//                            .size(10.dp)
+//                            .clip(CircleShape)
+//                            .background(Color.LightGray)
+//                    )
+//                    Spacer(modifier = Modifier.width(6.dp))
+//                    Box(
+//                        modifier = Modifier
+//                            .size(10.dp)
+//                            .clip(CircleShape)
+//                            .background(Color.LightGray)
+//                    )
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -127,10 +127,14 @@ fun SplitEquallyOnboardingScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp),
-                    shape = RoundedCornerShape(50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50))
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF00E676),
+                        contentColor = Color.Black
+                    ),
                 ) {
-                    Text(text = "Continue", fontSize = 18.sp, color = Color.White)
+                    Text(text = "Continue",  fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold, color = Color.Black)
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
