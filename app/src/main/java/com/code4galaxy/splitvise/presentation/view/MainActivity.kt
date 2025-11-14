@@ -1,6 +1,5 @@
 package com.code4galaxy.splitvise.presentation.view
 
-import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -10,14 +9,11 @@ import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.code4galaxy.splitvise.domain.usecase.UserPreferencesManager
-import com.code4galaxy.splitvise.presentation.view.feature.language.LocaleUtils
 import com.code4galaxy.splitvise.presentation.view.navigation.SplitBuddyNavHost
 import com.code4galaxy.splitvise.presentation.view.theme.SplitViseTheme
 import com.code4galaxy.splitvise.presentation.viewmodel.ThemeViewModel
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -26,12 +22,12 @@ class MainActivity : ComponentActivity() {
     lateinit var userPrefs: UserPreferencesManager
 
 
-  /*  override fun attachBaseContext(newBase: Context) {
-        // Temporarily apply stored locale before anything renders
-        val prefFlow = runBlocking { userPrefs.getLanguage().first() }
-        val localeContext = LocaleUtils.setLocale(newBase, prefFlow)
-        super.attachBaseContext(localeContext)
-    }*/
+    /*  override fun attachBaseContext(newBase: Context) {
+          // Temporarily apply stored locale before anything renders
+          val prefFlow = runBlocking { userPrefs.getLanguage().first() }
+          val localeContext = LocaleUtils.setLocale(newBase, prefFlow)
+          super.attachBaseContext(localeContext)
+      }*/
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,16 +41,16 @@ class MainActivity : ComponentActivity() {
                 "light" -> false
                 else -> isSystemInDarkTheme() // system
             }
-            SplitViseTheme (darkTheme = dark){
+            SplitViseTheme(darkTheme = dark) {
 
                 SplitBuddyNavHost()
             }
         }
     }
 
-    fun getFCM(){
+    fun getFCM() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-            if (task.isSuccessful){
+            if (task.isSuccessful) {
                 val token = task.getResult()
             }
         }

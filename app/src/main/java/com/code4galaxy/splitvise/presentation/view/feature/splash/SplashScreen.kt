@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
+import com.code4galaxy.splitvise.presentation.view.theme.UnselectedTextColor
 import com.code4galaxy.splitvise.presentation.viewmodel.SplashViewModel
 import kotlinx.coroutines.delay
 
@@ -65,7 +67,7 @@ fun SplashScreen(
         ) {
             Box(
                 modifier = Modifier
-                    .size(120.dp)
+                    .size(dimensionResource(R.dimen.dimen_120_dp))
                     .clip(CircleShape)
                     .background(Color(0xFFE8F5E9)),
                 contentAlignment = Alignment.Center
@@ -74,7 +76,7 @@ fun SplashScreen(
                     painter = painterResource(id = R.drawable.ic_logo),
                     contentDescription = "App Logo",
                     tint = Color.Unspecified,
-                    modifier = Modifier.size(64.dp)
+                    modifier = Modifier.size(dimensionResource(R.dimen.dimen_64_dp))
                 )
             }
 
@@ -93,7 +95,7 @@ fun SplashScreen(
                 text = "Split smarter, together",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Normal,
-                color = Color(0xFF4B9965)
+                color = UnselectedTextColor
             )
         }
     }
@@ -102,5 +104,5 @@ fun SplashScreen(
 @Preview(showBackground = true)
 @Composable
 fun SplashPreview() {
-    SplashScreen(onNavigateToMain = {}, onNavigateToAuth = {},  onNavigateToOnboarding = {})
+    SplashScreen(onNavigateToMain = {}, onNavigateToAuth = {}, onNavigateToOnboarding = {})
 }
