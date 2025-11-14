@@ -1,18 +1,23 @@
 package com.code4galaxy.splitvise.presentation.view.feature.editprofile
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -63,14 +68,21 @@ fun EditProfileScreen(
     }
 
     var name by remember { mutableStateOf("") }
-    var phone by remember { mutableStateOf("") }
+
+    // We’ll store code + local parts separately, and combine on save.
+    // Default to +1 if we can’t parse an existing value.
+    var selectedCode by remember { mutableStateOf("+1") }
+    var localNumber by remember { mutableStateOf("") }
+
     var isSaving by remember { mutableStateOf(false) }
 
     // When user loaded, pre-fill fields (runs only when user changes)
     LaunchedEffect(user) {
         if (user != null) {
             name = user.name
-            phone = user.phone ?: ""
+            val parts = splitPhone(user.phone ?: "")
+            selectedCode = parts.code
+            localNumber = parts.local
         }
     }
 
@@ -91,7 +103,8 @@ fun EditProfileScreen(
                         onClick = {
                             scope.launch {
                                 isSaving = true
-                                userViewModel.updateUser(name, phone)
+                                val fullPhone = buildFullPhone(selectedCode, localNumber)
+                                userViewModel.updateUser(name.trim(), fullPhone)
                                 isSaving = false
                                 onBack()
                             }
@@ -115,11 +128,11 @@ fun EditProfileScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (userState is ResultWrapper.Loading && user == null) {
-                // Simple loading state while fetching
                 Text("Loading profile...", fontSize = 16.sp)
             } else {
                 Spacer(modifier = Modifier.height(20.dp))
 
+                // Name
                 OutlinedTextField(
                     value = name,
                     colors = TextFieldDefaults.colors(
@@ -138,22 +151,31 @@ fun EditProfileScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                OutlinedTextField(
-                    value = phone,
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color(0xFFF5F5F5),
-                        unfocusedContainerColor = Color(0xFFF5F5F5),
-                        focusedIndicatorColor = Color(0xFF00E676),
-                        unfocusedIndicatorColor = Color(0xFFE0E0E0),
-                        focusedTextColor = Color.Black,
-                        unfocusedTextColor = Color.Black
-                    ),
-                    onValueChange = { phone = it },
-                    label = { Text("Phone Number") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
+                // Phone row: Country code picker + local number
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    CountryCodePicker(
+                        selected = selectedCode,
+                        onSelect = { selectedCode = it },
+                        modifier = Modifier.width(140.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    OutlinedTextField(
+                        value = localNumber,
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Color(0xFFF5F5F5),
+                            unfocusedContainerColor = Color(0xFFF5F5F5),
+                            focusedIndicatorColor = Color(0xFF00E676),
+                            unfocusedIndicatorColor = Color(0xFFE0E0E0),
+                            focusedTextColor = Color.Black,
+                            unfocusedTextColor = Color.Black
+                        ),
+                        onValueChange = { localNumber = it.filter { ch -> ch.isDigit() } },
+                        label = { Text("Phone Number") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        modifier = Modifier.weight(1f),
+                        singleLine = true
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(32.dp))
 
@@ -161,7 +183,8 @@ fun EditProfileScreen(
                     onClick = {
                         scope.launch {
                             isSaving = true
-                            userViewModel.updateUser(name, phone)
+                            val fullPhone = buildFullPhone(selectedCode, localNumber)
+                            userViewModel.updateUser(name.trim(), fullPhone)
                             isSaving = false
                             onBack()
                         }
@@ -174,8 +197,7 @@ fun EditProfileScreen(
                         containerColor = Color(0xFF00E676),
                         contentColor = Color.Black
                     ),
-
-                    enabled = !isSaving
+                    enabled = !isSaving && name.isNotBlank() && localNumber.isNotBlank()
                 ) {
                     Text(
                         if (isSaving) "Saving..." else "Save Changes",
@@ -188,4 +210,143 @@ fun EditProfileScreen(
     }
 }
 
+/* -------------------------- Helpers & Picker -------------------------- */
+
+private data class PhoneParts(val code: String, val local: String)
+
+/** Split E.164-style phone into country code + local (digits). Defaults to +1 if unknown. */
+private fun splitPhone(phone: String): PhoneParts {
+    if (phone.startsWith("+") && phone.length > 1) {
+        val digits = phone.drop(1)
+        // prefer longer country codes first
+        val known = COUNTRY_CODES.map { it.code.drop(1) }.sortedByDescending { it.length }
+        val match = known.firstOrNull { digits.startsWith(it) }
+        if (match != null) {
+            val local = digits.removePrefix(match)
+            return PhoneParts(code = "+$match", local = local.filter { it.isDigit() })
+        }
+        return PhoneParts("+1", digits.filter { it.isDigit() })
+    }
+    return PhoneParts("+1", phone.filter { it.isDigit() })
+}
+
+/** Combine code + local digits to E.164 string (returns "" if local is blank). */
+private fun buildFullPhone(code: String, local: String): String {
+    val cleanCode = if (code.startsWith("+")) code else "+$code"
+    val cleanLocal = local.filter { it.isDigit() }
+    return if (cleanLocal.isBlank()) "" else "$cleanCode$cleanLocal"
+}
+
+data class CountryCode(val name: String, val code: String, val flag: String)
+
+private val COUNTRY_CODES = listOf(
+    CountryCode("Argentina", "+54", "🇦🇷"),
+    CountryCode("Australia", "+61", "🇦🇺"),
+    CountryCode("Austria", "+43", "🇦🇹"),
+    CountryCode("Bangladesh", "+880", "🇧🇩"),
+    CountryCode("Belgium", "+32", "🇧🇪"),
+    CountryCode("Brazil", "+55", "🇧🇷"),
+    CountryCode("Canada", "+1", "🇨🇦"),
+    CountryCode("Chile", "+56", "🇨🇱"),
+    CountryCode("China", "+86", "🇨🇳"),
+    CountryCode("Colombia", "+57", "🇨🇴"),
+    CountryCode("Czech Republic", "+420", "🇨🇿"),
+    CountryCode("Denmark", "+45", "🇩🇰"),
+    CountryCode("Egypt", "+20", "🇪🇬"),
+    CountryCode("Finland", "+358", "🇫🇮"),
+    CountryCode("France", "+33", "🇫🇷"),
+    CountryCode("Germany", "+49", "🇩🇪"),
+    CountryCode("Greece", "+30", "🇬🇷"),
+    CountryCode("Hong Kong", "+852", "🇭🇰"),
+    CountryCode("Hungary", "+36", "🇭🇺"),
+    CountryCode("India", "+91", "🇮🇳"),
+    CountryCode("Indonesia", "+62", "🇮🇩"),
+    CountryCode("Ireland", "+353", "🇮🇪"),
+    CountryCode("Israel", "+972", "🇮🇱"),
+    CountryCode("Italy", "+39", "🇮🇹"),
+    CountryCode("Japan", "+81", "🇯🇵"),
+    CountryCode("Kenya", "+254", "🇰🇪"),
+    CountryCode("Luxembourg", "+352", "🇱🇺"),
+    CountryCode("Malaysia", "+60", "🇲🇾"),
+    CountryCode("Mexico", "+52", "🇲🇽"),
+    CountryCode("Morocco", "+212", "🇲🇦"),
+    CountryCode("Nepal", "+977", "🇳🇵"),
+    CountryCode("Netherlands", "+31", "🇳🇱"),
+    CountryCode("New Zealand", "+64", "🇳🇿"),
+    CountryCode("Nigeria", "+234", "🇳🇬"),
+    CountryCode("Norway", "+47", "🇳🇴"),
+    CountryCode("Pakistan", "+92", "🇵🇰"),
+    CountryCode("Peru", "+51", "🇵🇪"),
+    CountryCode("Philippines", "+63", "🇵🇭"),
+    CountryCode("Poland", "+48", "🇵🇱"),
+    CountryCode("Portugal", "+351", "🇵🇹"),
+    CountryCode("Qatar", "+974", "🇶🇦"),
+    CountryCode("Romania", "+40", "🇷🇴"),
+    CountryCode("Russia", "+7", "🇷🇺"),
+    CountryCode("Saudi Arabia", "+966", "🇸🇦"),
+    CountryCode("Singapore", "+65", "🇸🇬"),
+    CountryCode("South Africa", "+27", "🇿🇦"),
+    CountryCode("South Korea", "+82", "🇰🇷"),
+    CountryCode("Spain", "+34", "🇪🇸"),
+    CountryCode("Sri Lanka", "+94", "🇱🇰"),
+    CountryCode("Sweden", "+46", "🇸🇪"),
+    CountryCode("Switzerland", "+41", "🇨🇭"),
+    CountryCode("Taiwan", "+886", "🇹🇼"),
+    CountryCode("Thailand", "+66", "🇹🇭"),
+    CountryCode("Turkey", "+90", "🇹🇷"),
+    CountryCode("United Arab Emirates", "+971", "🇦🇪"),
+    CountryCode("United Kingdom", "+44", "🇬🇧"),
+    CountryCode("United States", "+1", "🇺🇸"),
+    CountryCode("Vietnam", "+84", "🇻🇳")
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CountryCodePicker(
+    selected: String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = it },
+        modifier = modifier
+    ) {
+        OutlinedTextField(
+            value = selected,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("Code") },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            modifier = Modifier
+                .menuAnchor()
+                .fillMaxWidth(),
+            singleLine = true,
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = Color(0xFFF5F5F5),
+                unfocusedContainerColor = Color(0xFFF5F5F5),
+                focusedIndicatorColor = Color(0xFF00E676),
+                unfocusedIndicatorColor = Color(0xFFE0E0E0),
+                focusedTextColor = Color.Black,
+                unfocusedTextColor = Color.Black
+            ),
+        )
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            COUNTRY_CODES.forEach { cc ->
+                DropdownMenuItem(
+                    text = { Text("${cc.flag}  ${cc.name}  (${cc.code})") },
+                    onClick = {
+                        onSelect(cc.code)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
 
