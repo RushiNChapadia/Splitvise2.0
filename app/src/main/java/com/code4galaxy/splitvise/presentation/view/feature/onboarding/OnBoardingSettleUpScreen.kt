@@ -10,6 +10,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -26,15 +27,16 @@ import com.code4galaxy.splitvise.R
 
 @Composable
 fun OnBoardingSettleUpScreen(
-    onSkip: () -> Unit,
+    onContinueClick: () -> Unit,
+    onSkipClick: () -> Unit
 ) {
     ConstraintLayout(
         modifier = Modifier
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.background)
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        val (image, title, subtitle, continueBtn) = createRefs()
+        val (image, title, subtitle, continueBtn, skipText) = createRefs()
 
         val isDark = isSystemInDarkTheme()
         val imageRes = if (isDark) R.drawable.settle_up_dark else R.drawable.settle_up_light
@@ -91,12 +93,23 @@ fun OnBoardingSettleUpScreen(
         )
 
 
+        TextButton(
+            onClick = onSkipClick,
+            modifier = Modifier.constrainAs(skipText) {
+                bottom.linkTo(continueBtn.top, margin = 12.dp)
+                start.linkTo(parent.start)
+                end.linkTo(parent.end)
+            }
+        ) {
+            Text(text = "Skip", color = Color(0xFF00E676),  fontWeight = FontWeight.Bold,)
+        }
+
         ContinueButton(
             modifier = Modifier.constrainAs(continueBtn) {
                 bottom.linkTo(parent.bottom, margin = 32.dp)
                 centerHorizontallyTo(parent)
             },
-            onClick = onSkip
+            onClick = onContinueClick
         )
     }
 }
@@ -106,8 +119,8 @@ fun ContinueButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
     Button(
         onClick = onClick,
         modifier = modifier
-            .height(55.dp)
-            .width(280.dp),
+            .fillMaxWidth()
+            .height(55.dp),
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = Color(0xFF00E676),
@@ -127,6 +140,7 @@ fun ContinueButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
 @Composable
 fun OnBoardingSettleUpScreenPreview() {
     OnBoardingSettleUpScreen(
-        onSkip = {}
+        onContinueClick = {},
+        onSkipClick = {}
     )
 }

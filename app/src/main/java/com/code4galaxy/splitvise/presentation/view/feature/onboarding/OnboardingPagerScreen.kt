@@ -45,6 +45,12 @@ fun OnboardingPagerScreen(
 
             when (pages[page]) {
                 "expense" -> OnboardingContent(
+                    onSkip = {
+                        viewModel.completeOnboarding()
+                        navController.navigate(RootRoute.Auth.route) {
+                            popUpTo(RootRoute.Splash.route) { inclusive = true }
+                        }
+                    },
                     onContinue = {
                         if (page < pages.lastIndex) {
                             coroutineScope.launch {
@@ -72,7 +78,13 @@ fun OnboardingPagerScreen(
 
 
                 "settle" -> OnBoardingSettleUpScreen (
-                    onSkip = {
+                    onSkipClick = {
+                        viewModel.completeOnboarding()
+                        navController.navigate(RootRoute.Auth.route) {
+                            popUpTo(RootRoute.Splash.route) { inclusive = true }
+                        }
+                    },
+                    onContinueClick = {
                         if (page < pages.lastIndex) {
                             coroutineScope.launch {
                                 pagerState.animateScrollToPage(page + 1)
