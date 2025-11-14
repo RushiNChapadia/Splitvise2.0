@@ -37,6 +37,7 @@ class FirestoreActivityRepository @Inject constructor(
     override suspend fun observeUserActivities(userId: String): Flow<ResultWrapper<List<Activities>>> = callbackFlow {
         trySend(ResultWrapper.Loading)
 
+        //  attaching snap shot listener to firebase in remote.
         val listener = activityCollection()
             .whereEqualTo("userId", userId)
             .orderBy("createdAt", Query.Direction.DESCENDING) // new to old
