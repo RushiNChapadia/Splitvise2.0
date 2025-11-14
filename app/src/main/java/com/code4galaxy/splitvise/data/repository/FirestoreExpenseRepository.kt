@@ -9,7 +9,6 @@ import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.repository.ExpenseRepository
 import com.code4galaxy.splitvise.domain.usecase.UserPreferencesManager
-import com.code4galaxy.splitvise.presentation.view.navigation.RootRoute
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
@@ -101,27 +100,19 @@ class FirestoreExpenseRepository @Inject constructor(
         ResultWrapper.Loading
         userPrefs.getCurrency().first() {
             try {
-//                val activity = hashMapOf(
-//                    "type" to "ADD_EXPENSE",
-//                    "message" to "You added expense in '${expenseDto.title}' of  ${it} ${expenseDto.amount}",
-//                    "userId" to (expenseDto.paidBy ?: ""),
-//                    "groupId" to groupName,
-//                    "createdAt" to System.currentTimeMillis()
-//                )
+// Get both currency and userId from userPrefs
+                val currency = userPrefs.getCurrency().first()
+                val currentUserId = userPrefs.getUserId().first() ?: "NONE"
 
                 val activity = Activities(
                     type = "ADD_EXPENSE",
-                    message = "You added expense in '${expenseDto.title}' of  ${it} ${expenseDto.amount}",
-                    userId = expenseDto.paidBy?:"NONE",
-                    groupId = groupName?:"NONE",
+                    message = "You added expense in '${expenseDto.title}' of $currency ${expenseDto.amount}",
+                    userId = currentUserId,
+                    groupId = groupName?: "",
                     createdAt = System.currentTimeMillis()
                 )
-                activityRepo.addActivity(expenseDto.paidBy?:"NONE",activity)
-                // collect can't be used because it can't be suspended
-//                firestore.collection("activities")
-//                    .add(activity)
-//                    .await()
-                ResultWrapper.Success(Unit)
+
+                activityRepo.addActivity(currentUserId, activity)
                 return@first true
             } catch (e: Exception) {
                 ResultWrapper.Error(e)
