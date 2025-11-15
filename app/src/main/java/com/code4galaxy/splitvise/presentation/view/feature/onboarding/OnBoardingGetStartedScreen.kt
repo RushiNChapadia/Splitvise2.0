@@ -1,28 +1,10 @@
 package com.code4galaxy.splitvise.presentation.view.feature.onboarding
 
 import androidx.compose.foundation.Image
-import com.code4galaxy.splitvise.R
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,83 +16,108 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.constraintlayout.compose.ConstraintLayout
+import com.code4galaxy.splitvise.R
 
 @Composable
 fun GetStartedScreen(
     onGetStartedClick: () -> Unit
 ) {
-    Surface(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        color = Color.White
-    ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.White, RoundedCornerShape(24.dp))
-                .padding(24.dp),
-            contentAlignment = Alignment.Center
+                .background( color = MaterialTheme.colorScheme.background, RoundedCornerShape(24.dp))
+                .padding(24.dp)
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxHeight()
+            ConstraintLayout(
+                modifier = Modifier.fillMaxSize()
             ) {
+                val (
+                    topContent, featureButtons, getStartedButton
+                ) = createRefs()
 
-                Image(
-                    painter = painterResource(id = R.drawable.getstarted_illustration),
-                    contentDescription = "Onboarding Image",
-                    modifier = Modifier
-                        .height(180.dp)
-                        .fillMaxWidth(),
-                    contentScale = ContentScale.Fit
-                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.constrainAs(topContent) {
+                        top.linkTo(parent.top)
+                        start.linkTo(parent.start)
+                        end.linkTo(parent.end)
+                        width = androidx.constraintlayout.compose.Dimension.fillToConstraints
+                    }
+                ) {
+                    Spacer(modifier = Modifier.height(16.dp))
 
+                    Image(
+                        painter = painterResource(id = R.drawable.getstarted_illustration),
+                        contentDescription = "Onboarding Image",
+                        modifier = Modifier
+                            .height(180.dp)
+                            .fillMaxWidth(),
+                        contentScale = ContentScale.Fit
+                    )
 
-                Text(
-                    text = "You're all set!",
-                    style = MaterialTheme.typography.headlineSmall.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.Black
-                    ),
-                    textAlign = TextAlign.Center
-                )
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                Text(
-                    text = "Say goodbye to awkward money conversations.\n \n Splitting bills with friends has never been easier.",
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = Color.Gray,
+                    Text(
+                        text = "You're all set!",
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.Black
+                        ),
                         textAlign = TextAlign.Center
-                    ),
-                    modifier = Modifier.padding(horizontal = 12.dp)
-                )
+                    )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
-                // Feature buttons
-                FeatureButton(icon = R.drawable.ic_expense, text = "Track Expenses")
-                FeatureButton(icon = R.drawable.ic_settle, text = "Settle Up Easily")
-                FeatureButton(icon = R.drawable.ic_group, text = "Create Groups")
+                    Text(
+                        text = "Say goodbye to awkward money conversations.\n\nSplitting bills with friends has never been easier.",
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            color = Color.Gray,
+                            textAlign = TextAlign.Center
+                        ),
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
+                }
 
-                Spacer(modifier = Modifier.height(16.dp))
-
+                Column(
+                    modifier = Modifier
+                        .constrainAs(featureButtons) {
+                            top.linkTo(topContent.bottom, margin = 16.dp)
+                            start.linkTo(parent.start)
+                            end.linkTo(parent.end)
+                            width = androidx.constraintlayout.compose.Dimension.fillToConstraints
+                        },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    FeatureButton(icon = R.drawable.ic_expense, text = "Track Expenses")
+                    FeatureButton(icon = R.drawable.ic_settle, text = "Settle Up Easily")
+                    FeatureButton(icon = R.drawable.ic_group, text = "Create Groups")
+                }
 
                 Button(
                     onClick = onGetStartedClick,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(55.dp),
+                        .height(55.dp)
+                        .constrainAs(getStartedButton) {
+                            bottom.linkTo(parent.bottom, margin = 24.dp)
+                            start.linkTo(parent.start)
+                            end.linkTo(parent.end)
+                            width = androidx.constraintlayout.compose.Dimension.fillToConstraints
+                        },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E676)),
                     shape = RoundedCornerShape(14.dp)
                 ) {
-                    Text(text = "Get Started", color = Color.Black,  fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text(
+                        text = "Get Started",
+                        color = Color.Black,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp
+                    )
                 }
-
             }
         }
     }
-}
 
 @Composable
 fun FeatureButton(icon: Int, text: String) {
@@ -138,9 +145,8 @@ fun FeatureButton(icon: Int, text: String) {
     }
 }
 
-
 @Preview(showBackground = true)
 @Composable
 fun GetStartedScreenPreview() {
-    GetStartedScreen({})
+    GetStartedScreen(onGetStartedClick = {})
 }

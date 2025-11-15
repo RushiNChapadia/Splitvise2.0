@@ -5,10 +5,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.code4galaxy.splitvise.domain.usecase.UserPreferencesManager
+import com.code4galaxy.splitvise.presentation.SetStatusBarColor
 import com.code4galaxy.splitvise.presentation.view.navigation.SplitBuddyNavHost
 import com.code4galaxy.splitvise.presentation.view.theme.SplitViseTheme
 import com.code4galaxy.splitvise.presentation.viewmodel.ThemeViewModel
@@ -35,6 +37,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             val themeVm: ThemeViewModel = hiltViewModel()
             val mode by themeVm.themeMode.collectAsStateWithLifecycle()  // "light" | "dark" | "system"
+
+            SetStatusBarColor(
+                color = MaterialTheme.colorScheme.background
+            )
 
             val dark = when (mode) {
                 "dark" -> true
