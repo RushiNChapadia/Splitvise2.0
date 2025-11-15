@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.feature.register
 
+import android.annotation.SuppressLint
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,12 +13,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -27,7 +29,14 @@ import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
 import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
 import com.code4galaxy.splitvise.R
+import com.code4galaxy.splitvise.presentation.view.theme.BackgroundLight
+import com.code4galaxy.splitvise.presentation.view.theme.Black
+import com.code4galaxy.splitvise.presentation.view.theme.Gray
+import com.code4galaxy.splitvise.presentation.view.theme.SelectedTabColor
+import com.code4galaxy.splitvise.presentation.view.theme.UnselectedTextColor
+import com.code4galaxy.splitvise.presentation.view.theme.unfocusedIndicatorColor
 
+@SuppressLint("LocalContextResourcesRead")
 @Composable
 fun SignupScreen(
     onSignupComplete: () -> Unit,
@@ -42,6 +51,17 @@ fun SignupScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
+
+    val density = LocalDensity.current
+    val margin10Dp = with(density) {
+        context.resources.getDimension(R.dimen.dimen_10_dp).toDp()
+    }
+    val margin20Dp = with(density) {
+        context.resources.getDimension(R.dimen.dimen_20_dp).toDp()
+    }
+    val margin36Dp = with(density) {
+        context.resources.getDimension(R.dimen.dimen_36_dp).toDp()
+    }
 
     LaunchedEffect(state.result) {
         when (val result = state.result) {
@@ -66,7 +86,7 @@ fun SignupScreen(
     ConstraintLayout(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(dimensionResource(R.dimen.dimen_16_dp))
     ) {
         val (confirmPasswordField, btnSignUp, tvAccount) = createRefs()
         val (tvBySigningUp, textGetStarted) = createRefs()
@@ -74,14 +94,14 @@ fun SignupScreen(
 
         TextRegisterGetStarted(
             modifier = Modifier.constrainAs(textGetStarted) {
-                top.linkTo(parent.top, margin = 40.dp)
+                top.linkTo(parent.top, margin36Dp)
                 start.linkTo(parent.start)
             }
         )
 
         TextRegisterDescription(
             modifier = Modifier.constrainAs(textRegisterDescription) {
-                top.linkTo(textGetStarted.bottom, margin = 5.dp)
+                top.linkTo(textGetStarted.bottom, )
                 start.linkTo(parent.start)
             }
         )
@@ -90,7 +110,7 @@ fun SignupScreen(
             value = name,
             onValueChange = { name = it },
             modifier = Modifier.constrainAs(nameField) {
-                top.linkTo(textRegisterDescription.bottom, margin = 20.dp)
+                top.linkTo(textRegisterDescription.bottom,margin20Dp)
                 start.linkTo(parent.start)
             }
         )
@@ -99,7 +119,7 @@ fun SignupScreen(
             value = email,
             onValueChange = { email = it },
             modifier = Modifier.constrainAs(emailField) {
-                top.linkTo(nameField.bottom, margin = 10.dp)
+                top.linkTo(nameField.bottom, margin10Dp)
                 start.linkTo(parent.start)
             }
         )
@@ -108,7 +128,7 @@ fun SignupScreen(
             value = password,
             onValueChange = { password = it },
             modifier = Modifier.constrainAs(passwordField) {
-                top.linkTo(emailField.bottom, margin = 10.dp)
+                top.linkTo(emailField.bottom, margin10Dp)
                 start.linkTo(parent.start)
             }
         )
@@ -117,7 +137,7 @@ fun SignupScreen(
             value = confirmPassword,
             onValueChange = { confirmPassword = it },
             modifier = Modifier.constrainAs(confirmPasswordField) {
-                top.linkTo(passwordField.bottom, margin = 10.dp)
+                top.linkTo(passwordField.bottom,margin20Dp)
                 start.linkTo(parent.start)
             }
         )
@@ -135,7 +155,7 @@ fun SignupScreen(
         }
             },
             modifier = Modifier.constrainAs(btnSignUp) {
-                top.linkTo(confirmPasswordField.bottom, margin = 20.dp)
+                top.linkTo(confirmPasswordField.bottom, margin20Dp)
                 centerHorizontallyTo(parent)
             }
         )
@@ -143,14 +163,14 @@ fun SignupScreen(
         TvRegisterAlreadyHaveAccount(
             onLoginClick = onLoginClick,
             modifier = Modifier.constrainAs(tvAccount) {
-                top.linkTo(btnSignUp.bottom, margin = 20.dp)
+                top.linkTo(btnSignUp.bottom, margin20Dp)
                 centerHorizontallyTo(parent)
             }
         )
 
         TvRegisterBySigningUp(
             modifier = Modifier.constrainAs(tvBySigningUp) {
-                top.linkTo(tvAccount.bottom, margin = 10.dp)
+                top.linkTo(tvAccount.bottom, margin10Dp)
                 centerHorizontallyTo(parent)
             },
             onTermsClick = onTermsClick
@@ -158,9 +178,9 @@ fun SignupScreen(
 
         if (state.result is AuthResult.Loading) {
             CircularProgressIndicator(
-                color = Color(0xFF00E676),
+                color = SelectedTabColor,
                 modifier = Modifier
-                    .size(50.dp)
+                    .size(dimensionResource(R.dimen.dimen_48_dp))
                     .constrainAs(createRef()) {
                         top.linkTo(parent.top)
                         bottom.linkTo(parent.bottom)
@@ -177,9 +197,9 @@ fun TextRegisterGetStarted(modifier: Modifier) {
     Text(
         text = stringResource(R.string.signup_get_started),
         fontSize = 28.sp,
-        color = Color.Black,
+        color = Black,
         fontWeight = FontWeight.Bold,
-        modifier = modifier.padding(top = 10.dp)
+        modifier = modifier.padding(dimensionResource(R.dimen.dimen_10_dp))
     )
 }
 
@@ -188,8 +208,10 @@ fun TextRegisterDescription(modifier: Modifier) {
     Text(
         text = stringResource(R.string.signup_description),
         fontSize = 14.sp,
-        color = Color(0xFF4B9965),
-        modifier = modifier.padding(top = 8.dp)
+        color = UnselectedTextColor,
+        modifier = modifier
+            .padding(vertical = dimensionResource(R.dimen.dimen_4_dp))
+            .padding(horizontal = dimensionResource(R.dimen.dimen_8_dp))
     )
 }
 
@@ -202,7 +224,7 @@ fun NameRegisterInputField(
     Column(modifier = modifier) {
         Text(
             text = stringResource(R.string.signup_full_name_label),
-            color = Color.Black,
+            color = Black,
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium
         )
@@ -213,24 +235,24 @@ fun NameRegisterInputField(
                 Icon(
                     painter = painterResource(id = R.drawable.ic_person),
                     contentDescription = stringResource(R.string.content_desc_person_icon),
-                    tint = Color(0xFF4B9965)
+                    tint = UnselectedTextColor
                 )
             },
             placeholder = {
-                Text(stringResource(R.string.signup_full_name_placeholder), color = Color.Gray)
+                Text(stringResource(R.string.signup_full_name_placeholder), color = Gray)
             },
             singleLine = true,
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_12_dp)),
             colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color(0xFFF5F5F5),
-                unfocusedContainerColor = Color(0xFFF5F5F5),
-                focusedIndicatorColor = Color(0xFF00E676),
-                unfocusedIndicatorColor = Color(0xFFE0E0E0),
-                focusedTextColor = Color.Black,
-                unfocusedTextColor = Color.Black
+                focusedContainerColor = BackgroundLight,
+                unfocusedContainerColor = BackgroundLight,
+                focusedIndicatorColor = SelectedTabColor,
+                unfocusedIndicatorColor = unfocusedIndicatorColor,
+                focusedTextColor = Black,
+                unfocusedTextColor = Black
             ),
             modifier = Modifier
-                .padding(top = 8.dp)
+                .padding(dimensionResource(R.dimen.dimen_4_dp))
                 .fillMaxWidth()
         )
     }
@@ -245,7 +267,7 @@ fun EmailRegisterInputField(
     Column(modifier = modifier) {
         Text(
             text = stringResource(R.string.signup_email_label),
-            color = Color.Black,
+            color = Black,
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium
         )
@@ -256,14 +278,14 @@ fun EmailRegisterInputField(
                 Icon(
                     imageVector = Icons.Default.MailOutline,
                     contentDescription = stringResource(R.string.content_desc_email_icon),
-                    tint = Color(0xFF4B9965)
+                    tint = UnselectedTextColor
                 )
             },
             placeholder = {
-                Text(stringResource(R.string.signup_email_placeholder), color = Color.Gray)
+                Text(stringResource(R.string.signup_email_placeholder), color = Gray)
             },
             singleLine = true,
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_12_dp)),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = Color(0xFFF5F5F5),
                 unfocusedContainerColor = Color(0xFFF5F5F5),
@@ -273,7 +295,7 @@ fun EmailRegisterInputField(
                 unfocusedTextColor = Color.Black
             ),
             modifier = Modifier
-                .padding(top = 8.dp)
+                .padding(dimensionResource(R.dimen.dimen_4_dp))
                 .fillMaxWidth()
         )
     }
@@ -297,7 +319,7 @@ fun PasswordRegisterInputField(
             onValueChange = onValueChange,
             placeholder = stringResource(R.string.signup_password_placeholder),
             modifier = Modifier
-                .padding(top = 8.dp)
+                .padding(top = dimensionResource(R.dimen.dimen_4_dp))
                 .fillMaxWidth()
         )
     }
@@ -321,7 +343,7 @@ fun ConfirmRegisterPasswordInputField(
             onValueChange = onValueChange,
             placeholder = stringResource(R.string.signup_confirm_password_placeholder),
             modifier = Modifier
-                .padding(top = 8.dp)
+                .padding(top = dimensionResource(R.dimen.dimen_4_dp))
                 .fillMaxWidth()
         )
     }
@@ -332,9 +354,9 @@ fun SignUpRegisterButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}
     Button(
         onClick = onClick,
         modifier = modifier
-            .height(55.dp)
-            .width(280.dp),
-        shape = RoundedCornerShape(14.dp),
+            .height(dimensionResource(R.dimen.dimen_56_dp))
+            .fillMaxWidth(),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_14_dp)),
         colors = ButtonDefaults.buttonColors(
             containerColor = Color(0xFF00E676),
             contentColor = Color.Black

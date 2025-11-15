@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.feature.onboarding
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -7,24 +8,29 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.ui.draw.clip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import com.code4galaxy.splitvise.R
+import com.code4galaxy.splitvise.presentation.view.theme.Black
+import com.code4galaxy.splitvise.presentation.view.theme.Gray
+import com.code4galaxy.splitvise.presentation.view.theme.SelectedTabColor
 
+@SuppressLint("LocalContextResourcesRead")
 @Composable
 fun OnBoardingSettleUpScreen(
     onContinueClick: () -> Unit,
@@ -34,79 +40,92 @@ fun OnBoardingSettleUpScreen(
         modifier = Modifier
             .background(MaterialTheme.colorScheme.background)
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(dimensionResource(R.dimen.dimen_16_dp))
     ) {
         val (image, title, subtitle, continueBtn, skipText) = createRefs()
 
         val isDark = isSystemInDarkTheme()
         val imageRes = if (isDark) R.drawable.settle_up_dark else R.drawable.settle_up_light
 
+        val context = LocalContext.current
+        val density = LocalDensity.current
+        val margin100Dp = with(density) {
+            context.resources.getDimension(R.dimen.dimen_100_dp).toDp()
+        }
+        val margin30Dp = with(density) {
+            context.resources.getDimension(R.dimen.dimen_30_dp).toDp()
+        }
+        val margin12Dp = with(density) {
+            context.resources.getDimension(R.dimen.dimen_12_dp).toDp()
+        }
+        val margin32Dp = with(density) {
+            context.resources.getDimension(R.dimen.dimen_32_dp).toDp()
+        }
+
         Image(
             painter = painterResource(id = imageRes),
-            contentDescription = "Settle Up",
+            contentDescription = context.getString(R.string.settle_up),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth(0.9f)
                 .aspectRatio(1.4f)
                 .shadow(
-                    elevation = 12.dp,
-                    shape = RoundedCornerShape(24.dp),
+                    elevation = dimensionResource(R.dimen.dimen_12_dp),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_24_dp)),
                     clip = false
                 )
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(dimensionResource(R.dimen.dimen_24_dp)))
                 .constrainAs(image) {
-                    top.linkTo(parent.top, margin = 100.dp)
+                    top.linkTo(parent.top, margin = margin100Dp)
                     centerHorizontallyTo(parent)
                 }
         )
 
-
-
-
         Text(
-            text = "Settle Up in Seconds",
+            text = context.getString(R.string.settle_up_in_seconds),
             style = MaterialTheme.typography.headlineSmall.copy(
                 fontWeight = FontWeight.SemiBold,
-                color = Color.Black
+                color = Black
             ),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.constrainAs(title) {
-                top.linkTo(image.bottom, margin = 30.dp)
+                top.linkTo(image.bottom, margin = margin30Dp)
                 centerHorizontallyTo(parent)
             }
         )
 
         Text(
-            text = "Easily see who owes what. You can pay\n" +
-                    "friends back directly and securely within the\n" +
-                    "app.",
+            text = context.getString(R.string.easily_see_who_owes),
             style = MaterialTheme.typography.bodyMedium.copy(
-                color = Color.Gray,
+                color = Gray,
                 textAlign = TextAlign.Center
             ),
             modifier = Modifier
-                .padding(horizontal = 5.dp)
+                .padding(horizontal = dimensionResource(R.dimen.dimen_8_dp))
                 .constrainAs(subtitle) {
-                    top.linkTo(title.bottom, margin = 12.dp)
+                    top.linkTo(title.bottom, margin = margin12Dp)
                     centerHorizontallyTo(parent)
                 }
         )
 
-
         TextButton(
             onClick = onSkipClick,
             modifier = Modifier.constrainAs(skipText) {
-                bottom.linkTo(continueBtn.top, margin = 12.dp)
+                bottom.linkTo(continueBtn.top, margin = margin12Dp)
                 start.linkTo(parent.start)
                 end.linkTo(parent.end)
             }
         ) {
-            Text(text = "Skip", color = Color(0xFF00E676),  fontWeight = FontWeight.Bold,)
+            Text(
+                text = "Skip",
+                color = SelectedTabColor,
+                fontWeight = FontWeight.Bold,
+            )
         }
 
         ContinueButton(
             modifier = Modifier.constrainAs(continueBtn) {
-                bottom.linkTo(parent.bottom, margin = 32.dp)
+                bottom.linkTo(parent.bottom, margin = margin32Dp)
                 centerHorizontallyTo(parent)
             },
             onClick = onContinueClick
@@ -120,13 +139,12 @@ fun ContinueButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(55.dp),
-        shape = RoundedCornerShape(14.dp),
+            .height(dimensionResource(R.dimen.dimen_56_dp)),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_14_dp)),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color(0xFF00E676),
-            contentColor = Color.Black
+            containerColor = SelectedTabColor,
+            contentColor = Black
         ),
-        contentPadding = PaddingValues(0.dp)
     ) {
         Text(
             text = "Continue",

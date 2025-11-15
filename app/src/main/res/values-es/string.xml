@@ -125,4 +125,11 @@
     <string name="tab_friends">Amigos</string>
     <string name="tab_activity">Actividad</string>
     <string name="tab_settle">Liquidar</string>
+
+    <string name="settle_up">Liquidar</string>
+    <string name="settle_up_in_seconds">Liquidar en segundos</string>
+    <string name="easily_see_who_owes">
+    Ve fácilmente quién debe qué.\n
+    Puedes pagar a tus amigos directamente y de forma segura dentro de la app.
+    </string>
 </resources>

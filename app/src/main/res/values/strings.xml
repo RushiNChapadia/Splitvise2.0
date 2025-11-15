@@ -133,4 +133,12 @@
     <string name="tab_friends">Friends</string>
     <string name="tab_activity">Activity</string>
     <string name="tab_settle">Settle</string>
+
+    <string name="settle_up">Settle Up</string>
+    <string name="settle_up_in_seconds">Settle Up in Seconds</string>
+    <string name="easily_see_who_owes">
+    Easily see who owes what. You can pay\n
+    friends back directly and securely within the\n
+    app.
+    </string>
 </resources>

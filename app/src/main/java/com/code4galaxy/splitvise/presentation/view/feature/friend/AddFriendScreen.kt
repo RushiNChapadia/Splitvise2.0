@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.feature.friend
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,12 +10,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
@@ -30,6 +31,12 @@ import com.code4galaxy.splitvise.presentation.viewmodel.FriendViewModel
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 import com.code4galaxy.splitvise.R
+import com.code4galaxy.splitvise.presentation.view.theme.Black
+import com.code4galaxy.splitvise.presentation.view.theme.DarkGray
+import com.code4galaxy.splitvise.presentation.view.theme.Gray
+import com.code4galaxy.splitvise.presentation.view.theme.RedOwe
+import com.code4galaxy.splitvise.presentation.view.theme.SelectedTabColor
+import com.code4galaxy.splitvise.presentation.view.theme.White
 
 @Composable
 fun AddFriendScreen(
@@ -121,6 +128,7 @@ fun AddFriendScreen(
     )
 }
 
+@SuppressLint("LocalContextResourcesRead")
 @Composable
 fun AddFriendContent(
     state: AddFriendState,
@@ -134,6 +142,24 @@ fun AddFriendContent(
 ) {
 
     var isDropdownExpanded by remember { mutableStateOf(state.emailSuggestions.isNotEmpty()) }
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val margin20Dp = with(density) {
+        context.resources.getDimension(R.dimen.dimen_20_dp).toDp()
+    }
+    val margin10Dp = with(density) {
+        context.resources.getDimension(R.dimen.dimen_10_dp).toDp()
+    }
+    val margin8Dp = with(density) {
+        context.resources.getDimension(R.dimen.dimen_8_dp).toDp()
+    }
+
+    val margin4Dp = with(density) {
+        context.resources.getDimension(R.dimen.dimen_4_dp).toDp()
+    }
+    val margin16Dp = with(density) {
+        context.resources.getDimension(R.dimen.dimen_16_dp).toDp()
+    }
 
     LaunchedEffect(state.emailSuggestions) {
         if (state.emailSuggestions.isNotEmpty()) {
@@ -145,7 +171,7 @@ fun AddFriendContent(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(16.dp)
+            .padding(dimensionResource(R.dimen.dimen_16_dp))
     ) {
         val (title, importBtn, nameField, emailField, suggestionBox, banner, phoneField, saveBtn) = createRefs()
 
@@ -159,7 +185,7 @@ fun AddFriendContent(
         ImportFriendsButton(
             onClick = onImportClick,
             modifier = Modifier.constrainAs(importBtn) {
-                top.linkTo(title.bottom, margin = 20.dp)
+                top.linkTo(title.bottom, margin20Dp)
                 centerHorizontallyTo(parent)
             }
         )
@@ -168,7 +194,7 @@ fun AddFriendContent(
             name = state.name,
             onNameChange = onNameChange,
             modifier = Modifier.constrainAs(nameField) {
-                top.linkTo(importBtn.bottom, margin = 20.dp)
+                top.linkTo(importBtn.bottom,margin20Dp)
                 start.linkTo(parent.start)
             }
         )
@@ -177,7 +203,7 @@ fun AddFriendContent(
             email = state.email,
             onEmailChange = onEmailChange,
             modifier = Modifier.constrainAs(emailField) {
-                top.linkTo(nameField.bottom, margin = 10.dp)
+                top.linkTo(nameField.bottom, margin10Dp)
                 start.linkTo(nameField.start)
             }
         )
@@ -186,10 +212,10 @@ fun AddFriendContent(
             MessageBanner(
                 message = bannerMessage,
                 icon = Icons.Filled.ErrorOutline,
-                iconTint = Color.Red,
-                textColor = Color.Black ,
+                iconTint = RedOwe,
+                textColor = Black,
                 modifier = Modifier.constrainAs(banner) {
-                    top.linkTo(emailField.bottom, margin = 8.dp)
+                    top.linkTo(emailField.bottom, margin = margin8Dp)
                     start.linkTo(emailField.start)
                     end.linkTo(emailField.end)
                     width = Dimension.fillToConstraints
@@ -202,20 +228,20 @@ fun AddFriendContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .constrainAs(suggestionBox) {
-                        top.linkTo(emailField.bottom, margin = 4.dp)
+                        top.linkTo(emailField.bottom,margin4Dp)
                         start.linkTo(parent.start)
                     },
-                shape = RoundedCornerShape(8.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(4.dp)
+                shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_8_dp)),
+                colors = CardDefaults.cardColors(containerColor = White),
+                elevation = CardDefaults.cardElevation(dimensionResource(R.dimen.dimen_4_dp))
             ) {
                 Column {
                     state.emailSuggestions.forEach { suggestion ->
                         DropdownMenuItem(
                             text = {
-                                Column (modifier = Modifier.padding(vertical = 4.dp)){
-                                    Text(suggestion.name, fontWeight = FontWeight.Bold,  color = Color.Gray)
-                                    Text(suggestion.email, fontSize = 12.sp, color = Color.DarkGray)
+                                Column (modifier = Modifier.padding(vertical = dimensionResource(R.dimen.dimen_4_dp))){
+                                    Text(suggestion.name, fontWeight = FontWeight.Bold,  color = Gray)
+                                    Text(suggestion.email, fontSize = 12.sp, color = DarkGray)
                                 }
                             },
                             onClick = {
@@ -237,7 +263,7 @@ fun AddFriendContent(
                 modifier = Modifier.constrainAs(phoneField) {
                     top.linkTo(
                         if (!bannerMessage.isNullOrEmpty()) banner.bottom else emailField.bottom,
-                        margin = 20.dp
+                        margin = (margin20Dp)
                     )
                     start.linkTo(emailField.start)
                 }
@@ -246,7 +272,7 @@ fun AddFriendContent(
 
         SaveFriendButton(
             modifier = Modifier.constrainAs(saveBtn) {
-                bottom.linkTo(parent.bottom, margin = 16.dp)
+                bottom.linkTo(parent.bottom,margin16Dp)
                 centerHorizontallyTo(parent)
             },
             onClick = onSaveClick
@@ -255,7 +281,7 @@ fun AddFriendContent(
         if (state.isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(dimensionResource(R.dimen.dimen_48_dp))
                     .constrainAs(createRef()) {
                         centerHorizontallyTo(parent)
                         centerVerticallyTo(parent)
@@ -273,7 +299,7 @@ fun TextAddFriend(modifier: Modifier) {
         fontSize = 28.sp,
         color = MaterialTheme.colorScheme.onBackground,
         fontWeight = FontWeight.Bold,
-        modifier = modifier.padding(top = 30.dp)
+        modifier = modifier.padding(top = dimensionResource(R.dimen.dimen_32_dp))
     )
 }
 
@@ -282,22 +308,22 @@ fun ImportFriendsButton(modifier: Modifier = Modifier, onClick: () -> Unit = {})
     Button(
         onClick = onClick,
         modifier = modifier
-            .height(55.dp)
-            .width(280.dp),
-        shape = RoundedCornerShape(14.dp),
+            .height(dimensionResource(R.dimen.dimen_56_dp))
+            .width(dimensionResource(R.dimen.dimen_280_dp)),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_14_dp)),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color(0xFF00E676).copy(alpha = 0.3f),
-            contentColor = Color.Black
+            containerColor = SelectedTabColor.copy(alpha = 0.3f),
+            contentColor = Black
         ),
-        contentPadding = PaddingValues(horizontal = 16.dp)
+        contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.dimen_16_dp))
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_contacts),
                 contentDescription = "Contacts Icon",
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(dimensionResource(R.dimen.dimen_24_dp))
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.dimen_8_dp)))
             Text(
                 text = LocalContext.current.getString(R.string.import_from_contacts),
                 fontSize = 16.sp
@@ -362,15 +388,14 @@ fun SaveFriendButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
     Button(
         onClick = onClick,
         modifier = modifier
-            .padding(bottom = 30.dp)
-            .height(55.dp)
-            .width(280.dp),
-        shape = RoundedCornerShape(14.dp),
+            .padding(bottom = dimensionResource(R.dimen.dimen_30_dp))
+            .height(dimensionResource(R.dimen.dimen_56_dp))
+            .width(dimensionResource(R.dimen.dimen_280_dp)),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_14_dp)),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color(0xFF00E676),
-            contentColor = Color.Black
+            containerColor = SelectedTabColor,
+            contentColor = Black
         ),
-        contentPadding = PaddingValues(0.dp)
     ) {
         Text(
             text = context.getString(R.string.save_friend),
