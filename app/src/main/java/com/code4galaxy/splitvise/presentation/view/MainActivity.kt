@@ -7,7 +7,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.Color
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.code4galaxy.splitvise.domain.usecase.UserPreferencesManager
@@ -25,12 +24,12 @@ class MainActivity : ComponentActivity() {
     lateinit var userPrefs: UserPreferencesManager
 
 
-  /*  override fun attachBaseContext(newBase: Context) {
-        // Temporarily apply stored locale before anything renders
-        val prefFlow = runBlocking { userPrefs.getLanguage().first() }
-        val localeContext = LocaleUtils.setLocale(newBase, prefFlow)
-        super.attachBaseContext(localeContext)
-    }*/
+    /*  override fun attachBaseContext(newBase: Context) {
+          // Temporarily apply stored locale before anything renders
+          val prefFlow = runBlocking { userPrefs.getLanguage().first() }
+          val localeContext = LocaleUtils.setLocale(newBase, prefFlow)
+          super.attachBaseContext(localeContext)
+      }*/
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,16 +47,16 @@ class MainActivity : ComponentActivity() {
                 "light" -> false
                 else -> isSystemInDarkTheme() // system
             }
-            SplitViseTheme (darkTheme = dark){
+            SplitViseTheme(darkTheme = dark) {
 
                 SplitBuddyNavHost()
             }
         }
     }
 
-    fun getFCM(){
+    fun getFCM() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-            if (task.isSuccessful){
+            if (task.isSuccessful) {
                 val token = task.getResult()
             }
         }
