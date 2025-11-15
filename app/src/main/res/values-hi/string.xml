@@ -126,4 +126,11 @@
     <string name="tab_friends">दोस्त</string>
     <string name="tab_activity">गतिविधि</string>
     <string name="tab_settle">निपटाएँ</string>
+
+    <string name="settle_up">जल्दी निपटाएँ</string>
+    <string name="settle_up_in_seconds">कुछ ही क्षणों में निपटाएँ</string>
+    <string name="easily_see_who_owes">
+    आसानी से देखें कि किसने कितना उधार लिया है।\n
+    आप सीधे और सुरक्षित रूप से अपने मित्रों को भुगतान कर सकते हैं।
+</string>
 </resources>
