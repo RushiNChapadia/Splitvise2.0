@@ -115,7 +115,7 @@
 
     <string name="back">Back</string>
     <string name="add_expense">Add Expense</string>
-    <string name="add_expense_to_start">Add an expense to start</string>
+    <string name="add_expense_to_start">No expenses yet — let’s add your first one!</string>
 
     <!-- Expense Item Row -->
     <string name="you_paid">You paid $%1$.2f</string>
