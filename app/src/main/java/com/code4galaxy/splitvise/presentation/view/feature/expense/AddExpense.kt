@@ -386,14 +386,22 @@ fun AddExpenseScreen(
                     return@Button
                 }
 
+
+                // Edge-case: Only YOU selected
                 if (selectedPeopleRaw.size == 1 && selectedPeopleRaw.contains(currentUserId)) {
-                    Toast.makeText(
-                        context,
-                        "You cannot create an expense only for yourself",
-                        Toast.LENGTH_LONG
-                    ).show()
-                    return@Button
+
+                    // If YOU paid → invalid (you can't owe yourself)
+                    if (selectedItem.value.userId == currentUserId) {
+                        Toast.makeText(
+                            context,
+                            "You cannot create an expense only for yourself",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        return@Button
+                    }
+
                 }
+
 
                 if (expenseTitle.value.isBlank()) {
                     Toast.makeText(context, "Please enter a title", Toast.LENGTH_LONG).show()
