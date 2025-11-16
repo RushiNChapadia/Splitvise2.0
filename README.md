@@ -1,4 +1,4 @@
-# 💰 SplitBuddy App 
+# 💰 SplitBuddy  
 
 SplitBuddy is a modern and friendly **bill-splitting and expense-sharing** app designed to help friends and groups manage shared finances with ease.  
 This document describes each screen of the app’s UI and its intended visual and functional design.
