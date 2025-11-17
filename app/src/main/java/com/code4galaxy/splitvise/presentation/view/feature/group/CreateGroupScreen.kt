@@ -31,6 +31,7 @@ import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -60,6 +61,9 @@ import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
 import com.code4galaxy.splitvise.presentation.view.intent.GroupIntent
+import com.code4galaxy.splitvise.presentation.view.theme.LightBorder
+import com.code4galaxy.splitvise.presentation.view.theme.LightCard
+import com.code4galaxy.splitvise.presentation.view.theme.PrimaryGreen100
 import com.code4galaxy.splitvise.presentation.viewmodel.FriendViewModel
 import com.code4galaxy.splitvise.presentation.viewmodel.GroupViewModel
 import com.google.firebase.auth.FirebaseAuth
@@ -100,19 +104,21 @@ fun CreateGroupScreen(
                 title = {
                     Text(
                         stringResource(R.string.create_group),
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
+                            contentDescription = stringResource(R.string.back),
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White
+                    containerColor = MaterialTheme.colorScheme.surface
                 )
             )
         }
@@ -121,20 +127,20 @@ fun CreateGroupScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .background(Color(0xFFF8F9FA))
+                .background(MaterialTheme.colorScheme.background)
         ) {
             // Group Name Section
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.White)
+                    .background(MaterialTheme.colorScheme.surface)
                     .padding(24.dp, 0.dp, 24.dp, 24.dp)
             ) {
                 Text(
                     text = stringResource(R.string.group_name),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color.Black,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
                 OutlinedTextField(
@@ -147,18 +153,18 @@ fun CreateGroupScreen(
                     placeholder = {
                         Text(
                             stringResource(R.string.enter_group_name_placeholder),
-                            color = Color.Gray
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = Color(0xFFF5F5F5),
-                        unfocusedContainerColor = Color(0xFFF5F5F5),
-                        focusedBorderColor = Color(0xFF00E676),
-                        unfocusedBorderColor = Color(0xFFE0E0E0),
-                        focusedTextColor = Color.Black,
-                        unfocusedTextColor = Color.Black
+                        focusedContainerColor = LightCard,
+                        unfocusedContainerColor = LightCard,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = LightBorder,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -170,7 +176,7 @@ fun CreateGroupScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .background(Color.White)
+                    .background(MaterialTheme.colorScheme.surface)
             ) {
                 Row(
                     modifier = Modifier
@@ -183,16 +189,16 @@ fun CreateGroupScreen(
                         text = stringResource(R.string.select_members),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color.Black
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.x_selected, selectedFriends.size),
                         fontSize = 14.sp,
-                        color = Color(0xFF4B9965)
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
 
-                Divider(color = Color(0xFFE0E0E0), thickness = 1.dp)
+                Divider(color = LightBorder, thickness = 1.dp)
 
                 when {
                     friendState.isLoading -> {
@@ -202,7 +208,7 @@ fun CreateGroupScreen(
                                 .weight(1f),
                             contentAlignment = Alignment.Center
                         ) {
-                            CircularProgressIndicator(color = Color(0xFF00E676))
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                         }
                     }
                     friendState.friends.isEmpty() -> {
@@ -220,13 +226,13 @@ fun CreateGroupScreen(
                                     text = stringResource(R.string.no_friends_yet),
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = Color.Black
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     text = stringResource(R.string.add_friends_to_include),
                                     fontSize = 14.sp,
-                                    color = Color.Gray
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -304,15 +310,15 @@ fun CreateGroupScreen(
                     .height(55.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF00E676),
-                    contentColor = Color.Black,
-                    disabledContainerColor = Color(0xFF00E676).copy(alpha = 0.5f)
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                 )
             ) {
                 if (state.isAddingGroup) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
-                        color = Color.Black,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         strokeWidth = 2.dp
                     )
                 } else {
@@ -345,15 +351,15 @@ fun FriendSelectionItemFromFriend(
                 .size(50.dp)
                 .clip(CircleShape)
                 .background(
-                    if (isSelected) Color(0xFF00E676).copy(alpha = 0.2f)
-                    else Color(0xFFE0E0E0)
+                    if (isSelected) PrimaryGreen100
+                    else LightBorder
                 ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Default.Person,
-                contentDescription = null, // No user-facing string
-                tint = if (isSelected) Color(0xFF00E676) else Color.Gray,
+                contentDescription = null,
+                tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(28.dp)
             )
         }
@@ -365,13 +371,13 @@ fun FriendSelectionItemFromFriend(
                 text = friend.name,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color.Black
+                color = MaterialTheme.colorScheme.onSurface
             )
             if (friend.email.isNotEmpty()) {
                 Text(
                     text = friend.email,
                     fontSize = 14.sp,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -382,19 +388,19 @@ fun FriendSelectionItemFromFriend(
                 .clip(CircleShape)
                 .border(
                     width = 2.dp,
-                    color = if (isSelected) Color(0xFF00E676) else Color(0xFFE0E0E0),
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else LightBorder,
                     shape = CircleShape
                 )
                 .background(
-                    if (isSelected) Color(0xFF00E676) else Color.Transparent
+                    if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
                 ),
             contentAlignment = Alignment.Center
         ) {
             if (isSelected) {
                 Icon(
                     imageVector = Icons.Default.Check,
-                    contentDescription = null, // No user-facing string
-                    tint = Color.Black,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(18.dp)
                 )
             }

@@ -10,7 +10,6 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,23 +27,23 @@ fun TermsAndConditionsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = stringResource(R.string.terms_and_conditions), 
+                        text = stringResource(R.string.terms_and_conditions),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.Black
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = stringResource(R.string.back), 
-                            tint = Color.Black
+                            contentDescription = stringResource(R.string.back),
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White
+                    containerColor = MaterialTheme.colorScheme.surface
                 )
             )
         }
@@ -53,81 +52,81 @@ fun TermsAndConditionsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .background(Color.White)
+                .background(MaterialTheme.colorScheme.surface)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
             // Last Updated Date
             Text(
-                text = stringResource(R.string.terms_last_updated), 
+                text = stringResource(R.string.terms_last_updated),
                 fontSize = 12.sp,
-                color = Color.Gray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             // Introduction
-            SectionTitle(title = stringResource(R.string.terms_title_introduction)) 
+            SectionTitle(title = stringResource(R.string.terms_title_introduction))
             SectionContent(
-                content = stringResource(R.string.terms_content_introduction) 
+                content = stringResource(R.string.terms_content_introduction)
             )
 
             // User Accounts
-            SectionTitle(title = stringResource(R.string.terms_title_accounts)) 
+            SectionTitle(title = stringResource(R.string.terms_title_accounts))
             SectionContent(
-                content = stringResource(R.string.terms_content_accounts) 
+                content = stringResource(R.string.terms_content_accounts)
             )
 
             // Expense Splitting Services
-            SectionTitle(title = stringResource(R.string.terms_title_services)) 
+            SectionTitle(title = stringResource(R.string.terms_title_services))
             SectionContent(
-                content = stringResource(R.string.terms_content_services) 
+                content = stringResource(R.string.terms_content_services)
             )
 
             // User Responsibilities
-            SectionTitle(title = stringResource(R.string.terms_title_responsibilities)) 
+            SectionTitle(title = stringResource(R.string.terms_title_responsibilities))
             SectionContent(
-                content = stringResource(R.string.terms_content_responsibilities) 
+                content = stringResource(R.string.terms_content_responsibilities)
             )
 
             // Privacy and Data
-            SectionTitle(title = stringResource(R.string.terms_title_privacy)) 
+            SectionTitle(title = stringResource(R.string.terms_title_privacy))
             SectionContent(
-                content = stringResource(R.string.terms_content_privacy) 
+                content = stringResource(R.string.terms_content_privacy)
             )
 
             // Payment and Settlements
-            SectionTitle(title = stringResource(R.string.terms_title_payment)) 
+            SectionTitle(title = stringResource(R.string.terms_title_payment))
             SectionContent(
-                content = stringResource(R.string.terms_content_payment) 
+                content = stringResource(R.string.terms_content_payment)
             )
 
             // Intellectual Property
-            SectionTitle(title = stringResource(R.string.terms_title_ip)) 
+            SectionTitle(title = stringResource(R.string.terms_title_ip))
             SectionContent(
-                content = stringResource(R.string.terms_content_ip) 
+                content = stringResource(R.string.terms_content_ip)
             )
 
             // Limitation of Liability
-            SectionTitle(title = stringResource(R.string.terms_title_liability)) 
+            SectionTitle(title = stringResource(R.string.terms_title_liability))
             SectionContent(
-                content = stringResource(R.string.terms_content_liability) 
+                content = stringResource(R.string.terms_content_liability)
             )
 
             // Termination
-            SectionTitle(title = stringResource(R.string.terms_title_termination)) 
+            SectionTitle(title = stringResource(R.string.terms_title_termination))
             SectionContent(
-                content = stringResource(R.string.terms_content_termination) 
+                content = stringResource(R.string.terms_content_termination)
             )
 
             // Changes to Terms
-            SectionTitle(title = stringResource(R.string.terms_title_changes)) 
+            SectionTitle(title = stringResource(R.string.terms_title_changes))
             SectionContent(
-                content = stringResource(R.string.terms_content_changes) 
+                content = stringResource(R.string.terms_content_changes)
             )
 
             // Contact Information
-            SectionTitle(title = stringResource(R.string.terms_title_contact)) 
+            SectionTitle(title = stringResource(R.string.terms_title_contact))
             SectionContent(
-                content = stringResource(R.string.terms_content_contact) 
+                content = stringResource(R.string.terms_content_contact)
             )
 
             // Accept Button
@@ -138,12 +137,12 @@ fun TermsAndConditionsScreen(
                     .padding(top = 24.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF00E676),
-                    contentColor = Color.Black
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
                 Text(
-                    text = stringResource(R.string.i_understand), 
+                    text = stringResource(R.string.i_understand),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -160,7 +159,7 @@ fun SectionTitle(title: String) {
         text = title,
         fontSize = 16.sp,
         fontWeight = FontWeight.Bold,
-        color = Color(0xFF00C853),
+        color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
     )
 }
@@ -170,7 +169,7 @@ fun SectionContent(content: String) {
     Text(
         text = content,
         fontSize = 14.sp,
-        color = Color(0xFF4B9965),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         lineHeight = 20.sp,
         modifier = Modifier.padding(bottom = 8.dp)
     )

@@ -9,14 +9,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
+import com.code4galaxy.splitvise.R
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import com.code4galaxy.splitvise.data.datamodel.GroupDto
 import com.code4galaxy.splitvise.presentation.view.state.GroupScreenState
 import com.code4galaxy.splitvise.presentation.view.state.GroupUiState
+import com.code4galaxy.splitvise.presentation.view.theme.PrimaryGreen100
 
 @Composable
 fun GroupScreenContent(
@@ -37,7 +39,7 @@ fun GroupScreenContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF8F9FA))
+            .background(MaterialTheme.colorScheme.background)
     ) {
         // Only show Create Group Button when there are groups
         val showButton = when (val groupsState = state.groupsState) {
@@ -54,8 +56,8 @@ fun GroupScreenContent(
                     .height(55.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF00E676),
-                    contentColor = Color.Black
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
             ) {
@@ -84,7 +86,7 @@ fun GroupScreenContent(
                 is GroupUiState.Loading -> {
                     CircularProgressIndicator(
                         modifier = Modifier.align(Alignment.Center),
-                        color = Color(0xFF00E676)
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
                 is GroupUiState.Success -> {
@@ -138,13 +140,13 @@ fun EmptyGroupsState(
             modifier = Modifier
                 .size(100.dp)
                 .clip(CircleShape)
-                .background(Color(0xFF00E676).copy(alpha = 0.1f)),
+                .background(PrimaryGreen100),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Default.Group,
                 contentDescription = null,
-                tint = Color(0xFF00E676),
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(50.dp)
             )
         }
@@ -155,7 +157,7 @@ fun EmptyGroupsState(
             text = "No groups yet",
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.Black
+            color = MaterialTheme.colorScheme.onBackground
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -163,30 +165,30 @@ fun EmptyGroupsState(
         Text(
             text = "Create your first group and start\nsplitting expenses with friends",
             fontSize = 14.sp,
-            color = Color.Gray,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             lineHeight = 20.sp
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_24_dp)))
 
         Button(
             onClick = onAddGroupClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(55.dp),
-            shape = RoundedCornerShape(14.dp),
+                .height(dimensionResource(R.dimen.dimen_55_dp)),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_14_dp)),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF00E676),
-                contentColor = Color.Black
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             )
         ) {
             Icon(
                 imageVector = Icons.Default.Add,
                 contentDescription = null,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(dimensionResource(R.dimen.dimen_20_dp))
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.dimen_8_dp)))
             Text(
                 text = "Create Group",
                 fontSize = 16.sp,
@@ -202,18 +204,18 @@ fun ErrorState(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier.padding(32.dp),
+        modifier = modifier.padding(dimensionResource(R.dimen.dimen_32_dp)),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = "⚠️",
             fontSize = 48.sp
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
         Text(
             text = message,
             fontSize = 16.sp,
-            color = Color.Red,
+            color = MaterialTheme.colorScheme.error,
             textAlign = TextAlign.Center
         )
     }
@@ -229,14 +231,14 @@ fun GroupItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onOpenGroup() },
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        shape = RoundedCornerShape(12.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.dimen_2_dp)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_12_dp))
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(dimensionResource(R.dimen.dimen_16_dp)),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -246,33 +248,33 @@ fun GroupItem(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(50.dp)
+                        .size(dimensionResource(R.dimen.dimen_50_dp))
                         .clip(CircleShape)
-                        .background(Color(0xFF00E676).copy(alpha = 0.1f)),
+                        .background(PrimaryGreen100),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Group,
                         contentDescription = null,
-                        tint = Color(0xFF00E676),
-                        modifier = Modifier.size(24.dp)
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(dimensionResource(R.dimen.dimen_24_dp))
                     )
                 }
 
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.dimen_16_dp)))
 
                 Column {
                     Text(
                         text = group.groupName,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color.Black
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_4_dp)))
                     Text(
                         text = "${group.members.size + 1} members",
                         fontSize = 14.sp,
-                        color = Color(0xFF4B9965)
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -326,7 +328,7 @@ private fun GroupScreenPreview_Empty() {
 private fun GroupScreenPreview_Error() {
     GroupScreenContent(
         state = GroupScreenState(
-            groupsState = GroupUiState.Error("Failed to load groups. Please try again.")
+            groupsState = GroupUiState.Error(stringResource(R.string.failed_group))
         ),
         onAddGroupClick = {},
         onDeleteGroupClick = {},

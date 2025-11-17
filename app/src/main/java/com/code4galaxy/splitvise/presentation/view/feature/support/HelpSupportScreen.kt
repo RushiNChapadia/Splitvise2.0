@@ -60,7 +60,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -85,7 +87,7 @@ fun HelpSupportScreen(
     val supportPhone = "+1-111-555-7777"           // <-- put your number here
     val supportEmail = "support@splitbuddy.com"
 
-    // 🔹 Load predefined question options from Firebase once
+    // Load predefined question options from Firebase once
     LaunchedEffect(Unit) {
         viewModel.onEvent(ChatEvent.LoadQuestions)
     }
@@ -101,7 +103,7 @@ fun HelpSupportScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Help & Support", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.help_support), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")
@@ -124,7 +126,7 @@ fun HelpSupportScreen(
                 OutlinedTextField(
                     value = userMessage,
                     onValueChange = { userMessage = it },
-                    placeholder = { Text("Type your question...") },
+                    placeholder = { Text(stringResource(R.string.type_your_question)) },
                     shape = RoundedCornerShape(50),
                     modifier = Modifier
                         .weight(1f)
@@ -216,8 +218,8 @@ fun HelpSupportScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text("Still need help?", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                        Text("Talk to a real person.", color = Color.Gray, fontSize = 14.sp)
+                        Text(stringResource(R.string.still_need_help), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        Text(stringResource(R.string.talk_to_a_real_person), color = Color.Gray, fontSize = 14.sp)
                         Button(
                             onClick = {
                                 // Open email chooser
@@ -243,7 +245,7 @@ fun HelpSupportScreen(
                         ) {
                             Icon(Icons.Default.Email, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Email Support", fontWeight = FontWeight.Medium)
+                            Text(stringResource(R.string.email_support), fontWeight = FontWeight.Medium)
                         }
                         Button(
                             onClick = {
@@ -266,7 +268,7 @@ fun HelpSupportScreen(
                         ) {
                             Icon(Icons.Default.Call, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Call Support", fontWeight = FontWeight.Medium)
+                            Text(stringResource(R.string.call_support), fontWeight = FontWeight.Medium)
                         }
                     }
                 }
@@ -298,7 +300,7 @@ fun HelpSupportScreen(
 fun BotMessage(text: String) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
-            "SplitBuddy Bot",
+            stringResource(R.string.splitbuddy_bot),
             fontSize = 13.sp,
             color = Color.Gray,
             modifier = Modifier.padding(start = 46.dp, bottom = 4.dp)
@@ -332,7 +334,7 @@ fun UserMessage(text: String) {
         horizontalAlignment = Alignment.End
     ) {
         Text(
-            "You",
+            stringResource(R.string.you),
             fontSize = 13.sp,
             color = Color.Gray,
             modifier = Modifier.padding(end = 46.dp, bottom = 4.dp)

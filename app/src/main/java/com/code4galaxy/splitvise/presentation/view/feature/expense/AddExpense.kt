@@ -31,7 +31,7 @@ import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiEvent
-import com.code4galaxy.splitvise.presentation.view.theme.Teal
+import com.code4galaxy.splitvise.presentation.view.theme.*
 import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseInputUiModel
 import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseViewModel
 import com.google.firebase.auth.FirebaseAuth
@@ -62,12 +62,10 @@ fun AddExpenseScreen(
         }
     }
 
-    // Date picker
     val datePickerState = rememberDatePickerState(
         initialSelectedDateMillis = System.currentTimeMillis(),
         selectableDates = object : SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                // Block future dates
                 return utcTimeMillis <= System.currentTimeMillis()
             }
         }
@@ -77,7 +75,6 @@ fun AddExpenseScreen(
     val defaultFormatter = remember { SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()) }
     val selectedDate = remember { mutableStateOf(defaultFormatter.format(Date())) }
 
-    // Inputs
     val expenseTitle = remember { mutableStateOf("") }
     val amount = remember { mutableStateOf("") }
 
@@ -89,43 +86,38 @@ fun AddExpenseScreen(
 
     val expandedDropDown = remember { mutableStateOf(false) }
     val selectedItem = remember {
-        mutableStateOf(
-            UserDto(userId = currentUserId, name = "You")
-        )
+        mutableStateOf(UserDto(userId = currentUserId, name = "You"))
     }
-
 
     data class SelectableUser(val user: UserDto, val isSelected: Boolean)
 
-    // People list state: You + members (exclude duplicate You)
     val people = remember(members, currentUserId) {
         mutableStateOf(
             buildList {
-                add(SelectableUser(user = UserDto(userId = currentUserId, name = "You"), isSelected = true))
+                add(
+                    SelectableUser(
+                        user = UserDto(currentUserId, "You"),
+                        isSelected = true
+                    )
+                )
                 members.forEach { u ->
-                    if (u.userId != currentUserId) add(SelectableUser(user = u, isSelected = false))
+                    if (u.userId != currentUserId) add(SelectableUser(u, false))
                 }
             }
         )
     }
 
-    // Helpers to ensure we always save UIDs
     fun buildAliasMap(members: List<UserDto>): Map<String, String> {
         val m = mutableMapOf<String, String>()
         members.forEach { u ->
             val uid = u.userId.trim()
-            if (uid.isNotBlank()) {
-                m[uid.lowercase()] = uid // uid → uid
-            }
+            if (uid.isNotBlank()) m[uid.lowercase()] = uid
             u.name?.takeIf { it.isNotBlank() }?.let { m[it.trim().lowercase()] = uid }
-            u.email?.substringBefore("@")?.takeIf { it.isNotBlank() }?.let {
-                m[it.trim().lowercase()] = uid
-            }
-            u.email?.takeIf { it.isNotBlank() }?.let {
-                m[it.trim().lowercase()] = uid
-            }
+            u.email?.substringBefore("@")?.takeIf { it.isNotBlank() }
+                ?.let { m[it.trim().lowercase()] = uid }
+            u.email?.takeIf { it.isNotBlank() }
+                ?.let { m[it.trim().lowercase()] = uid }
         }
-        //  map "you" and the current user's display name → current UID
         m["you"] = currentUserId
         if (currentUserName.isNotBlank()) m[currentUserName.trim().lowercase()] = currentUserId
         return m
@@ -134,154 +126,201 @@ fun AddExpenseScreen(
     fun normalizeId(raw: String?, alias: Map<String, String>): String? {
         val x = raw?.trim().orEmpty()
         if (x.isBlank()) return null
-        // if alias knows it (name/email/uid), return UID
         alias[x.lowercase()]?.let { return it }
-        // otherwise assume it's already a UID (unknown to alias) and keep as-is
         return x
     }
-    // ----------------------------------------------------------
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 24.dp, vertical = 36.dp)
     ) {
-        // Header
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(Modifier.height(16.dp))
+
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 24.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.baseline_close_24),
                 contentDescription = "Close",
-                tint = Color.Black,
+                tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
                     .size(32.dp)
                     .clickable { onSaved() }
             )
-            Spacer(modifier = Modifier.width(24.dp))
-            Text("Add New Expense", fontSize = 22.sp, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.width(24.dp))
+
+            Text(
+                "Add New Expense",
+                color = MaterialTheme.colorScheme.onBackground,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Medium
+            )
         }
 
+        Spacer(Modifier.height(24.dp))
+
         // Title
-        Text("Expense Title", fontWeight = FontWeight.Light, fontSize = 18.sp)
+        Text(
+            "Expense Title",
+            color = MaterialTheme.colorScheme.onBackground,
+            fontWeight = FontWeight.Light,
+            fontSize = 18.sp
+        )
+
         OutlinedTextField(
             value = expenseTitle.value,
             onValueChange = {
                 if (it.matches(Regex("^[a-zA-Z0-9 ]{0,25}$"))) {
                     expenseTitle.value = it
                 } else {
-                    Toast.makeText(context, "Only alphanumeric, max 25 characters", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        context,
+                        "Only alphanumeric, max 25 characters",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
-
-
             },
-            placeholder = { Text("eg: Dinner with friends", color = Teal) },
+            placeholder = {
+                Text(
+                    "eg: Dinner with friends",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            },
             leadingIcon = {
                 Icon(
                     painter = painterResource(id = R.drawable.outline_receipt_long_24),
                     contentDescription = null,
-                    tint = Teal
+                    tint = MaterialTheme.colorScheme.primary
                 )
             },
+            shape = RoundedCornerShape(50.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 8.dp),
-            shape = RoundedCornerShape(50.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Teal,
-                unfocusedBorderColor = Teal.copy(alpha = 0.6f),
-                cursorColor = Teal
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                cursorColor = MaterialTheme.colorScheme.primary
             )
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(Modifier.height(20.dp))
 
-        // Amount + Paid By
+        // Amount & Paid By Row
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+
+            // Amount Section -------------------------------------------------------
             Column(modifier = Modifier.weight(1f)) {
-                Text("Amount", fontWeight = FontWeight.Light, fontSize = 18.sp)
+                Text(
+                    "Amount",
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontWeight = FontWeight.Light,
+                    fontSize = 18.sp
+                )
+
                 OutlinedTextField(
                     value = amount.value,
                     onValueChange = { input ->
-                        // Only digits with optional single decimal and up to 2 places
                         if (input.isEmpty() || input.matches(Regex("^\\d*\\.?\\d{0,2}\$"))) {
-
-                            val value = input.toDoubleOrNull()
-                            if (value == null || value <= 100000) {
-                                amount.value = input
-                            } else {
-                                Toast.makeText(context, "Maximum allowed amount is 10,0000", Toast.LENGTH_LONG).show()
-                            }
+                            val v = input.toDoubleOrNull()
+                            if (v == null || v <= 100000) amount.value = input
+                            else Toast.makeText(
+                                context,
+                                "Maximum allowed amount is 10,0000",
+                                Toast.LENGTH_LONG
+                            ).show()
                         }
                     },
-                    placeholder = { Text("0.00", color = Teal) },
+                    placeholder = {
+                        Text("0.00", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    },
                     leadingIcon = {
                         Icon(
                             painter = painterResource(id = R.drawable.outline_attach_money_24),
                             contentDescription = null,
-                            tint = Teal
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     },
-                    modifier = Modifier
-                        .padding(top = 8.dp)
-                        .fillMaxWidth(),
-                    singleLine = true,
                     shape = RoundedCornerShape(50.dp),
+                    singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Teal,
-                        unfocusedBorderColor = Teal.copy(alpha = 0.6f),
-                        cursorColor = Teal
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        cursorColor = MaterialTheme.colorScheme.primary
                     )
                 )
             }
 
-            // Paid by
+            // Paid By --------------------------------------------------------------
             Column(modifier = Modifier.weight(1f)) {
-                Text("Paid By", fontWeight = FontWeight.Light, fontSize = 18.sp)
+                Text(
+                    "Paid By",
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontWeight = FontWeight.Light,
+                    fontSize = 18.sp
+                )
+
                 ExposedDropdownMenuBox(
                     expanded = expandedDropDown.value,
-                    onExpandedChange = { expandedDropDown.value = !expandedDropDown.value },
+                    onExpandedChange = {
+                        expandedDropDown.value =
+                            !expandedDropDown.value
+                    },
                     modifier = Modifier.padding(top = 8.dp)
                 ) {
                     TextField(
-                        modifier = Modifier.menuAnchor(),
                         value = selectedItem.value.name,
                         onValueChange = {},
                         readOnly = true,
+                        modifier = Modifier
+                            .menuAnchor(),
                         trailingIcon = {
-                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedDropDown.value)
+                            ExposedDropdownMenuDefaults.TrailingIcon(
+                                expanded = expandedDropDown.value
+                            )
                         },
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(
+                            color = MaterialTheme.colorScheme.onPrimary
+                        ),
                         colors = ExposedDropdownMenuDefaults.textFieldColors(
-                            focusedContainerColor = Teal,
-                            unfocusedContainerColor = Teal,
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
+                            focusedContainerColor = MaterialTheme.colorScheme.primary,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.primary,
+                            focusedTextColor = MaterialTheme.colorScheme.onPrimary,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onPrimary,
                             focusedIndicatorColor = Color.Transparent,
                             unfocusedIndicatorColor = Color.Transparent,
-                            cursorColor = Color.White
+                            cursorColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         shape = RoundedCornerShape(50.dp),
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = Color.White)
                     )
 
                     ExposedDropdownMenu(
                         expanded = expandedDropDown.value,
-                        onDismissRequest = { expandedDropDown.value = false }
+                        onDismissRequest = {
+                            expandedDropDown.value = false
+                        }
                     ) {
-                        // Members
                         members.forEach { item ->
                             DropdownMenuItem(
-                                text = { Text(item.name.ifBlank { item.email.substringBefore("@") }) },
+                                text = {
+                                    Text(
+                                        item.name.ifBlank {
+                                            item.email.substringBefore("@")
+                                        },
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                },
                                 onClick = {
                                     selectedItem.value = item
                                     expandedDropDown.value = false
@@ -294,10 +333,16 @@ fun AddExpenseScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(Modifier.height(20.dp))
 
-        // Date
-        Text("Date", fontWeight = FontWeight.Light, fontSize = 18.sp)
+        // Date ---------------------------------------------------------------------
+        Text(
+            "Date",
+            color = MaterialTheme.colorScheme.onBackground,
+            fontWeight = FontWeight.Light,
+            fontSize = 18.sp
+        )
+
         OutlinedTextField(
             value = selectedDate.value,
             onValueChange = {},
@@ -306,46 +351,54 @@ fun AddExpenseScreen(
                 Icon(
                     imageVector = Icons.Default.CalendarMonth,
                     contentDescription = "Select Date",
-                    tint = Teal,
-                    modifier = Modifier.clickable { showDatePicker.value = true }
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable {
+                        showDatePicker.value = true
+                    }
                 )
             },
+            shape = RoundedCornerShape(50.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 8.dp),
-            shape = RoundedCornerShape(50.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Teal,
-                unfocusedBorderColor = Teal.copy(alpha = 0.6f),
-                cursorColor = Teal
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                cursorColor = MaterialTheme.colorScheme.primary
             )
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(Modifier.height(24.dp))
 
-        // Split Among header
+        // Split Among --------------------------------------------------------------
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("Split Among", fontWeight = FontWeight.Light, fontSize = 18.sp)
+            Text(
+                "Split Among",
+                color = MaterialTheme.colorScheme.onBackground,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Light
+            )
             Text(
                 "Select All",
-                color = Teal,
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Light,
                 modifier = Modifier.clickable {
-                    people.value = people.value.map { it.copy(isSelected = true) }
+                    people.value =
+                        people.value.map { it.copy(isSelected = true) }
                 }
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(Modifier.height(16.dp))
 
-        // Split Among avatars - horizontally scrollable
+        // Avatars ------------------------------------------------------------------
         if (people.value.isEmpty()) {
             Text(
                 text = "No members available. Add friends or group members first.",
-                color = Color.Gray,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 14.sp,
                 modifier = Modifier.padding(vertical = 16.dp)
             )
@@ -363,7 +416,8 @@ fun AddExpenseScreen(
                         isSelected = selectable.isSelected,
                         onClick = {
                             people.value = people.value.mapIndexed { i, su ->
-                                if (i == index) su.copy(isSelected = !su.isSelected) else su
+                                if (i == index) su.copy(isSelected = !su.isSelected)
+                                else su
                             }
                         }
                     )
@@ -371,9 +425,9 @@ fun AddExpenseScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(36.dp))
+        Spacer(Modifier.height(36.dp))
 
-        // Save
+        // Save Button --------------------------------------------------------------
         Button(
             onClick = {
                 val selectedPeopleRaw = people.value
@@ -381,16 +435,15 @@ fun AddExpenseScreen(
                     .map { it.user.userId }
 
                 if (selectedPeopleRaw.isEmpty()) {
-                    Toast.makeText(context, "Please select at least one member", Toast.LENGTH_LONG)
-                        .show()
+                    Toast.makeText(
+                        context,
+                        "Please select at least one member",
+                        Toast.LENGTH_LONG
+                    ).show()
                     return@Button
                 }
 
-
-                // Edge-case: Only YOU selected
                 if (selectedPeopleRaw.size == 1 && selectedPeopleRaw.contains(currentUserId)) {
-
-                    // If YOU paid → invalid (you can't owe yourself)
                     if (selectedItem.value.userId == currentUserId) {
                         Toast.makeText(
                             context,
@@ -399,23 +452,33 @@ fun AddExpenseScreen(
                         ).show()
                         return@Button
                     }
-
                 }
 
-
                 if (expenseTitle.value.isBlank()) {
-                    Toast.makeText(context, "Please enter a title", Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        context,
+                        "Please enter a title",
+                        Toast.LENGTH_LONG
+                    ).show()
                     return@Button
                 }
 
                 if (amount.value.isBlank()) {
-                    Toast.makeText(context, "Please enter an amount", Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        context,
+                        "Please enter an amount",
+                        Toast.LENGTH_LONG
+                    ).show()
                     return@Button
                 }
 
                 val totalAmount = amount.value.toDoubleOrNull()
                 if (totalAmount == null || totalAmount <= 0) {
-                    Toast.makeText(context, "Enter a valid amount", Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        context,
+                        "Enter a valid amount",
+                        Toast.LENGTH_LONG
+                    ).show()
                     return@Button
                 }
 
@@ -426,21 +489,23 @@ fun AddExpenseScreen(
                     System.currentTimeMillis()
                 }
 
-                // Normalize to UIDs before saving
                 val alias = buildAliasMap(members)
 
                 val normalizedPeople = selectedPeopleRaw
                     .mapNotNull { normalizeId(it, alias) }
                     .distinct()
 
-                val resolvedPaidByRaw = selectedItem.value.userId
-                val normalizedPaidBy = normalizeId(resolvedPaidByRaw, alias)
+                val normalizedPaidBy =
+                    normalizeId(selectedItem.value.userId, alias)
 
                 if (normalizedPaidBy == null || normalizedPeople.isEmpty()) {
-                    Toast.makeText(context, "Could not resolve members to UIDs", Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        context,
+                        "Could not resolve members to UIDs",
+                        Toast.LENGTH_LONG
+                    ).show()
                     return@Button
                 }
-                // -----------------------------------------------------
 
                 val input = ExpenseInputUiModel(
                     title = expenseTitle.value.trim(),
@@ -456,19 +521,22 @@ fun AddExpenseScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(55.dp),
+            shape = RoundedCornerShape(50.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Teal,
-                contentColor = Color.White
-            ),
-            shape = RoundedCornerShape(50.dp)
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            )
         ) {
-            Text("Save Expense", fontWeight = FontWeight.Bold)
+            Text(
+                "Save Expense",
+                fontWeight = FontWeight.Bold
+            )
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(Modifier.height(20.dp))
     }
 
-    // Date picker dialog
+    // Date Picker -------------------------------------------------------
     if (showDatePicker.value) {
         DatePickerDialog(
             onDismissRequest = { showDatePicker.value = false },
@@ -477,18 +545,24 @@ fun AddExpenseScreen(
                     onClick = {
                         val millis = datePickerState.selectedDateMillis
                         if (millis != null) {
-                            val formatted = defaultFormatter.format(Date(millis))
-                            selectedDate.value = formatted
+                            selectedDate.value =
+                                defaultFormatter.format(Date(millis))
                         }
                         showDatePicker.value = false
                     },
-                    colors = ButtonDefaults.textButtonColors(contentColor = Teal)
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.primary
+                    )
                 ) { Text("OK") }
             },
             dismissButton = {
                 TextButton(
-                    onClick = { showDatePicker.value = false },
-                    colors = ButtonDefaults.textButtonColors(contentColor = Teal)
+                    onClick = {
+                        showDatePicker.value = false
+                    },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.primary
+                    )
                 ) { Text("Cancel") }
             }
         ) {
@@ -497,6 +571,7 @@ fun AddExpenseScreen(
     }
 }
 
+
 @Composable
 private fun UserAvatar(
     user: UserDto,
@@ -504,47 +579,63 @@ private fun UserAvatar(
     onClick: () -> Unit
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+
+        val selectedBorder = MaterialTheme.colorScheme.primary
+        val unselectedBackground = MaterialTheme.colorScheme.surfaceVariant
+        val unselectedIconTint = MaterialTheme.colorScheme.onSurfaceVariant
+
         Box(
             modifier = Modifier
                 .size(60.dp)
                 .clip(CircleShape)
-                .background(if (isSelected) Color(0xFFE8F5E9) else Color(0xFFE0E0E0))
+                .background(
+                    if (isSelected)
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                    else unselectedBackground
+                )
                 .border(
                     width = 2.dp,
-                    color = if (isSelected) Teal else Color.Transparent,
+                    color = if (isSelected) selectedBorder else Color.Transparent,
                     shape = CircleShape
                 )
                 .clickable { onClick() },
             contentAlignment = Alignment.Center
         ) {
+
             Icon(
                 painter = painterResource(id = R.drawable.outline_person_24),
                 contentDescription = user.name,
-                tint = if (isSelected) Teal else Color.Gray,
+                tint = if (isSelected)
+                    MaterialTheme.colorScheme.primary
+                else unselectedIconTint,
                 modifier = Modifier.size(38.dp)
             )
+
             if (isSelected) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .size(20.dp)
                         .clip(CircleShape)
-                        .background(Teal),
+                        .background(MaterialTheme.colorScheme.primary),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.outline_check_small_24),
                         contentDescription = "Selected",
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(14.dp)
                     )
                 }
             }
         }
-        Spacer(modifier = Modifier.height(8.dp))
+
+        Spacer(Modifier.height(8.dp))
+
         Text(
             text = user.name.ifBlank { "User" },
             fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.Light
         )
     }

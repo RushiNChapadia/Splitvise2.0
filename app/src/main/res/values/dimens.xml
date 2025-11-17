@@ -24,4 +24,7 @@
     <dimen name="dimen_120_dp">120dp</dimen>
     <dimen name="dimen_180_dp">180dp</dimen>
     <dimen name="dimen_280_dp">280dp</dimen>
+    <dimen name="dimen_50_dp">50dp</dimen>
+    <dimen name="dimen_2_dp">2dp</dimen>
+    <dimen name="dimen_55_dp">55dp</dimen>
 </resources>
