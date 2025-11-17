@@ -1,7 +1,7 @@
 package com.code4galaxy.splitvise.domain.model
 import androidx.compose.ui.graphics.Color
-import com.code4galaxy.splitvise.presentation.view.theme.GreenOwed
-import com.code4galaxy.splitvise.presentation.view.theme.RedOwe
+import com.code4galaxy.splitvise.presentation.view.theme.OweRed
+import com.code4galaxy.splitvise.presentation.view.theme.OwedGreen
 
 data class Friend(
     val id: String = "",
@@ -17,8 +17,8 @@ data class Friend(
 ) {
     fun getStatusColor(): Color {
         return when {
-            amount > 0 -> GreenOwed
-            amount < 0 -> RedOwe
+            amount > 0 -> OwedGreen
+            amount < 0 -> OweRed
             else -> Color.Gray
         }
     }

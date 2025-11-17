@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import com.code4galaxy.splitvise.R
+import com.code4galaxy.splitvise.presentation.view.theme.Black
+import com.code4galaxy.splitvise.presentation.view.theme.Gray
 
 @Composable
 fun OnBoardingSettleUpScreen(
@@ -90,6 +92,20 @@ fun OnBoardingSettleUpScreen(
                 }
         )
 
+        TextButton(
+            onClick = onSkipClick,
+            modifier = Modifier.constrainAs(skipText) {
+                bottom.linkTo(continueBtn.top, margin = margin12Dp)
+                start.linkTo(parent.start)
+                end.linkTo(parent.end)
+            }
+        ) {
+            Text(
+                text = "Skip",
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold,
+            )
+        }
 
         ContinueButton(
             modifier = Modifier.constrainAs(continueBtn) {
@@ -112,6 +128,8 @@ fun ContinueButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
         colors = ButtonDefaults.buttonColors(
             containerColor = Color(0xFF00E676),
             contentColor = Color.Black
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = Black
         ),
         contentPadding = PaddingValues(0.dp)
     ) {

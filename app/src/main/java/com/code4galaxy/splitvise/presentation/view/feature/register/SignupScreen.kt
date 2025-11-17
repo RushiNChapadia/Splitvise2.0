@@ -29,12 +29,8 @@ import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
 import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
 import com.code4galaxy.splitvise.R
-import com.code4galaxy.splitvise.presentation.view.theme.BackgroundLight
 import com.code4galaxy.splitvise.presentation.view.theme.Black
 import com.code4galaxy.splitvise.presentation.view.theme.Gray
-import com.code4galaxy.splitvise.presentation.view.theme.SelectedTabColor
-import com.code4galaxy.splitvise.presentation.view.theme.UnselectedTextColor
-import com.code4galaxy.splitvise.presentation.view.theme.unfocusedIndicatorColor
 
 @SuppressLint("LocalContextResourcesRead")
 @Composable
@@ -178,7 +174,7 @@ fun SignupScreen(
 
         if (state.result is AuthResult.Loading) {
             CircularProgressIndicator(
-                color = SelectedTabColor,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                     .size(dimensionResource(R.dimen.dimen_48_dp))
                     .constrainAs(createRef()) {
@@ -208,7 +204,7 @@ fun TextRegisterDescription(modifier: Modifier) {
     Text(
         text = stringResource(R.string.signup_description),
         fontSize = 14.sp,
-        color = UnselectedTextColor,
+        color = MaterialTheme.colorScheme.primary,
         modifier = modifier
             .padding(vertical = dimensionResource(R.dimen.dimen_4_dp))
             .padding(horizontal = dimensionResource(R.dimen.dimen_8_dp))
@@ -235,7 +231,7 @@ fun NameRegisterInputField(
                 Icon(
                     painter = painterResource(id = R.drawable.ic_person),
                     contentDescription = stringResource(R.string.content_desc_person_icon),
-                    tint = UnselectedTextColor
+                    tint = MaterialTheme.colorScheme.primary
                 )
             },
             placeholder = {
@@ -244,10 +240,10 @@ fun NameRegisterInputField(
             singleLine = true,
             shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_12_dp)),
             colors = TextFieldDefaults.colors(
-                focusedContainerColor = BackgroundLight,
-                unfocusedContainerColor = BackgroundLight,
-                focusedIndicatorColor = SelectedTabColor,
-                unfocusedIndicatorColor = unfocusedIndicatorColor,
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor =  MaterialTheme.colorScheme.surface,
+                focusedIndicatorColor =  MaterialTheme.colorScheme.primary,
+                unfocusedIndicatorColor = MaterialTheme.colorScheme.primary,
                 focusedTextColor = Black,
                 unfocusedTextColor = Black
             ),
@@ -278,7 +274,7 @@ fun EmailRegisterInputField(
                 Icon(
                     imageVector = Icons.Default.MailOutline,
                     contentDescription = stringResource(R.string.content_desc_email_icon),
-                    tint = UnselectedTextColor
+                    tint = MaterialTheme.colorScheme.primary
                 )
             },
             placeholder = {
