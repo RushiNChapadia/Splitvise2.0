@@ -55,11 +55,12 @@ fun OnBoardingSettleUpScreen(
             modifier = Modifier
                 .fillMaxWidth(0.9f)
                 .aspectRatio(1.4f)
-                .clip(RoundedCornerShape(24.dp))
                 .shadow(
                     elevation = 12.dp,
-                    shape = RoundedCornerShape(24.dp)
+                    shape = RoundedCornerShape(24.dp),
+                    clip = false
                 )
+                .clip(RoundedCornerShape(24.dp))
                 .constrainAs(image) {
                     top.linkTo(parent.top, margin = 100.dp)
                     centerHorizontallyTo(parent)
@@ -129,11 +130,11 @@ fun ContinueButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
         onClick = onClick,
         modifier = modifier
             .height(55.dp)
-            .width(280.dp),
+            .fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color(0xFF00E676),
-            contentColor = Color.Black
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary
         ),
         contentPadding = PaddingValues(0.dp)
     ) {

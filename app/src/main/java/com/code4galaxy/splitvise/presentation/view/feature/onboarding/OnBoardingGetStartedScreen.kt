@@ -116,12 +116,14 @@ fun GetStartedScreen(
                         end.linkTo(parent.end)
                         width = androidx.constraintlayout.compose.Dimension.fillToConstraints
                     },
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
                 shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_14_dp))
             ) {
                 Text(
                     text = "Get Started",
-                    color = Black,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp
                 )
