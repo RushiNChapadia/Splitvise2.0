@@ -277,7 +277,7 @@ fun GroupItem(
                 }
             }
 
-            IconButton(
+            /*IconButton(
                 onClick = onDeleteClick,
                 modifier = Modifier
                     .size(40.dp)
@@ -290,7 +290,7 @@ fun GroupItem(
                     tint = Color(0xFFE53935),
                     modifier = Modifier.size(20.dp)
                 )
-            }
+            }*/
         }
     }
 }
