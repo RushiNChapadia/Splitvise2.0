@@ -16,7 +16,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CustomPillTab(
@@ -28,7 +27,10 @@ fun CustomPillTab(
     Tab(
         modifier = modifier
             .clip(RoundedCornerShape(50.dp))
-            .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary)
+            .background(
+                if (selected) MaterialTheme.colorScheme.primary
+                else Color.Transparent
+            )
             .padding(2.dp),
         selected = selected,
         onClick = onClick,
@@ -37,10 +39,11 @@ fun CustomPillTab(
                 text = text,
                 fontSize = 14.sp,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (selected) Color.Black else MaterialTheme.colorScheme.primary,
+                color = if (selected) MaterialTheme.colorScheme.onPrimary
+                else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                overflow = TextOverflow.Visible,  // Add this line
-                softWrap = false  // Add this line to prevent wrapping
+                overflow = TextOverflow.Visible,
+                softWrap = false
             )
         }
     )

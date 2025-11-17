@@ -31,13 +31,6 @@ fun OnboardingPagerScreen(
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { pages.size })
     val coroutineScope = rememberCoroutineScope()
 
-    fun complete() {
-        viewModel.completeOnboarding()
-        navController.navigate(RootRoute.Auth.route) {
-            popUpTo(RootRoute.Onboarding.route) { inclusive = true }
-        }
-    }
-
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background
@@ -75,13 +68,23 @@ fun OnboardingPagerScreen(
                             }
                         }
                     },
-                    onSkipClick = { complete() },
+                    onSkipClick = {
+                        viewModel.completeOnboarding()
+                        navController.navigate(RootRoute.Auth.route) {
+                            popUpTo(RootRoute.Splash.route) { inclusive = true }
+                        }
+                    }
                 )
 
 
                 "settle" -> OnBoardingSettleUpScreen (
-                    onSkipClick = { complete() },
-                    onContinueClick = {
+                    onSkip = {
+                        viewModel.completeOnboarding()
+                        navController.navigate(RootRoute.Auth.route) {
+                            popUpTo(RootRoute.Splash.route) { inclusive = true }
+                        }
+                    },
+                    onContinue = {
                         if (page < pages.lastIndex) {
                             coroutineScope.launch {
                                 pagerState.animateScrollToPage(page + 1)
@@ -91,7 +94,13 @@ fun OnboardingPagerScreen(
                 )
 
                 "get_started" -> GetStartedScreen(
-                    onGetStartedClick = { complete() }
+                     onGetStartedClick = {
+                        viewModel.completeOnboarding()
+                         navController.navigate(RootRoute.Auth.route) {
+                             popUpTo(RootRoute.Splash.route) { inclusive = true }
+                         }
+                    },
+
                 )
 
             }
