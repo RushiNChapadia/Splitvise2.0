@@ -13,7 +13,6 @@ import com.code4galaxy.splitvise.R
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -23,6 +22,7 @@ import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiState
+import com.code4galaxy.splitvise.presentation.view.theme.*
 import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseViewModel
 import com.google.firebase.auth.FirebaseAuth
 import androidx.compose.ui.res.stringResource
@@ -56,30 +56,32 @@ fun GroupDetailsScreen(
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
                             contentDescription = stringResource(R.string.group_details_back),
-                            tint = Color.White
+                            tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 },
                 title = {
                     Text(
                         text = groupName,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Teal)
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                )
             )
         },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onAddExpense,
-                containerColor = Teal
+                containerColor = MaterialTheme.colorScheme.primary
             ) {
                 Icon(
                     Icons.Default.ReceiptLong,
                     contentDescription = stringResource(R.string.group_details_add_expense),
-                    tint = Color.White
+                    tint = MaterialTheme.colorScheme.onPrimary
                 )
             }
         }
@@ -111,7 +113,7 @@ fun GroupDetailsContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFFF7FAFA))
+            .background(MaterialTheme.colorScheme.background)
     ) {
 
         if (grouped.isEmpty() || grouped.all { it.value.isEmpty() }) {
@@ -133,14 +135,12 @@ fun GroupDetailsContent(
 
                 Text(
                     text = stringResource(R.string.group_details_empty_text),
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Light
                 )
             }
-        }
-
-        else {
+        } else {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -152,7 +152,7 @@ fun GroupDetailsContent(
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = month,
-                            color = Color.Gray,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 13.sp,
                             modifier = Modifier.padding(vertical = 4.dp)
@@ -212,15 +212,15 @@ fun ExpenseItemRow(
     val (label, labelColor, valueText) = when {
         youBorrowed > 0.0 -> Triple(
             stringResource(R.string.group_details_you_borrowed),
-            Color(0xFFD35400),
+            WarningYellow,
             "$${"%.2f".format(youBorrowed)}"
         )
         youLent > 0.0 -> Triple(
             stringResource(R.string.group_details_you_lent),
-            Color(0xFF2E7D32),
+            OwedGreen,
             "$${"%.2f".format(youLent)}"
         )
-        else -> Triple("", Color.Gray, "")
+        else -> Triple("", MaterialTheme.colorScheme.onSurfaceVariant, "")
     }
 
     val payerName = if (payerIsYou)
@@ -252,13 +252,13 @@ fun ExpenseItemRow(
                 Text(
                     text = month,
                     fontSize = 11.sp,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     text = day,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.DarkGray
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
@@ -269,17 +269,22 @@ fun ExpenseItemRow(
                     text = expense.title,
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontWeight = FontWeight.Medium,
-                        color = Color(0xFF37474F)
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 )
                 Text(
                     text = paidByText,
-                    style = MaterialTheme.typography.bodySmall.copy(color = Color.Gray)
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 )
             }
 
             if (label.isNotEmpty()) {
-                Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 8.dp)) {
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    modifier = Modifier.padding(start = 8.dp)
+                ) {
                     Text(text = label, fontSize = 11.sp, color = labelColor)
                     Text(
                         text = valueText,
@@ -292,7 +297,7 @@ fun ExpenseItemRow(
         }
 
         Divider(
-            color = Color(0xFFE0E0E0),
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.20f),
             thickness = 1.dp,
             modifier = Modifier.padding(start = 40.dp, top = 2.dp)
         )
