@@ -169,8 +169,6 @@
     friends back directly and securely within the\n
     app.
     </string>
-    <string name="easily_see_who_owes_what_you_can_pay">Easily see who owes what you can pay </string>
-    <string name="friends_back_directly_and_securely_within_the">"friends back directly and securely within the "</string>
     <string name="app">app</string>
     <string name="edit_profile">Edit Profile</string>
     <string name="loading_profile">Loading profile...</string>
@@ -225,5 +223,4 @@
     <string name="settle_up_in_seconds">Settle Up in Seconds</string>
     <string name="easily_see_who_owes_what_you_can_pay">Easily see who owes what. You can pay\n</string>
     <string name="friends_back_directly_and_securely_within_the">friends back directly and securely within the\n</string>
-    <string name="app">app.</string>
 </resources>

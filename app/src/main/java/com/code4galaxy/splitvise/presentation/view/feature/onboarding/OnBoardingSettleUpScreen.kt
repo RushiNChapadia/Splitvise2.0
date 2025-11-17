@@ -16,6 +16,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -42,7 +43,7 @@ fun OnBoardingSettleUpScreen(
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        val (image, title, subtitle, continueBtn) = createRefs()
+        val (image, title, subtitle, continueBtn, skipText) = createRefs()
 
         val isDark = isSystemInDarkTheme()
         val imageRes = if (isDark) R.drawable.settle_up_dark else R.drawable.settle_up_light
@@ -117,8 +118,7 @@ fun OnBoardingSettleUpScreen(
                 bottom.linkTo(parent.bottom, margin = 32.dp)
                 centerHorizontallyTo(parent)
             },
-            onClick = onContinue
-            onClick = onSkip
+            onClick = onContinue,
         )
     }
 }
