@@ -34,20 +34,22 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
         setContent {
             val themeVm: ThemeViewModel = hiltViewModel()
             val mode by themeVm.themeMode.collectAsStateWithLifecycle()  // "light" | "dark" | "system"
 
-            SetStatusBarColor(
-                color = MaterialTheme.colorScheme.background
-            )
-
             val dark = when (mode) {
                 "dark" -> true
                 "light" -> false
-                else -> isSystemInDarkTheme() // system
+                else -> isSystemInDarkTheme()
             }
+
             SplitViseTheme(darkTheme = dark) {
+
+                SetStatusBarColor(
+                    color = MaterialTheme.colorScheme.background
+                )
 
                 SplitBuddyNavHost()
             }
