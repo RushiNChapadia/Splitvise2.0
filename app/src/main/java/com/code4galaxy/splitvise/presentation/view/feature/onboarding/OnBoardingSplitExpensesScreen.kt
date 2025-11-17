@@ -89,7 +89,7 @@ fun SplitEquallyOnboardingScreen(
                     end.linkTo(parent.end)
                 }
             ) {
-                Text(text = "Skip", color = Color(0xFF00E676),  fontWeight = FontWeight.Bold,)
+                Text(text = "Skip", color = MaterialTheme.colorScheme.primary,  fontWeight = FontWeight.Bold,)
             }
 
             Button(
@@ -104,7 +104,7 @@ fun SplitEquallyOnboardingScreen(
                     },
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF00E676),
+                    containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = Color.Black
                 ),
             ) {

@@ -31,6 +31,13 @@ fun OnboardingPagerScreen(
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { pages.size })
     val coroutineScope = rememberCoroutineScope()
 
+    fun complete() {
+        viewModel.completeOnboarding()
+        navController.navigate(RootRoute.Auth.route) {
+            popUpTo(RootRoute.Onboarding.route) { inclusive = true }
+        }
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background
@@ -68,22 +75,12 @@ fun OnboardingPagerScreen(
                             }
                         }
                     },
-                    onSkipClick = {
-                        viewModel.completeOnboarding()
-                        navController.navigate(RootRoute.Auth.route) {
-                            popUpTo(RootRoute.Splash.route) { inclusive = true }
-                        }
-                    }
+                    onSkipClick = { complete() },
                 )
 
 
                 "settle" -> OnBoardingSettleUpScreen (
-                    onSkipClick = {
-                        viewModel.completeOnboarding()
-                        navController.navigate(RootRoute.Auth.route) {
-                            popUpTo(RootRoute.Splash.route) { inclusive = true }
-                        }
-                    },
+                    onSkipClick = { complete() },
                     onContinueClick = {
                         if (page < pages.lastIndex) {
                             coroutineScope.launch {
@@ -94,13 +91,7 @@ fun OnboardingPagerScreen(
                 )
 
                 "get_started" -> GetStartedScreen(
-                     onGetStartedClick = {
-                        viewModel.completeOnboarding()
-                         navController.navigate(RootRoute.Auth.route) {
-                             popUpTo(RootRoute.Splash.route) { inclusive = true }
-                         }
-                    },
-
+                    onGetStartedClick = { complete() }
                 )
 
             }

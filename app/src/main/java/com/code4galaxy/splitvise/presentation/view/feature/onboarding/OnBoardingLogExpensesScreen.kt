@@ -216,7 +216,7 @@ fun OnboardingContent(
                         width = androidx.constraintlayout.compose.Dimension.fillToConstraints
                     },
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E676))
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Text(text = "Continue", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.Black)
             }
