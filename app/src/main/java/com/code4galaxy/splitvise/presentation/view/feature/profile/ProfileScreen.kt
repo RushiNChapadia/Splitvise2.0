@@ -112,13 +112,13 @@ fun ProfileScreen(
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(20.dp),
             icon = {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.Logout,
                     contentDescription = null,
-                    tint = Color(0xFFE53935),
+                    tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(32.dp)
                 )
             },
@@ -127,14 +127,14 @@ fun ProfileScreen(
                     text = stringResource(R.string.logout),
                     fontWeight = FontWeight.Bold,
                     fontSize = 20.sp,
-                    color = Color.Black
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             },
             text = {
                 Text(
                     text = stringResource(R.string.are_you_sure_you_want_to_logout_from_your_account),
                     fontSize = 16.sp,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 22.sp
                 )
             },
@@ -146,8 +146,8 @@ fun ProfileScreen(
                         authViewModel.onEvent(AuthEvent.Logout)
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFE53935),
-                        contentColor = Color.White
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
                     ),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.height(48.dp)
@@ -158,7 +158,7 @@ fun ProfileScreen(
             dismissButton = {
                 OutlinedButton(
                     onClick = { showLogoutDialog = false },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF4CAF50)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.height(48.dp)
                 ) {
@@ -173,7 +173,7 @@ fun ProfileScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .background(Color(0xFFF6F7F8))
+            .background(MaterialTheme.colorScheme.background)
             .padding(18.dp)
     ) {
         // Header
@@ -182,12 +182,12 @@ fun ProfileScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.Black)
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
             }
             Spacer(modifier = Modifier.weight(0.5f))
             Text(
                 text = stringResource(R.string.profile_and_settings),
-                color = Color.Black,
+                color = MaterialTheme.colorScheme.onBackground,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -198,8 +198,8 @@ fun ProfileScreen(
 
         // User Info
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            Text(displayUser?.name ?: stringResource(R.string.loading), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.Black)
-            Text(displayUser?.email ?: "", fontSize = 14.sp, color = Color.Gray)
+            Text(displayUser?.name ?: stringResource(R.string.loading), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+            Text(displayUser?.email ?: "", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (displayUser?.isPremiumUser == true) {
                 Text("⭐ Premium User", color = Color(0xFFFFD700), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
@@ -210,11 +210,11 @@ fun ProfileScreen(
         // --- Account Settings ---
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text(stringResource(R.string.account_settings), color = Color.Gray, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.account_settings), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(8.dp))
 
                 SettingRow(Icons.Default.Person, "Edit Profile", onClick = onEdit)
@@ -307,11 +307,11 @@ fun ProfileScreen(
         // --- Preferences ---
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text(stringResource(R.string.preferences), color = Color.Gray, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.preferences), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(8.dp))
 
                 SettingRow(Icons.Default.Notifications,
@@ -357,7 +357,7 @@ fun ProfileScreen(
         // --- Logout ---
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { showLogoutDialog = true }
@@ -373,7 +373,7 @@ fun ProfileScreen(
 
         Text(
             text = "App Version v$versionName",
-            color = Color.Gray,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 14.sp,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
@@ -397,10 +397,10 @@ fun SettingRow(
             .clickable { onClick?.invoke() }
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, tint = Color(0xFF4CAF50), modifier = Modifier.size(24.dp))
+            Icon(icon, contentDescription = null,  tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
             Spacer(modifier = Modifier.width(16.dp))
-            Text(text = text, color = Color.Black, fontSize = 16.sp)
+            Text(text = text,color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp)
         }
-        trailing?.invoke() ?: Icon(Icons.Default.ArrowForwardIos, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(18.dp))
+        trailing?.invoke() ?: Icon(Icons.Default.ArrowForwardIos, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
     }
 }

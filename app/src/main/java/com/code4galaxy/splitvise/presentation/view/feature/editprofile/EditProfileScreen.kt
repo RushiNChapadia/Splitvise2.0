@@ -88,12 +88,13 @@ fun EditProfileScreen(
             localNumber = parts.local
         }
     }
+    val colors = MaterialTheme.colorScheme
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(text = stringResource(R.string.edit_profile),
-                    color = Color.Black,
+                    color = colors.onSurface,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
@@ -105,7 +106,9 @@ fun EditProfileScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = "Back",
+                            tint = colors.onSurface
+
                         )
                     }
                 },
@@ -124,7 +127,9 @@ fun EditProfileScreen(
                     ) {
                         Icon(
                             Icons.Filled.Save,
-                            contentDescription = "Save"
+                            contentDescription = "Save",
+                            tint = colors.primary
+
                         )
                     }
                 }
@@ -139,7 +144,7 @@ fun EditProfileScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (userState is ResultWrapper.Loading && user == null) {
-                Text(stringResource(R.string.loading_profile), fontSize = 16.sp)
+                Text(stringResource(R.string.loading_profile), fontSize = 16.sp, color = colors.onSurface)
             } else {
                 Spacer(modifier = Modifier.height(20.dp))
 
@@ -147,12 +152,13 @@ fun EditProfileScreen(
                 OutlinedTextField(
                     value = name,
                     colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color(0xFFF5F5F5),
-                        unfocusedContainerColor = Color(0xFFF5F5F5),
-                        focusedIndicatorColor = Color(0xFF00E676),
-                        unfocusedIndicatorColor = Color(0xFFE0E0E0),
-                        focusedTextColor = Color.Black,
-                        unfocusedTextColor = Color.Black
+                        focusedContainerColor = colors.surfaceVariant,
+                        unfocusedContainerColor = colors.surfaceVariant,
+                        focusedIndicatorColor = colors.primary,
+                        unfocusedIndicatorColor = colors.outline,
+                        focusedTextColor = colors.onSurface,
+                        unfocusedTextColor = colors.onSurface,
+                        cursorColor = colors.primary
                     ),
                     onValueChange = { name = it },
                     label = { Text(stringResource(R.string.name)) },
@@ -173,12 +179,13 @@ fun EditProfileScreen(
                     OutlinedTextField(
                         value = localNumber,
                         colors = TextFieldDefaults.colors(
-                            focusedContainerColor = Color(0xFFF5F5F5),
-                            unfocusedContainerColor = Color(0xFFF5F5F5),
-                            focusedIndicatorColor = Color(0xFF00E676),
-                            unfocusedIndicatorColor = Color(0xFFE0E0E0),
-                            focusedTextColor = Color.Black,
-                            unfocusedTextColor = Color.Black
+                            focusedContainerColor = colors.surfaceVariant,
+                            unfocusedContainerColor = colors.surfaceVariant,
+                            focusedIndicatorColor = colors.primary,
+                            unfocusedIndicatorColor = colors.outline,
+                            focusedTextColor = colors.onSurface,
+                            unfocusedTextColor = colors.onSurface,
+                            cursorColor = colors.primary
                         ),
                         onValueChange = { localNumber = it.filter { ch -> ch.isDigit() } },
                         label = { Text(stringResource(R.string.phone_number)) },
@@ -205,8 +212,8 @@ fun EditProfileScreen(
                         .height(50.dp),
                     shape = MaterialTheme.shapes.medium,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF00E676),
-                        contentColor = Color.Black
+                        containerColor = colors.primary,
+                        contentColor = colors.onPrimary
                     ),
                     enabled = !isSaving && name.isNotBlank() && localNumber.isNotBlank()
                 ) {
@@ -319,6 +326,7 @@ private fun CountryCodePicker(
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val colors = MaterialTheme.colorScheme
 
     ExposedDropdownMenuBox(
         expanded = expanded,
@@ -336,12 +344,12 @@ private fun CountryCodePicker(
                 .fillMaxWidth(),
             singleLine = true,
             colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color(0xFFF5F5F5),
-                unfocusedContainerColor = Color(0xFFF5F5F5),
-                focusedIndicatorColor = Color(0xFF00E676),
-                unfocusedIndicatorColor = Color(0xFFE0E0E0),
-                focusedTextColor = Color.Black,
-                unfocusedTextColor = Color.Black
+                focusedContainerColor = colors.surfaceVariant,
+                unfocusedContainerColor = colors.surfaceVariant,
+                focusedIndicatorColor = colors.primary,
+                unfocusedIndicatorColor = colors.outline,
+                focusedTextColor = colors.onSurface,
+                unfocusedTextColor = colors.onSurface
             ),
         )
         ExposedDropdownMenu(
@@ -350,7 +358,7 @@ private fun CountryCodePicker(
         ) {
             COUNTRY_CODES.forEach { cc ->
                 DropdownMenuItem(
-                    text = { Text("${cc.flag}  ${cc.name}  (${cc.code})") },
+                    text = { Text("${cc.flag}  ${cc.name}  (${cc.code})", color = colors.onSurface) },
                     onClick = {
                         onSelect(cc.code)
                         expanded = false
