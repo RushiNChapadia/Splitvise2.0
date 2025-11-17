@@ -23,10 +23,10 @@ import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiState
-import com.code4galaxy.splitvise.presentation.view.theme.Teal
 import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseViewModel
 import com.google.firebase.auth.FirebaseAuth
 import androidx.compose.ui.res.stringResource
+import com.code4galaxy.splitvise.presentation.view.theme.Teal
 import java.text.SimpleDateFormat
 import java.util.*
 

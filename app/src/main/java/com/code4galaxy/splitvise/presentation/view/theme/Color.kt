@@ -115,4 +115,5 @@ val Black = Color(0xFF000000)
 val Gray = Color(0xFF888888)
 val DarkGray = Color(0xFF444444)
 val DarkSurfaceVariant = Color(0xFF2C2C2C)
+val Teal = Color(0x000C6558)
 
