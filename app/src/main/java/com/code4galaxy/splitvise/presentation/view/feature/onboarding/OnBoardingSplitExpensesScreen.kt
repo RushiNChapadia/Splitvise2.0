@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import com.code4galaxy.splitvise.R
+import com.code4galaxy.splitvise.presentation.view.theme.SplitPieGreen
+import com.code4galaxy.splitvise.presentation.view.theme.SplitPieWhite
 
 @Composable
 fun SplitEquallyOnboardingScreen(
@@ -49,7 +51,7 @@ fun SplitEquallyOnboardingScreen(
                     text = "Splitting Bills, Made Simple & Fair",
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontWeight = FontWeight.Normal,
-                        color = Color.Black,
+                        color = MaterialTheme.colorScheme.onBackground,
                         textAlign = TextAlign.Center
                     )
                 )
@@ -67,14 +69,14 @@ fun SplitEquallyOnboardingScreen(
                         text = "Split Equally",
                         style = MaterialTheme.typography.headlineSmall.copy(
                             fontWeight = FontWeight.SemiBold,
-                            color = Color.Black
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "Perfect for when everyone shares the same.\nThe app does the math for you.",
                         style = MaterialTheme.typography.bodyMedium.copy(
-                            color = Color.Gray,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
                     )
@@ -126,8 +128,8 @@ fun SplitPieChartIcon() {
             .background(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        Color(0xFFD7E8B4),
-                        Color(0xFFF4F8E9)
+                        SplitPieGreen,
+                        SplitPieWhite
                     ),
                     radius = 300f
                 ),
