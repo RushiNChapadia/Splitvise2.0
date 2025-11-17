@@ -55,7 +55,7 @@ fun GroupDetailsScreen(
                     IconButton(onBack) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
+                            contentDescription = stringResource(R.string.group_details_back),
                             tint = Color.White
                         )
                     }
@@ -78,7 +78,7 @@ fun GroupDetailsScreen(
             ) {
                 Icon(
                     Icons.Default.ReceiptLong,
-                    contentDescription = stringResource(R.string.add_expense),
+                    contentDescription = stringResource(R.string.group_details_add_expense),
                     tint = Color.White
                 )
             }
@@ -106,8 +106,6 @@ fun GroupDetailsContent(
     val currentUserId = auth.currentUser?.uid ?: ""
     val userMap = remember(members) { members.associateBy { it.userId } }
 
-    // Use ViewModel use-case helpers
-    val memberBalances = viewModel.calculateBalancesForUi(currentUserId)
     val grouped = viewModel.groupExpensesByMonth()
 
     Column(
@@ -115,22 +113,7 @@ fun GroupDetailsContent(
             .fillMaxSize()
             .background(Color(0xFFF7FAFA))
     ) {
-//        if (grouped.isEmpty() || grouped.all { it.value.isEmpty() }) {
-//            Box(
-//                modifier = Modifier
-//                    .fillMaxSize()
-//                    .padding(32.dp),
-//                contentAlignment = Alignment.Center
-//            ) {
-//                Text(
-//                    text = stringResource(R.string.add_expense_to_start),
-//                    color = Color.Gray,
-//                    fontSize = 16.sp,
-//                    fontWeight = FontWeight.Light
-//                )
-//
-//            }
-//        }
+
         if (grouped.isEmpty() || grouped.all { it.value.isEmpty() }) {
             Column(
                 modifier = Modifier
@@ -140,18 +123,16 @@ fun GroupDetailsContent(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
 
-                // 👇 Your empty state illustration
                 Image(
                     painter = painterResource(id = R.drawable.getstarted_illustration),
-                    contentDescription = "Get Started Illustration",
+                    contentDescription = stringResource(R.string.group_details_empty_image_desc),
                     modifier = Modifier
                         .size(350.dp)
                         .padding(bottom = 24.dp)
                 )
 
-                // 👇 Existing text
                 Text(
-                    text = stringResource(R.string.add_expense_to_start),
+                    text = stringResource(R.string.group_details_empty_text),
                     color = Color.Gray,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Light
@@ -160,38 +141,36 @@ fun GroupDetailsContent(
         }
 
         else {
-        //Expenses grouped by month
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(bottom = 80.dp)
-        ) {
-            grouped.forEach { (month, expenses) ->
-                item {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = month,
-                        color = Color.Gray,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 13.sp,
-                        modifier = Modifier.padding(vertical = 4.dp)
-                    )
-                }
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
+                contentPadding = PaddingValues(bottom = 80.dp)
+            ) {
+                grouped.forEach { (month, expenses) ->
+                    item {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = month,
+                            color = Color.Gray,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(vertical = 4.dp)
+                        )
+                    }
 
-                items(expenses) { expense ->
-                    ExpenseItemRow(
-                        expense = expense,
-                        currentUserId = currentUserId,
-                        userMap = userMap
-                    )
+                    items(expenses) { expense ->
+                        ExpenseItemRow(
+                            expense = expense,
+                            currentUserId = currentUserId,
+                            userMap = userMap
+                        )
+                    }
                 }
             }
-        }}
+        }
     }
 }
-
-
 
 @Composable
 fun ExpenseItemRow(
@@ -232,25 +211,28 @@ fun ExpenseItemRow(
 
     val (label, labelColor, valueText) = when {
         youBorrowed > 0.0 -> Triple(
-            stringResource(R.string.you_borrowed),
+            stringResource(R.string.group_details_you_borrowed),
             Color(0xFFD35400),
             "$${"%.2f".format(youBorrowed)}"
         )
         youLent > 0.0 -> Triple(
-            stringResource(R.string.you_lent),
+            stringResource(R.string.group_details_you_lent),
             Color(0xFF2E7D32),
             "$${"%.2f".format(youLent)}"
         )
         else -> Triple("", Color.Gray, "")
     }
 
-    val payerName = if (payerIsYou) "You" else userMap[payerId]?.name ?: stringResource(R.string.unknown_user)
-
-
-    val paidByText = if (payerIsYou)
-        "You paid $${"%.2f".format(expense.amount)}"
+    val payerName = if (payerIsYou)
+        "You"
     else
-        "$payerName paid $${"%.2f".format(expense.amount)}"
+        userMap[payerId]?.name ?: stringResource(R.string.group_details_unknown_user)
+
+    val paidByText =
+        if (payerIsYou)
+            stringResource(R.string.group_details_you_paid, expense.amount)
+        else
+            stringResource(R.string.group_details_other_paid, payerName, expense.amount)
 
     Column(
         modifier = Modifier

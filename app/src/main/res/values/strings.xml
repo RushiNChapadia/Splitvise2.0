@@ -124,6 +124,34 @@
     <string name="you_lent">you lent</string>
     <string name="unknown_user">Unknown</string>
 
+    <!-- Group Details Screen Strings -->
+
+    <string name="group_details_back">Back</string>
+    <string name="group_details_add_expense">Add Expense</string>
+
+    <!-- Empty state -->
+    <string name="group_details_empty_text">Add an expense to get started</string>
+    <string name="group_details_empty_image_desc">Get Started Illustration</string>
+
+    <!-- Month header -->
+    <string name="group_details_month_label">%1$s</string>
+
+    <!-- Expense labels -->
+    <string name="group_details_you_borrowed">You borrowed</string>
+    <string name="group_details_you_lent">You lent</string>
+    <string name="group_details_unknown_user">Unknown User</string>
+
+    <!-- Paid by -->
+    <string name="group_details_you_paid">You paid $%1$.2f</string>
+    <string name="group_details_other_paid">%1$s paid $%2$.2f</string>
+
+    <!-- Fallback group name -->
+    <string name="group_details_group">Group</string>
+
+
+
+
+
     <!-- Months & Labels -->
     <string name="month_label">%1$s</string>
 

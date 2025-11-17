@@ -115,6 +115,29 @@
     <string name="you_borrowed">prestaste</string>
     <string name="you_lent">te prestaron</string>
     <string name="unknown_user">Desconocido</string>
+    <!-- Group Details Screen (Spanish) -->
+    <string name="group_details_back">Atrás</string>
+    <string name="group_details_add_expense">Agregar gasto</string>
+
+    <!-- Empty state -->
+    <string name="group_details_empty_text">Agrega un gasto para comenzar</string>
+    <string name="group_details_empty_image_desc">Ilustración de inicio</string>
+
+    <!-- Month header -->
+    <string name="group_details_month_label">%1$s</string>
+
+    <!-- Expense labels -->
+    <string name="group_details_you_borrowed">Prestaste</string>
+    <string name="group_details_you_lent">Te prestaron</string>
+    <string name="group_details_unknown_user">Usuario desconocido</string>
+
+    <!-- Paid by -->
+    <string name="group_details_you_paid">Pagaste \$%1$.2f</string>
+    <string name="group_details_other_paid">%1$s pagó \$%2$.2f</string>
+
+    <!-- Fallback group name -->
+    <string name="group_details_group">Grupo</string>
+
 
     <!-- Months & Labels -->
     <string name="month_label">%1$s</string>
