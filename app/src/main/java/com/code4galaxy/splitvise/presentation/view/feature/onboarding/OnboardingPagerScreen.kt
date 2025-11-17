@@ -78,13 +78,13 @@ fun OnboardingPagerScreen(
 
 
                 "settle" -> OnBoardingSettleUpScreen (
-                    onSkipClick = {
+                    onSkip = {
                         viewModel.completeOnboarding()
                         navController.navigate(RootRoute.Auth.route) {
                             popUpTo(RootRoute.Splash.route) { inclusive = true }
                         }
                     },
-                    onContinueClick = {
+                    onContinue = {
                         if (page < pages.lastIndex) {
                             coroutineScope.launch {
                                 pagerState.animateScrollToPage(page + 1)

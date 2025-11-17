@@ -1,10 +1,15 @@
 package com.code4galaxy.splitvise.presentation.view.feature.onboarding
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -15,102 +20,88 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import com.code4galaxy.splitvise.R
-import com.code4galaxy.splitvise.presentation.view.theme.Black
-import com.code4galaxy.splitvise.presentation.view.theme.Gray
 
-@SuppressLint("LocalContextResourcesRead")
 @Composable
 fun OnBoardingSettleUpScreen(
-    onContinueClick: () -> Unit,
-    onSkipClick: () -> Unit
+    onSkip: () -> Unit,
+    onContinue: () -> Unit
 ) {
     ConstraintLayout(
         modifier = Modifier
-            .background(MaterialTheme.colorScheme.background)
+            .background(Color.White)
             .fillMaxSize()
-            .padding(dimensionResource(R.dimen.dimen_16_dp))
+            .padding(16.dp)
     ) {
         val (image, title, subtitle, continueBtn, skipText) = createRefs()
 
         val isDark = isSystemInDarkTheme()
         val imageRes = if (isDark) R.drawable.settle_up_dark else R.drawable.settle_up_light
 
-        val context = LocalContext.current
-        val density = LocalDensity.current
-        val margin100Dp = with(density) {
-            context.resources.getDimension(R.dimen.dimen_100_dp).toDp()
-        }
-        val margin30Dp = with(density) {
-            context.resources.getDimension(R.dimen.dimen_30_dp).toDp()
-        }
-        val margin12Dp = with(density) {
-            context.resources.getDimension(R.dimen.dimen_12_dp).toDp()
-        }
-        val margin32Dp = with(density) {
-            context.resources.getDimension(R.dimen.dimen_32_dp).toDp()
-        }
-
         Image(
             painter = painterResource(id = imageRes),
-            contentDescription = context.getString(R.string.settle_up),
+            contentDescription = "Settle Up",
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth(0.9f)
                 .aspectRatio(1.4f)
+                .clip(RoundedCornerShape(24.dp))
                 .shadow(
-                    elevation = dimensionResource(R.dimen.dimen_12_dp),
-                    shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_24_dp)),
-                    clip = false
+                    elevation = 12.dp,
+                    shape = RoundedCornerShape(24.dp)
                 )
-                .clip(RoundedCornerShape(dimensionResource(R.dimen.dimen_24_dp)))
                 .constrainAs(image) {
-                    top.linkTo(parent.top, margin = margin100Dp)
+                    top.linkTo(parent.top, margin = 100.dp)
                     centerHorizontallyTo(parent)
                 }
         )
 
+
+
+
         Text(
-            text = context.getString(R.string.settle_up_in_seconds),
+            text = stringResource(R.string.settle_up_in_seconds),
             style = MaterialTheme.typography.headlineSmall.copy(
                 fontWeight = FontWeight.SemiBold,
-                color = Black
+                color = Color.Black
             ),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.constrainAs(title) {
-                top.linkTo(image.bottom, margin = margin30Dp)
+                top.linkTo(image.bottom, margin = 30.dp)
                 centerHorizontallyTo(parent)
             }
         )
 
         Text(
-            text = context.getString(R.string.easily_see_who_owes),
+            text = stringResource(R.string.easily_see_who_owes_what_you_can_pay) +
+                    stringResource(R.string.friends_back_directly_and_securely_within_the) +
+                    stringResource(R.string.app),
             style = MaterialTheme.typography.bodyMedium.copy(
-                color = Gray,
+                color = Color.Gray,
                 textAlign = TextAlign.Center
             ),
             modifier = Modifier
-                .padding(horizontal = dimensionResource(R.dimen.dimen_8_dp))
+                .padding(horizontal = 5.dp)
                 .constrainAs(subtitle) {
-                    top.linkTo(title.bottom, margin = margin12Dp)
+                    top.linkTo(title.bottom, margin = 12.dp)
                     centerHorizontallyTo(parent)
                 }
         )
 
         TextButton(
-            onClick = onSkipClick,
+            onClick = onSkip,
             modifier = Modifier.constrainAs(skipText) {
-                bottom.linkTo(continueBtn.top, margin = margin12Dp)
+                bottom.linkTo(continueBtn.top, margin = 12.dp)
                 start.linkTo(parent.start)
                 end.linkTo(parent.end)
             }
@@ -124,10 +115,10 @@ fun OnBoardingSettleUpScreen(
 
         ContinueButton(
             modifier = Modifier.constrainAs(continueBtn) {
-                bottom.linkTo(parent.bottom, margin = margin32Dp)
+                bottom.linkTo(parent.bottom, margin = 32.dp)
                 centerHorizontallyTo(parent)
             },
-            onClick = onContinueClick
+            onClick = onContinue
         )
     }
 }
@@ -137,13 +128,14 @@ fun ContinueButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
     Button(
         onClick = onClick,
         modifier = modifier
-            .fillMaxWidth()
-            .height(dimensionResource(R.dimen.dimen_56_dp)),
-        shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_14_dp)),
+            .height(55.dp)
+            .width(280.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = Black
+            containerColor = Color(0xFF00E676),
+            contentColor = Color.Black
         ),
+        contentPadding = PaddingValues(0.dp)
     ) {
         Text(
             text = "Continue",
@@ -157,7 +149,7 @@ fun ContinueButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
 @Composable
 fun OnBoardingSettleUpScreenPreview() {
     OnBoardingSettleUpScreen(
-        onContinueClick = {},
-        onSkipClick = {}
+        onSkip = {},
+        onContinue = {}
     )
 }
