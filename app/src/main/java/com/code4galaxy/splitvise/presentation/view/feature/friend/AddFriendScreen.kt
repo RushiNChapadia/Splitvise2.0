@@ -31,11 +31,8 @@ import com.code4galaxy.splitvise.presentation.viewmodel.FriendViewModel
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 import com.code4galaxy.splitvise.R
-import com.code4galaxy.splitvise.presentation.view.theme.Black
 import com.code4galaxy.splitvise.presentation.view.theme.DarkGray
 import com.code4galaxy.splitvise.presentation.view.theme.Gray
-import com.code4galaxy.splitvise.presentation.view.theme.RedOwe
-import com.code4galaxy.splitvise.presentation.view.theme.SelectedTabColor
 import com.code4galaxy.splitvise.presentation.view.theme.White
 
 @Composable
@@ -212,8 +209,8 @@ fun AddFriendContent(
             MessageBanner(
                 message = bannerMessage,
                 icon = Icons.Filled.ErrorOutline,
-                iconTint = RedOwe,
-                textColor = Black,
+                iconTint = MaterialTheme.colorScheme.error,
+                textColor = MaterialTheme.colorScheme.onErrorContainer,
                 modifier = Modifier.constrainAs(banner) {
                     top.linkTo(emailField.bottom, margin = margin8Dp)
                     start.linkTo(emailField.start)
@@ -312,8 +309,8 @@ fun ImportFriendsButton(modifier: Modifier = Modifier, onClick: () -> Unit = {})
             .width(dimensionResource(R.dimen.dimen_280_dp)),
         shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_14_dp)),
         colors = ButtonDefaults.buttonColors(
-            containerColor = SelectedTabColor.copy(alpha = 0.3f),
-            contentColor = Black
+            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
         ),
         contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.dimen_16_dp))
     ) {
@@ -393,9 +390,9 @@ fun SaveFriendButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
             .width(dimensionResource(R.dimen.dimen_280_dp)),
         shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_14_dp)),
         colors = ButtonDefaults.buttonColors(
-            containerColor = SelectedTabColor,
-            contentColor = Black
-        ),
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        )
     ) {
         Text(
             text = context.getString(R.string.save_friend),

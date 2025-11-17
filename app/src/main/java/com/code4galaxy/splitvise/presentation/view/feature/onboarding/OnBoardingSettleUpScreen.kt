@@ -28,7 +28,6 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.presentation.view.theme.Black
 import com.code4galaxy.splitvise.presentation.view.theme.Gray
-import com.code4galaxy.splitvise.presentation.view.theme.SelectedTabColor
 
 @SuppressLint("LocalContextResourcesRead")
 @Composable
@@ -118,7 +117,7 @@ fun OnBoardingSettleUpScreen(
         ) {
             Text(
                 text = "Skip",
-                color = SelectedTabColor,
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -142,7 +141,7 @@ fun ContinueButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
             .height(dimensionResource(R.dimen.dimen_56_dp)),
         shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_14_dp)),
         colors = ButtonDefaults.buttonColors(
-            containerColor = SelectedTabColor,
+            containerColor = MaterialTheme.colorScheme.primary,
             contentColor = Black
         ),
     ) {

@@ -21,7 +21,6 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.presentation.view.theme.Black
 import com.code4galaxy.splitvise.presentation.view.theme.Gray
-import com.code4galaxy.splitvise.presentation.view.theme.SelectedTabColor
 
 @Composable
 fun GetStartedScreen(
@@ -117,7 +116,7 @@ fun GetStartedScreen(
                         end.linkTo(parent.end)
                         width = androidx.constraintlayout.compose.Dimension.fillToConstraints
                     },
-                colors = ButtonDefaults.buttonColors(containerColor = SelectedTabColor),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_14_dp))
             ) {
                 Text(
