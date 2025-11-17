@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
@@ -32,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -45,8 +45,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.expense.SettleUpScree
 import com.code4galaxy.splitvise.presentation.view.feature.friend.FriendsScreen
 import com.code4galaxy.splitvise.presentation.view.feature.group.GroupScreenContent
 import com.code4galaxy.splitvise.presentation.view.intent.GroupIntent
-import com.code4galaxy.splitvise.presentation.view.theme.SplitBuddyBlue
-import com.code4galaxy.splitvise.presentation.view.theme.TabBackgroundColor
+import com.code4galaxy.splitvise.presentation.view.theme.PrimaryGreen100
 import com.code4galaxy.splitvise.presentation.viewmodel.GroupViewModel
 import com.google.firebase.auth.FirebaseAuth
 
@@ -64,23 +63,24 @@ fun SplitBuddyHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "SplitBuddy",
+            text = stringResource(R.string.app_name),
             fontSize = 28.sp,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground
         )
 
         Box(
             modifier = Modifier
                 .size(42.dp)
                 .clip(CircleShape)
-                .background(Color(0xFFE3F2FD))
+                .background(PrimaryGreen100)
                 .clickable(onClick = onProfileClick),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Rounded.Person,
                 contentDescription = "Profile",
-                tint = SplitBuddyBlue,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(28.dp)
             )
         }
@@ -94,12 +94,12 @@ fun CustomTabRow(
     modifier: Modifier = Modifier
 ) {
 
-    val tabs =  listOf(
-            stringResource(id = R.string.tab_groups),
-            stringResource(id = R.string.tab_friends),
-            stringResource(id = R.string.tab_activity),
-            stringResource(id = R.string.tab_settle)
-        )
+    val tabs = listOf(
+        stringResource(id = R.string.tab_groups),
+        stringResource(id = R.string.tab_friends),
+        stringResource(id = R.string.tab_activity),
+        stringResource(id = R.string.tab_settle)
+    )
 
     TabRow(
         selectedTabIndex = selectedIndex,
@@ -107,7 +107,7 @@ fun CustomTabRow(
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(50.dp))
             .height(48.dp),
-        containerColor = TabBackgroundColor,
+        containerColor = PrimaryGreen100,
         indicator = { Box {} },
         divider = {}
     ) {
@@ -138,7 +138,6 @@ fun HomeScreen(
     val groupState by groupViewModel.state.collectAsState()
     val userId = remember { FirebaseAuth.getInstance().currentUser?.uid ?: "" }
 
-    // Load groups when userId is available and not empty
     LaunchedEffect(userId) {
         Log.d("HomeScreen", userId)
         if (userId.isNotEmpty()) {
@@ -148,7 +147,7 @@ fun HomeScreen(
 
     Scaffold(
         modifier = modifier,
-        containerColor = Color.White
+        containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -178,7 +177,7 @@ fun HomeScreen(
 
                 2 -> ActivityScreen(
                     viewModel = hiltViewModel(),
-                    onOpenGroup  = onOpenGroup
+                    onOpenGroup = onOpenGroup
                 )
 
                 3 -> SettleUpScreen(
