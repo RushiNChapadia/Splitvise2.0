@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -83,7 +84,8 @@ fun LoginScreen(
     LaunchedEffect(state.result) {
         when (val result = state.result) {
             is AuthResult.Success -> {
-                Toast.makeText(context, "Login successful!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context,
+                    context.getString(R.string.login_successful), Toast.LENGTH_SHORT).show()
                 onLoginSuccess()
             }
             is AuthResult.Error -> {
@@ -127,7 +129,7 @@ fun LoginScreen(
 
         // app title
         Text(
-            text = "SplitBuddy",
+            text = stringResource(R.string.splitbuddy),
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
             color = Color.Black,
@@ -139,7 +141,7 @@ fun LoginScreen(
         )
 
         Text(
-            text = "Welcome Back",
+            text = stringResource(R.string.welcome_back),
             color = Color.Black,
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
@@ -152,7 +154,7 @@ fun LoginScreen(
         )
 
         Text(
-            text = "Log in to your SplitBuddy account.",
+            text = stringResource(R.string.log_in_to_your_splitbuddy_account),
             color = Color(0xFF4B9965),
             fontSize = 16.sp,
             textAlign = TextAlign.Center,
@@ -165,7 +167,7 @@ fun LoginScreen(
 
         // email
         Text(
-            text = "Email",
+            text = stringResource(R.string.email),
             color = Color.Black,
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
@@ -185,7 +187,7 @@ fun LoginScreen(
                     tint = Color(0xFF4B9965)
                 )
             },
-            placeholder = { Text("Enter your email", color = Color.Gray) },
+            placeholder = { Text(stringResource(R.string.enter_your_email), color = Color.Gray) },
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             colors = TextFieldDefaults.colors(
@@ -206,7 +208,7 @@ fun LoginScreen(
 
         // password
         Text(
-            text = "Password",
+            text = stringResource(R.string.password),
             color = Color.Black,
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
@@ -230,7 +232,7 @@ fun LoginScreen(
 
         // forgot password
         Text(
-            text = "Forgot Password?",
+            text = stringResource(R.string.forgot_password),
             color = Color(0xFF00C853),
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
@@ -312,7 +314,7 @@ fun LoginScreen(
                 modifier = Modifier.size(24.dp)
             )
             Text(
-                text = "Continue with Google",
+                text = stringResource(R.string.continue_with_google),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(start = 8.dp)
@@ -321,7 +323,7 @@ fun LoginScreen(
 
         // footer
         Text(
-            text = "Don't have an account? Sign up",
+            text = stringResource(R.string.don_t_have_an_account_sign_up),
             color = Color(0xFF4B9965),
             fontSize = 14.sp,
             textAlign = TextAlign.Center,
