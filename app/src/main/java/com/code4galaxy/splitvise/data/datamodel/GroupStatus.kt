@@ -5,9 +5,9 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Restaurant
 import com.code4galaxy.splitvise.domain.model.Group
-import com.code4galaxy.splitvise.presentation.view.theme.DarkGrayIcon
-import com.code4galaxy.splitvise.presentation.view.theme.PurpleIcon
-import com.code4galaxy.splitvise.presentation.view.theme.Teal
+import com.code4galaxy.splitvise.presentation.view.theme.DarkSurfaceVariant
+import com.code4galaxy.splitvise.presentation.view.theme.PrimaryGreen500
+import com.code4galaxy.splitvise.presentation.view.theme.SecondaryYellow500
 
 sealed class GroupStatus {
     data class YouAreOwed(val amount: Int) : GroupStatus()
@@ -20,21 +20,21 @@ val sampleGroups = listOf(
         id = "1",
         name = "Goa Trip",
         icon = Icons.Default.Place,
-        iconBackgroundColor = Teal,
+        iconBackgroundColor = PrimaryGreen500,
         status = GroupStatus.YouAreOwed(500)
     ),
     Group(
         id = "2",
         name = "Apartment Rent",
         icon = Icons.Default.Home,
-        iconBackgroundColor = PurpleIcon,
+        iconBackgroundColor = SecondaryYellow500,
         status = GroupStatus.YouOwe(250)
     ),
     Group(
         id = "3",
         name = "Weekend Dinner",
         icon = Icons.Default.Restaurant,
-        iconBackgroundColor = DarkGrayIcon,
+        iconBackgroundColor = DarkSurfaceVariant,
         status = GroupStatus.SettledUp
     )
 )
