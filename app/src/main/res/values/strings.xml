@@ -73,6 +73,7 @@
     <string name="no_friends_yet">No friends yet</string>
     <string name="add_friends_to_include">Add friends to include them in groups</string>
     <string name="add_at_least_one_friend_toast">Add at least one friend to create a group</string>
+    <string name="failed_group">"Failed to load groups. Please try again."</string>
 
     <!--Terms and Conditions Screen-->
     <string name="terms_and_conditions">Terms &amp; Conditions</string>

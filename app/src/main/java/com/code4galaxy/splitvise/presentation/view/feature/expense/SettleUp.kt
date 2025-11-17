@@ -18,6 +18,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -41,7 +42,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
-import com.code4galaxy.splitvise.presentation.view.theme.TransparentGray
+import com.code4galaxy.splitvise.presentation.view.theme.LightBorder
+import com.code4galaxy.splitvise.presentation.view.theme.LightCard
+import com.code4galaxy.splitvise.presentation.view.theme.OweRed
+import com.code4galaxy.splitvise.presentation.view.theme.OwedGreen
 import com.code4galaxy.splitvise.presentation.viewmodel.SettlementViewModel
 import kotlin.math.abs
 import kotlin.math.roundToLong
@@ -73,7 +77,7 @@ fun SettleUpScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator()
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         } else {
             if (balances.isEmpty()) {
@@ -83,9 +87,9 @@ fun SettleUpScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = stringResource(R.string.all_settled_up), 
+                        text = stringResource(R.string.all_settled_up),
                         fontSize = 16.sp,
-                        color = Color.Gray
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             } else {
@@ -102,10 +106,10 @@ fun SettleUpScreen(
                     if (youOwe.isNotEmpty()) {
                         item {
                             Text(
-                                text = stringResource(R.string.you_owe), 
+                                text = stringResource(R.string.you_owe),
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFD32F2F),
+                                color = OweRed,
                                 modifier = Modifier.padding(vertical = 8.dp)
                             )
                         }
@@ -125,10 +129,10 @@ fun SettleUpScreen(
                     if (theyOweYou.isNotEmpty()) {
                         item {
                             Text(
-                                text = stringResource(R.string.people_owe_you), 
+                                text = stringResource(R.string.people_owe_you),
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF388E3C),
+                                color = OwedGreen,
                                 modifier = Modifier.padding(
                                     vertical = if (youOwe.isNotEmpty()) 16.dp else 8.dp
                                 )
@@ -179,8 +183,8 @@ fun UserBalanceItem(
     val youOwe = balance < 0
     val amountValue = abs(balance)
 
-    val balanceColor = if (youOwe) Color(0xFFD32F2F) else Color(0xFF388E3C)
-    val backgroundColor = if (youOwe) Color(0xFFFFEBEE) else Color(0xFFE8F5E9)
+    val balanceColor = if (youOwe) OweRed else OwedGreen
+    val backgroundColor = if (youOwe) OweRed.copy(alpha = 0.1f) else OwedGreen.copy(alpha = 0.1f)
 
     val relationshipText = if (youOwe) {
         stringResource(R.string.you_owe_user, userName)
@@ -213,7 +217,7 @@ fun UserBalanceItem(
                     text = relationshipText,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.Black
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Text(
@@ -274,19 +278,19 @@ fun PaymentDialog(
             dismissOnBackPress = true,
             dismissOnClickOutside = true
         ),
-        containerColor = TransparentGray,
+        containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Column {
                 Text(
-                    text = title, // <-- Use variable
+                    text = title,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.Black
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = description, // <-- Use variable
+                    text = description,
                     fontSize = 14.sp,
-                    color = Color(0xFF4B9965),
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(top = 4.dp)
                 )
@@ -300,8 +304,8 @@ fun PaymentDialog(
                 // Amount input
                 Column {
                     Text(
-                        text = stringResource(R.string.amount), 
-                        color = Color.Black,
+                        text = stringResource(R.string.amount),
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(bottom = 8.dp)
@@ -314,15 +318,15 @@ fun PaymentDialog(
                         },
                         placeholder = {
                             Text(
-                                stringResource(R.string.amount_placeholder), 
-                                color = Color.Gray
+                                stringResource(R.string.amount_placeholder),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         },
                         leadingIcon = {
                             Text(
                                 "$",
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF4B9965),
+                                color = MaterialTheme.colorScheme.primary,
                                 fontSize = 16.sp
                             )
                         },
@@ -332,19 +336,19 @@ fun PaymentDialog(
                             {
                                 Text(
                                     stringResource(R.string.amount_helper_text, "$$formattedMaxAmount"),
-                                    color = Color(0xFFD32F2F)
+                                    color = MaterialTheme.colorScheme.error
                                 )
                             }
                         } else null,
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = Color(0xFFF5F5F5),
-                            unfocusedContainerColor = Color(0xFFF5F5F5),
-                            focusedBorderColor = Color(0xFF00E676),
-                            unfocusedBorderColor = Color(0xFFE0E0E0),
-                            focusedTextColor = Color.Black,
-                            unfocusedTextColor = Color.Black,
-                            cursorColor = Color(0xFF00E676)
+                            focusedContainerColor = LightCard,
+                            unfocusedContainerColor = LightCard,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = LightBorder,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            cursorColor = MaterialTheme.colorScheme.primary
                         ),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -365,18 +369,18 @@ fun PaymentDialog(
                             onClick = { amount = "%.2f".format(quickAmount) },
                             modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = Color(0xFF00C853)
+                                contentColor = MaterialTheme.colorScheme.primary
                             ),
                             border = androidx.compose.foundation.BorderStroke(
                                 1.dp,
-                                Color(0xFF00C853)
+                                MaterialTheme.colorScheme.primary
                             )
                         ) {
                             Text(
                                 text = if (quickAmount == maxAmount)
-                                    stringResource(R.string.full_amount) 
+                                    stringResource(R.string.full_amount)
                                 else
-                                    stringResource(R.string.half), 
+                                    stringResource(R.string.half),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium
                             )
@@ -387,8 +391,8 @@ fun PaymentDialog(
                 // Note input
                 Column {
                     Text(
-                        text = stringResource(R.string.note_optional), 
-                        color = Color.Black,
+                        text = stringResource(R.string.note_optional),
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(bottom = 8.dp)
@@ -401,18 +405,18 @@ fun PaymentDialog(
                         },
                         placeholder = {
                             Text(
-                                stringResource(R.string.note_placeholder), 
-                                color = Color.Gray
+                                stringResource(R.string.note_placeholder),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = Color(0xFFF5F5F5),
-                            unfocusedContainerColor = Color(0xFFF5F5F5),
-                            focusedBorderColor = Color(0xFF00E676),
-                            unfocusedBorderColor = Color(0xFFE0E0E0),
-                            focusedTextColor = Color.Black,
-                            unfocusedTextColor = Color.Black,
-                            cursorColor = Color(0xFF00E676)
+                            focusedContainerColor = LightCard,
+                            unfocusedContainerColor = LightCard,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = LightBorder,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            cursorColor = MaterialTheme.colorScheme.primary
                         ),
                         modifier = Modifier.fillMaxWidth(),
                         maxLines = 2
@@ -433,13 +437,13 @@ fun PaymentDialog(
                     }
                 },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF00E676),
-                    contentColor = Color.Black
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 modifier = Modifier.height(48.dp)
             ) {
                 Text(
-                    stringResource(R.string.record_payment), 
+                    stringResource(R.string.record_payment),
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
                 )
@@ -451,8 +455,8 @@ fun PaymentDialog(
                 modifier = Modifier.height(48.dp)
             ) {
                 Text(
-                    stringResource(R.string.cancel), 
-                    color = Color(0xFF4B9965),
+                    stringResource(R.string.cancel),
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Medium,
                     fontSize = 15.sp
                 )
