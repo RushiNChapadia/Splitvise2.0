@@ -3,7 +3,13 @@ package com.code4galaxy.splitvise.presentation.view.feature.onboarding
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -24,12 +30,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import com.code4galaxy.splitvise.R
-import com.code4galaxy.splitvise.presentation.view.theme.Black
-import com.code4galaxy.splitvise.presentation.view.theme.Gray
 
 @Composable
 fun OnBoardingSettleUpScreen(
     onSkip: () -> Unit,
+    onContinue: () -> Unit
 ) {
     ConstraintLayout(
         modifier = Modifier
@@ -93,9 +98,9 @@ fun OnBoardingSettleUpScreen(
         )
 
         TextButton(
-            onClick = onSkipClick,
+            onClick = onSkip,
             modifier = Modifier.constrainAs(skipText) {
-                bottom.linkTo(continueBtn.top, margin = margin12Dp)
+                bottom.linkTo(continueBtn.top, margin = 12.dp)
                 start.linkTo(parent.start)
                 end.linkTo(parent.end)
             }
@@ -112,6 +117,7 @@ fun OnBoardingSettleUpScreen(
                 bottom.linkTo(parent.bottom, margin = 32.dp)
                 centerHorizontallyTo(parent)
             },
+            onClick = onContinue
             onClick = onSkip
         )
     }
@@ -128,8 +134,6 @@ fun ContinueButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
         colors = ButtonDefaults.buttonColors(
             containerColor = Color(0xFF00E676),
             contentColor = Color.Black
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = Black
         ),
         contentPadding = PaddingValues(0.dp)
     ) {
@@ -145,6 +149,7 @@ fun ContinueButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
 @Composable
 fun OnBoardingSettleUpScreenPreview() {
     OnBoardingSettleUpScreen(
-        onSkip = {}
+        onSkip = {},
+        onContinue = {}
     )
 }
