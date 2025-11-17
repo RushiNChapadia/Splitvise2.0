@@ -37,11 +37,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.presentation.viewmodel.UserViewModel
 import kotlinx.coroutines.launch
@@ -89,7 +92,15 @@ fun EditProfileScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Edit Profile") },
+                title = { Text(text = stringResource(R.string.edit_profile),
+                    color = Color.Black,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                    )
+
+                        },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -128,7 +139,7 @@ fun EditProfileScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (userState is ResultWrapper.Loading && user == null) {
-                Text("Loading profile...", fontSize = 16.sp)
+                Text(stringResource(R.string.loading_profile), fontSize = 16.sp)
             } else {
                 Spacer(modifier = Modifier.height(20.dp))
 
@@ -144,7 +155,7 @@ fun EditProfileScreen(
                         unfocusedTextColor = Color.Black
                     ),
                     onValueChange = { name = it },
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.name)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -170,7 +181,7 @@ fun EditProfileScreen(
                             unfocusedTextColor = Color.Black
                         ),
                         onValueChange = { localNumber = it.filter { ch -> ch.isDigit() } },
-                        label = { Text("Phone Number") },
+                        label = { Text(stringResource(R.string.phone_number)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         modifier = Modifier.weight(1f),
                         singleLine = true
@@ -200,7 +211,7 @@ fun EditProfileScreen(
                     enabled = !isSaving && name.isNotBlank() && localNumber.isNotBlank()
                 ) {
                     Text(
-                        if (isSaving) "Saving..." else "Save Changes",
+                        if (isSaving) stringResource(R.string.saving) else stringResource(R.string.save_changes),
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
                     )
@@ -349,4 +360,3 @@ private fun CountryCodePicker(
         }
     }
 }
-
