@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -20,7 +19,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -39,7 +37,7 @@ fun OnBoardingSettleUpScreen(
 ) {
     ConstraintLayout(
         modifier = Modifier
-            .background(Color.White)
+            .background( MaterialTheme.colorScheme.background)
             .fillMaxSize()
             .padding(16.dp)
     ) {
@@ -49,17 +47,18 @@ fun OnBoardingSettleUpScreen(
         val imageRes = if (isDark) R.drawable.settle_up_dark else R.drawable.settle_up_light
 
         Image(
-            painter = painterResource(id = imageRes),
+            painter = painterResource(imageRes),
             contentDescription = "Settle Up",
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth(0.9f)
                 .aspectRatio(1.4f)
-                .clip(RoundedCornerShape(24.dp))
                 .shadow(
                     elevation = 12.dp,
-                    shape = RoundedCornerShape(24.dp)
+                    shape = RoundedCornerShape(24.dp),
+                    clip = false
                 )
+                .clip(RoundedCornerShape(24.dp))
                 .constrainAs(image) {
                     top.linkTo(parent.top, margin = 100.dp)
                     centerHorizontallyTo(parent)
@@ -73,7 +72,7 @@ fun OnBoardingSettleUpScreen(
             text = stringResource(R.string.settle_up_in_seconds),
             style = MaterialTheme.typography.headlineSmall.copy(
                 fontWeight = FontWeight.SemiBold,
-                color = Color.Black
+                color = MaterialTheme.colorScheme.onBackground
             ),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.constrainAs(title) {
@@ -87,7 +86,7 @@ fun OnBoardingSettleUpScreen(
                     stringResource(R.string.friends_back_directly_and_securely_within_the) +
                     stringResource(R.string.app),
             style = MaterialTheme.typography.bodyMedium.copy(
-                color = Color.Gray,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             ),
             modifier = Modifier
@@ -129,11 +128,11 @@ fun ContinueButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
         onClick = onClick,
         modifier = modifier
             .height(55.dp)
-            .width(280.dp),
+            .fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color(0xFF00E676),
-            contentColor = Color.Black
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary
         ),
         contentPadding = PaddingValues(0.dp)
     ) {

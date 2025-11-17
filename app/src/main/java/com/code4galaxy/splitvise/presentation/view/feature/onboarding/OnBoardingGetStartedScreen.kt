@@ -19,8 +19,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import com.code4galaxy.splitvise.R
-import com.code4galaxy.splitvise.presentation.view.theme.Black
-import com.code4galaxy.splitvise.presentation.view.theme.Gray
 
 @Composable
 fun GetStartedScreen(
@@ -73,7 +71,7 @@ fun GetStartedScreen(
                     text = "You're all set!",
                     style = MaterialTheme.typography.headlineSmall.copy(
                         fontWeight = FontWeight.SemiBold,
-                        color = Black
+                        color = MaterialTheme.colorScheme.onBackground
                     ),
                     textAlign = TextAlign.Center
                 )
@@ -83,7 +81,7 @@ fun GetStartedScreen(
                 Text(
                     text = "Say goodbye to awkward money conversations.\n\nSplitting bills with friends has never been easier.",
                     style = MaterialTheme.typography.bodyMedium.copy(
-                        color = Gray,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     ),
                     modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.dimen_12_dp))
@@ -116,12 +114,14 @@ fun GetStartedScreen(
                         end.linkTo(parent.end)
                         width = androidx.constraintlayout.compose.Dimension.fillToConstraints
                     },
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
                 shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_14_dp))
             ) {
                 Text(
                     text = "Get Started",
-                    color = Black,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp
                 )
@@ -148,10 +148,10 @@ fun FeatureButton(icon: Int, text: String) {
             Icon(
                 painter = painterResource(id = icon),
                 contentDescription = text,
-                tint = Black
+                tint = MaterialTheme.colorScheme.onBackground
             )
             Spacer(modifier = Modifier.width(dimensionResource(R.dimen.dimen_8_dp)))
-            Text(text = text, color = Black, fontSize = 14.sp)
+            Text(text = text, color = MaterialTheme.colorScheme.onBackground, fontSize = 14.sp)
         }
     }
 }

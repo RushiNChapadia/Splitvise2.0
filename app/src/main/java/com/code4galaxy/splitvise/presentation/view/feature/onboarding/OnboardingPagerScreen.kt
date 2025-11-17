@@ -48,7 +48,7 @@ fun OnboardingPagerScreen(
                     onSkip = {
                         viewModel.completeOnboarding()
                         navController.navigate(RootRoute.Auth.route) {
-                            popUpTo(RootRoute.Splash.route) { inclusive = true }
+                            popUpTo(RootRoute.Onboarding.route) { inclusive = true }
                         }
                     },
                     onContinue = {
@@ -71,7 +71,7 @@ fun OnboardingPagerScreen(
                     onSkipClick = {
                         viewModel.completeOnboarding()
                         navController.navigate(RootRoute.Auth.route) {
-                            popUpTo(RootRoute.Splash.route) { inclusive = true }
+                            popUpTo(RootRoute.Onboarding.route) { inclusive = true }
                         }
                     }
                 )
@@ -81,7 +81,7 @@ fun OnboardingPagerScreen(
                     onSkip = {
                         viewModel.completeOnboarding()
                         navController.navigate(RootRoute.Auth.route) {
-                            popUpTo(RootRoute.Splash.route) { inclusive = true }
+                            popUpTo(RootRoute.Onboarding.route) { inclusive = true }
                         }
                     },
                     onContinue = {
@@ -97,7 +97,7 @@ fun OnboardingPagerScreen(
                      onGetStartedClick = {
                         viewModel.completeOnboarding()
                          navController.navigate(RootRoute.Auth.route) {
-                             popUpTo(RootRoute.Splash.route) { inclusive = true }
+                             popUpTo(RootRoute.Onboarding.route) { inclusive = true }
                          }
                     },
 

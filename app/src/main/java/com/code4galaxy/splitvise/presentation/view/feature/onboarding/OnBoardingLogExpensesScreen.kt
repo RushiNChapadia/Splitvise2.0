@@ -22,6 +22,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import com.code4galaxy.splitvise.R
+import com.code4galaxy.splitvise.presentation.view.theme.Black
+import com.code4galaxy.splitvise.presentation.view.theme.DarkGray
+import com.code4galaxy.splitvise.presentation.view.theme.Gray
 import com.code4galaxy.splitvise.presentation.view.theme.LightCard
 import com.code4galaxy.splitvise.presentation.view.theme.PrimaryGreen100
 import com.code4galaxy.splitvise.presentation.view.theme.SecondaryYellow500
@@ -68,14 +71,14 @@ fun ExpenseOnboardingCard(
                 Text(
                     text = "$",
                     fontSize = 40.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = DarkGray
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = "45.50",
                     fontSize = 48.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = DarkGray
                 )
             }
 
@@ -110,12 +113,12 @@ fun ExpenseOnboardingCard(
                         text = "Dinner",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = Black
                     )
                     Text(
                         text = "Paid by you",
                         fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = Gray
                     )
                 }
             }

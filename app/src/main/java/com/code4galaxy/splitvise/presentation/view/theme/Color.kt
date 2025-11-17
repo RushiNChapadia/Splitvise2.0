@@ -117,3 +117,8 @@ val DarkGray = Color(0xFF444444)
 val DarkSurfaceVariant = Color(0xFF2C2C2C)
 val Teal = Color(0x000C6558)
 
+//
+//Onboarding Split Expenses
+val SplitPieGreen = Color(0xFFD7E8B4)
+val SplitPieWhite = Color(0xFFF4F8E9)
+
