@@ -1,6 +1,7 @@
 package com.code4galaxy.splitvise.presentation.view.feature.auth
 
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,11 +21,14 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,9 +49,9 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
-import com.code4galaxy.splitvise.presentation.view.theme.Teal
+import com.code4galaxy.splitvise.presentation.view.theme.SplitViseTheme
+
 import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
-import kotlinx.coroutines.launch
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,7 +67,6 @@ fun ForgotPasswordScreen(
     var showDialog by remember { mutableStateOf(false) }
     var dialogMessage by remember { mutableStateOf("") }
 
-    // 🔒 Only react after we press "Send Reset Link"
     var submitted by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.result, submitted) {
@@ -86,12 +89,24 @@ fun ForgotPasswordScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Forgot Password") },
+                title = {
+                    Text(
+                        "Forgot Password",
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                )
             )
         }
     ) { padding ->
@@ -99,22 +114,49 @@ fun ForgotPasswordScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 24.dp, vertical = 32.dp),
+                .padding(horizontal = 24.dp, vertical = 32.dp)
+                .background(MaterialTheme.colorScheme.background),
             horizontalAlignment = Alignment.Start
         ) {
-            Text("Reset your password", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF1A2B3C))
+
+            Text(
+                "Reset your password",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+
             Spacer(Modifier.height(8.dp))
-            Text("Enter your registered email to receive a reset link.", fontSize = 14.sp, color = Color.Gray)
+
+            Text(
+                "Enter your registered email to receive a reset link.",
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
             Spacer(Modifier.height(24.dp))
 
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                placeholder = { Text("Enter your email") },
-                leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, tint = Color.Gray) },
+                placeholder = {
+                    Text("Enter your email", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                },
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.Email,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
                 singleLine = true,
                 shape = RoundedCornerShape(50.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    cursorColor = MaterialTheme.colorScheme.primary
+                )
             )
 
             Spacer(Modifier.height(36.dp))
@@ -133,9 +175,16 @@ fun ForgotPasswordScreen(
                     .fillMaxWidth()
                     .height(56.dp),
                 shape = RoundedCornerShape(50.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Teal)
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
             ) {
-                Text("Send Reset Link", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                Text(
+                    "Send Reset Link",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
 
             Spacer(Modifier.height(24.dp))
@@ -146,8 +195,17 @@ fun ForgotPasswordScreen(
                     .clickable { onBackClick() },
                 horizontalArrangement = Arrangement.Center
             ) {
-                Text("Remember your password? ", color = Color.Gray, fontSize = 14.sp)
-                Text("Login", color = Teal, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(
+                    "Remember your password? ",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 14.sp
+                )
+                Text(
+                    "Login",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp
+                )
             }
         }
 
@@ -160,126 +218,36 @@ fun ForgotPasswordScreen(
                         if (dialogMessage.contains("successfully", ignoreCase = true)) {
                             onResetSuccess()
                         }
-                    }) { Text("OK") }
+                    }) {
+                        Text(
+                            "OK",
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 },
-                title = { Text("Password Reset") },
-                text = { Text(dialogMessage) }
+                title = {
+                    Text(
+                        "Password Reset",
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                },
+                text = {
+                    Text(
+                        dialogMessage,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             )
         }
     }
 }
-//@Composable
-//fun ForgotPasswordScreen() {
-//
-//    Column(
-//        modifier = Modifier
-//            .fillMaxSize()
-//            .padding(horizontal = 24.dp)
-//            .padding(top = 80.dp),
-//        horizontalAlignment = Alignment.Start
-//    ) {
-//
-//        Text(
-//            text = "Forgot Password",
-//            fontSize = 22.sp,
-//            fontWeight = FontWeight.Bold,
-//            color = Color(0xFF1A2B3C)
-//        )
-//
-//        Spacer(modifier = Modifier.height(6.dp))
-//
-//
-//        Text(
-//            text = "Reset your password",
-//            fontSize = 20.sp,
-//            fontWeight = FontWeight.SemiBold,
-//            color = Color(0xFF1A2B3C)
-//        )
-//
-//        Spacer(modifier = Modifier.height(6.dp))
-//
-//        Text(
-//            text = "Enter your registered email to receive a reset link.",
-//            fontSize = 14.sp,
-//            color = Color.Gray,
-//            lineHeight = 20.sp
-//        )
-//
-//        Spacer(modifier = Modifier.height(30.dp))
-//
-//
-//        Text(
-//            text = "Email",
-//            fontSize = 14.sp,
-//            fontWeight = FontWeight.Medium,
-//            color = Color(0xFF1A2B3C)
-//        )
-//
-//        Spacer(modifier = Modifier.height(6.dp))
-//
-//
-//
-//        OutlinedTextField(
-//            value = "",
-//            onValueChange = {},
-//            placeholder = { Text("Enter your Email") },
-//            leadingIcon = {
-//                Icon(
-//                    imageVector = Icons.Default.Email,
-//                    contentDescription = "Email icon",
-//                    tint = Color.Gray
-//                )
-//            },
-//            singleLine = true,
-//            shape = RoundedCornerShape(50.dp),
-//            modifier = Modifier
-//                .fillMaxWidth()
-//                .height(56.dp)
-//        )
-//
-//        Spacer(modifier = Modifier.height(36.dp))
-//
-//
-//        Button(
-//            onClick = {},
-//            modifier = Modifier
-//                .fillMaxWidth()
-//                .height(56.dp),
-//            shape = RoundedCornerShape(50.dp),
-//            colors = ButtonDefaults.buttonColors(containerColor = Teal)
-//        ) {
-//            Text(
-//                text = "Send Reset Link",
-//                fontSize = 16.sp,
-//                fontWeight = FontWeight.SemiBold,
-//                color = Color.White
-//            )
-//        }
-//
-//        Spacer(modifier = Modifier.height(28.dp))
-//
-//
-//        Row (
-//            modifier = Modifier.fillMaxWidth(),
-//            horizontalArrangement = Arrangement.Center
-//        ) {
-//            Text(
-//                text = "Remember your password? ",
-//                color = Color.Gray,
-//                fontSize = 14.sp
-//            )
-//            Text(
-//                text = "Login",
-//                color = Teal,
-//                fontWeight = FontWeight.SemiBold,
-//                fontSize = 14.sp
-//            )
-//        }
-//    }
-//}
+
+
 
 @Preview(showBackground = true)
 @Composable
 fun ForgotPasswordPreview() {
-    ForgotPasswordScreen()
+    SplitViseTheme {
+        ForgotPasswordScreen()
+    }
 }
