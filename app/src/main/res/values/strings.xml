@@ -226,4 +226,5 @@
     <string name="today">TODAY</string>
     <string name="yesterday">YESTERDAY</string>
     <string name="notifications">Notifications</string>
+    <string name="no_activities_yet">No activities yet</string>
 </resources>
