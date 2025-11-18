@@ -53,6 +53,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -106,7 +107,9 @@ fun CreateGroupScreen(
                 title = {
                     Text(
                         stringResource(R.string.create_group),
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Left,
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                 },
