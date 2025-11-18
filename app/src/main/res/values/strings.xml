@@ -183,7 +183,6 @@
     <string name="select_currency">Select Currency</string>
     <string name="cancel">Cancel</string>
     <string name="security">Security</string>
-    <string name="notifications">Notifications</string>
     <string name="preferences">PREFERENCES</string>
     <string name="help_support"><![CDATA[Help & Support]]></string>
     <string name="type_your_question">Type your question...</string>
@@ -223,4 +222,8 @@
     <string name="settle_up_in_seconds">Settle Up in Seconds</string>
     <string name="easily_see_who_owes_what_you_can_pay">Easily see who owes what. You can pay\n</string>
     <string name="friends_back_directly_and_securely_within_the">friends back directly and securely within the\n</string>
+    <string name="mark_all_as_read">Mark all as read</string>
+    <string name="today">TODAY</string>
+    <string name="yesterday">YESTERDAY</string>
+    <string name="notifications">Notifications</string>
 </resources>
