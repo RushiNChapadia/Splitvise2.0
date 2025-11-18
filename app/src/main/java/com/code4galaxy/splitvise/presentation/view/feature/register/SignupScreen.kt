@@ -12,9 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -48,16 +46,9 @@ fun SignupScreen(
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
 
-    val density = LocalDensity.current
-    val margin10Dp = with(density) {
-        context.resources.getDimension(R.dimen.dimen_10_dp).toDp()
-    }
-    val margin20Dp = with(density) {
-        context.resources.getDimension(R.dimen.dimen_20_dp).toDp()
-    }
-    val margin36Dp = with(density) {
-        context.resources.getDimension(R.dimen.dimen_36_dp).toDp()
-    }
+    val margin10Dp = dimensionResource(R.dimen.dimen_10_dp)
+    val margin20Dp = dimensionResource(R.dimen.dimen_20_dp)
+    val margin36Dp = dimensionResource(R.dimen.dimen_36_dp)
 
     LaunchedEffect(state.result) {
         when (val result = state.result) {
@@ -98,7 +89,7 @@ fun SignupScreen(
 
         TextRegisterDescription(
             modifier = Modifier.constrainAs(textRegisterDescription) {
-                top.linkTo(textGetStarted.bottom, )
+                top.linkTo(textGetStarted.bottom)
                 start.linkTo(parent.start)
             }
         )
@@ -107,7 +98,7 @@ fun SignupScreen(
             value = name,
             onValueChange = { name = it },
             modifier = Modifier.constrainAs(nameField) {
-                top.linkTo(textRegisterDescription.bottom,margin20Dp)
+                top.linkTo(textRegisterDescription.bottom, margin20Dp)
                 start.linkTo(parent.start)
             }
         )
@@ -134,7 +125,7 @@ fun SignupScreen(
             value = confirmPassword,
             onValueChange = { confirmPassword = it },
             modifier = Modifier.constrainAs(confirmPasswordField) {
-                top.linkTo(passwordField.bottom,margin20Dp)
+                top.linkTo(passwordField.bottom, margin20Dp)
                 start.linkTo(parent.start)
             }
         )
@@ -225,7 +216,7 @@ fun NameRegisterInputField(
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_8_dp)))
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
@@ -240,7 +231,7 @@ fun NameRegisterInputField(
                 Text(stringResource(R.string.signup_full_name_placeholder), color = MaterialTheme.colorScheme.onSurfaceVariant)
             },
             singleLine = true,
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_12_dp)),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = MaterialTheme.colorScheme.surface,
                 unfocusedContainerColor =  MaterialTheme.colorScheme.surface,
@@ -267,7 +258,7 @@ fun EmailRegisterInputField(
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_8_dp)))
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
@@ -282,7 +273,7 @@ fun EmailRegisterInputField(
                 Text(stringResource(R.string.signup_email_placeholder), color = MaterialTheme.colorScheme.onSurfaceVariant)
             },
             singleLine = true,
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_12_dp)),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = MaterialTheme.colorScheme.surface,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surface,
@@ -309,7 +300,7 @@ fun PasswordRegisterInputField(
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_8_dp)))
         PasswordTextField(
             value = value,
             onValueChange = onValueChange,
@@ -332,7 +323,7 @@ fun ConfirmRegisterPasswordInputField(
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_8_dp)))
         PasswordTextField(
             value = value,
             onValueChange = onValueChange,
@@ -388,7 +379,7 @@ fun TvRegisterBySigningUp(modifier: Modifier = Modifier, onTermsClick: () -> Uni
             textDecoration = TextDecoration.Underline,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.clickable { onTermsClick() }
-                .padding(4.dp, 0.dp)
+                .padding(horizontal = dimensionResource(R.dimen.dimen_4_dp))
         )
     }
 }

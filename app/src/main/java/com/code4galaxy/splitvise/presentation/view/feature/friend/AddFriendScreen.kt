@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -14,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
@@ -35,10 +37,13 @@ import com.code4galaxy.splitvise.presentation.view.theme.DarkGray
 import com.code4galaxy.splitvise.presentation.view.theme.Gray
 import com.code4galaxy.splitvise.presentation.view.theme.White
 
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddFriendScreen(
     viewModel: FriendViewModel = hiltViewModel(),
     onFriendAdded: () -> Unit,
+    onBackClick: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
@@ -75,54 +80,81 @@ fun AddFriendScreen(
         }
     }
 
-    AddFriendContent(
-        state = state,
-        bannerMessage = bannerMessage,
-        onNameChange = {
-            bannerMessage = null
-            viewModel.onNameChange(it)
-                       },
-        onEmailChange = {
-            bannerMessage = null
-            viewModel.onEmailChange(it)
-            coroutineScope.launch {
-                viewModel.intents.send(AddFriendIntent.SearchEmail(it))
-            }
-        },
-        onSuggestionClick = { suggestion ->
-            bannerMessage = null
-            viewModel.onNameChange(suggestion.name)
-            viewModel.setEmailWithoutSearch(suggestion.email)
-            viewModel.clearSuggestions()
-        },
-        onPhoneChange = {
-            bannerMessage = null
-            viewModel.onPhoneChange(it) },
-        onSaveClick = {
-            if (state.name.isBlank() || state.email.isBlank()) {
-                bannerMessage = context.getString(R.string.fill_name_email)
-            } else {
-                val currentUser = FirebaseAuth.getInstance().currentUser
-                val userId = currentUser?.uid ?: ""
-                coroutineScope.launch {
-                    val newFriend = Friend(
-                        name = state.name,
-                        email = state.email,
-                        phone = state.phone,
-                        userId = userId
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = context.getString(R.string.add_a_friend),
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
-
-                    viewModel.viewModelScope.launch {
-                        viewModel.intents.send(AddFriendIntent.AddFriend(newFriend))
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
                     }
-
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                )
+            )
+        }
+    ) {
+        AddFriendContent(
+            state = state,
+            bannerMessage = bannerMessage,
+            onNameChange = {
+                bannerMessage = null
+                viewModel.onNameChange(it)
+            },
+            onEmailChange = {
+                bannerMessage = null
+                viewModel.onEmailChange(it)
+                coroutineScope.launch {
+                    viewModel.intents.send(AddFriendIntent.SearchEmail(it))
                 }
+            },
+            onSuggestionClick = { suggestion ->
+                bannerMessage = null
+                viewModel.onNameChange(suggestion.name)
+                viewModel.setEmailWithoutSearch(suggestion.email)
+                viewModel.clearSuggestions()
+            },
+            onPhoneChange = {
+                bannerMessage = null
+                viewModel.onPhoneChange(it) },
+            onSaveClick = {
+                if (state.name.isBlank() || state.email.isBlank()) {
+                    bannerMessage = context.getString(R.string.fill_name_email)
+                } else {
+                    val currentUser = FirebaseAuth.getInstance().currentUser
+                    val userId = currentUser?.uid ?: ""
+                    coroutineScope.launch {
+                        val newFriend = Friend(
+                            name = state.name,
+                            email = state.email,
+                            phone = state.phone,
+                            userId = userId
+                        )
+
+                        viewModel.viewModelScope.launch {
+                            viewModel.intents.send(AddFriendIntent.AddFriend(newFriend))
+                        }
+
+                    }
+                }
+            },
+            onImportClick = {
+                bannerMessage = null
+                pickContact()
             }
-        },
-        onImportClick = {
-            bannerMessage = null
-            pickContact() }
-    )
+        )
+    }
 }
 
 @SuppressLint("LocalContextResourcesRead")
@@ -141,6 +173,9 @@ fun AddFriendContent(
     var isDropdownExpanded by remember { mutableStateOf(state.emailSuggestions.isNotEmpty()) }
     val context = LocalContext.current
     val density = LocalDensity.current
+    val margin30Dp = with(density) {
+        context.resources.getDimension(R.dimen.dimen_30_dp).toDp()
+    }
     val margin20Dp = with(density) {
         context.resources.getDimension(R.dimen.dimen_20_dp).toDp()
     }
@@ -182,7 +217,7 @@ fun AddFriendContent(
         ImportFriendsButton(
             onClick = onImportClick,
             modifier = Modifier.constrainAs(importBtn) {
-                top.linkTo(title.bottom, margin20Dp)
+                top.linkTo(title.bottom, margin30Dp)
                 centerHorizontallyTo(parent)
             }
         )

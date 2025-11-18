@@ -177,9 +177,14 @@ fun SplitBuddyNavHost(
             }
 
             composable(MainScreen.AddFriend.route) {
-                AddFriendScreen(onFriendAdded = {
-                    navController.popBackStack()
-                })
+                AddFriendScreen(
+                    onFriendAdded = {
+                        navController.popBackStack()
+                    },
+                    onBackClick = {
+                        navController.popBackStack()
+                    }
+                )
             }
 
             composable(MainScreen.EditProfile.route) {
