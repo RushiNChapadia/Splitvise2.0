@@ -40,7 +40,7 @@ fun CustomPillTab(
                 fontSize = 14.sp,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                 color = if (selected) MaterialTheme.colorScheme.onPrimary
-                else MaterialTheme.colorScheme.onSurfaceVariant,
+                else MaterialTheme.colorScheme.primary,
                 maxLines = 1,
                 overflow = TextOverflow.Visible,
                 softWrap = false
