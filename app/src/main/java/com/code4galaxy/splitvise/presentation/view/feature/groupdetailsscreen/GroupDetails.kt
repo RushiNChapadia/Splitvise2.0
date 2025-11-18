@@ -212,16 +212,17 @@ fun ExpenseItemRow(
     val (label, labelColor, valueText) = when {
         youBorrowed > 0.0 -> Triple(
             stringResource(R.string.group_details_you_borrowed),
-            WarningYellow,
+            MaterialTheme.colorScheme.error,    // HIGH VISIBILITY IN LIGHT/DARK
             "$${"%.2f".format(youBorrowed)}"
         )
         youLent > 0.0 -> Triple(
             stringResource(R.string.group_details_you_lent),
-            OwedGreen,
+            MaterialTheme.colorScheme.primary,  // GREEN FROM YOUR BRAND
             "$${"%.2f".format(youLent)}"
         )
         else -> Triple("", MaterialTheme.colorScheme.onSurfaceVariant, "")
     }
+
 
     val payerName = if (payerIsYou)
         "You"
