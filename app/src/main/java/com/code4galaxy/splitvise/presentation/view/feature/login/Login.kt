@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.MailOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
@@ -80,7 +81,6 @@ fun LoginScreen(
         }
     }
 
-    // React to state changes (Success, Error, Loading)
     LaunchedEffect(state.result) {
         when (val result = state.result) {
             is AuthResult.Success -> {
@@ -101,7 +101,7 @@ fun LoginScreen(
     ConstraintLayout(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 24.dp)
     ) {
         val (
@@ -111,9 +111,9 @@ fun LoginScreen(
 
         // logo
         Icon(
-            imageVector = Icons.Default.Build,
+            painter = painterResource(R.drawable.ic_logo),
             contentDescription = "logo",
-            tint = Color(0xFF00E676),
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier
                 .constrainAs(logo) {
                     top.linkTo(parent.top, margin = 50.dp)
@@ -121,7 +121,7 @@ fun LoginScreen(
                     end.linkTo(parent.end)
                 }
                 .background(
-                    color = Color(0xFF00E676).copy(alpha = 0.1f),
+                    color = MaterialTheme.colorScheme.surface,
                     shape = RoundedCornerShape(50)
                 )
                 .padding(16.dp)
@@ -129,10 +129,10 @@ fun LoginScreen(
 
         // app title
         Text(
-            text = stringResource(R.string.splitbuddy),
+            text = stringResource(R.string.app_name),
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.constrainAs(title) {
                 top.linkTo(logo.bottom, margin = 12.dp)
                 start.linkTo(parent.start)
@@ -142,7 +142,7 @@ fun LoginScreen(
 
         Text(
             text = stringResource(R.string.welcome_back),
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.onBackground,
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
@@ -154,8 +154,8 @@ fun LoginScreen(
         )
 
         Text(
-            text = stringResource(R.string.log_in_to_your_splitbuddy_account),
-            color = Color(0xFF4B9965),
+            text = stringResource(R.string.log_in_to_your_splitvise_account),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 16.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.constrainAs(subText) {
@@ -168,7 +168,7 @@ fun LoginScreen(
         // email
         Text(
             text = stringResource(R.string.email),
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.onBackground,
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.constrainAs(emailLabel) {
@@ -184,19 +184,19 @@ fun LoginScreen(
                 Icon(
                     imageVector = Icons.Default.MailOutline,
                     contentDescription = "email icon",
-                    tint = Color(0xFF4B9965)
+                    tint = MaterialTheme.colorScheme.primary
                 )
             },
-            placeholder = { Text(stringResource(R.string.enter_your_email), color = Color.Gray) },
+            placeholder = { Text(stringResource(R.string.enter_your_email), color = MaterialTheme.colorScheme.onSurfaceVariant) },
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color(0xFFF5F5F5),
-                unfocusedContainerColor = Color(0xFFF5F5F5),
-                focusedIndicatorColor = Color(0xFF00E676),
-                unfocusedIndicatorColor = Color(0xFFE0E0E0),
-                focusedTextColor = Color.Black,
-                unfocusedTextColor = Color.Black
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface
             ),
             modifier = Modifier.constrainAs(emailField) {
                 top.linkTo(emailLabel.bottom, margin = 8.dp)
@@ -209,7 +209,7 @@ fun LoginScreen(
         // password
         Text(
             text = stringResource(R.string.password),
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.onBackground,
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.constrainAs(passwordLabel) {
@@ -233,7 +233,7 @@ fun LoginScreen(
         // forgot password
         Text(
             text = stringResource(R.string.forgot_password),
-            color = Color(0xFF00C853),
+            color = MaterialTheme.colorScheme.primary,
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier
@@ -263,8 +263,8 @@ fun LoginScreen(
                 .height(55.dp),
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF00E676),
-                contentColor = Color.Black
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ),
             contentPadding = PaddingValues()
         ) {
@@ -302,8 +302,8 @@ fun LoginScreen(
                 .height(55.dp),
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color.White,
-                contentColor = Color.Black
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = MaterialTheme.colorScheme.onSurface
             ),
             contentPadding = PaddingValues(horizontal = 12.dp)
         ) {
@@ -324,7 +324,7 @@ fun LoginScreen(
         // footer
         Text(
             text = stringResource(R.string.don_t_have_an_account_sign_up),
-            color = Color(0xFF4B9965),
+            color = MaterialTheme.colorScheme.primary,
             fontSize = 14.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier
