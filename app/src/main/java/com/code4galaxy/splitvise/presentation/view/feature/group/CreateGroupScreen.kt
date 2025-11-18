@@ -61,6 +61,7 @@ import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
 import com.code4galaxy.splitvise.presentation.view.intent.GroupIntent
+import com.code4galaxy.splitvise.presentation.view.theme.Black
 import com.code4galaxy.splitvise.presentation.view.theme.LightBorder
 import com.code4galaxy.splitvise.presentation.view.theme.LightCard
 import com.code4galaxy.splitvise.presentation.view.theme.PrimaryGreen100
@@ -163,8 +164,8 @@ fun CreateGroupScreen(
                         unfocusedContainerColor = LightCard,
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = LightBorder,
-                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                        focusedTextColor = Black,
+                        unfocusedTextColor = Black
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
