@@ -10,13 +10,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -30,7 +30,6 @@ import com.code4galaxy.splitvise.presentation.viewmodel.FriendViewModel
 import com.google.firebase.auth.FirebaseAuth
 import androidx.hilt.navigation.compose.hiltViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FriendsScreen(
     onAddFriend: () -> Unit,
@@ -44,161 +43,169 @@ fun FriendsScreen(
     var sortType by remember { mutableStateOf("Name (A–Z)") }
     var showSortMenu by remember { mutableStateOf(false) }
 
-    // Load friends when userId becomes available
+    // Load friends when UID available
     LaunchedEffect(userId) {
         if (userId.isNotEmpty()) {
             viewModel.intents.send(AddFriendIntent.LoadFriends(userId))
         }
     }
 
-    Scaffold(
-        containerColor = Color(0xFFF9FAFB),
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { onAddFriend() },
-                containerColor = Color(0xFF4285F4)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 16.dp)
+    ) {
+
+        Column(
+            modifier = Modifier.fillMaxSize()
+        ) {
+
+            Spacer(Modifier.height(12.dp))
+
+            // ------------------- SEARCH + SORT ROW --------------------------
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Add Friend", tint = Color.White)
-            }
-        }
-    ) { padding ->
 
-        when {
-            state.isLoading -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = Color(0xFF4CAF50))
-                }
-            }
-
-            state.error != null -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = state.error ?: "Error loading friends",
-                        color = Color.Red,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            }
-
-            state.friends.isEmpty() -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "No friends found.\nTap + to add a new friend!",
-                        textAlign = TextAlign.Center,
-                        color = Color.Gray
-                    )
-                }
-            }
-
-            else -> {
-                Column(
-                    modifier = Modifier
-                        .padding(padding)
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                ) {
-                    // 🔍 Search bar + Sort icon row
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        OutlinedTextField(
-                            value = searchQuery,
-                            onValueChange = { searchQuery = it },
-                            placeholder = { Text("Search by name or email") },
-                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
-                            shape = RoundedCornerShape(50),
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(vertical = 8.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedContainerColor = Color.White,
-                                focusedContainerColor = Color.White
-                            )
+                // SEARCH FIELD
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = { Text("Search by name or email") },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.Search,
+                            contentDescription = "Search",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .shadow(4.dp, RoundedCornerShape(12.dp)),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        cursorColor = MaterialTheme.colorScheme.primary
+                    )
+                )
 
-                        // Sort icon button
-                        Box {
-                            IconButton(onClick = { showSortMenu = true }) {
-                                Icon(
-                                    imageVector = Icons.Default.SwapVert,
-                                    contentDescription = "Sort",
-                                    tint = Color.Black
-                                )
-                            }
+                Spacer(modifier = Modifier.width(10.dp))
 
-                            DropdownMenu(
-                                expanded = showSortMenu,
-                                onDismissRequest = { showSortMenu = false }
-                            ) {
-                                DropdownMenuItem(
-                                    text = { Text("Name (A–Z)") },
-                                    onClick = {
-                                        sortType = "Name (A–Z)"
-                                        showSortMenu = false
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Name (Z–A)") },
-                                    onClick = {
-                                        sortType = "Name (Z–A)"
-                                        showSortMenu = false
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Amount (Low → High)") },
-                                    onClick = {
-                                        sortType = "Amount (Low → High)"
-                                        showSortMenu = false
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Amount (High → Low)") },
-                                    onClick = {
-                                        sortType = "Amount (High → Low)"
-                                        showSortMenu = false
-                                    }
-                                )
-                            }
-                        }
+                // SORT BUTTON
+                Box {
+                    FilledIconButton(
+                        onClick = { showSortMenu = true },
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        ),
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.FilterList,
+                            contentDescription = "Sort",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    // Filter + Sort Logic
-                    val filteredFriends = remember(searchQuery, sortType, state.friends) {
-                        var list = state.friends.filter { friend ->
-                            friend.name.contains(searchQuery, ignoreCase = true) ||
-                                    friend.email.contains(searchQuery, ignoreCase = true)
-                        }
-                        list = when (sortType) {
-                            "Name (A–Z)" -> list.sortedBy { it.name.lowercase() }
-                            "Name (Z–A)" -> list.sortedByDescending { it.name.lowercase() }
-                            "Amount (Low → High)" -> list.sortedBy { it.amount }
-                            "Amount (High → Low)" -> list.sortedByDescending { it.amount }
-                            else -> list
-                        }
-                        list
+                    DropdownMenu(
+                        expanded = showSortMenu,
+                        onDismissRequest = { showSortMenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Name (A–Z)") },
+                            onClick = {
+                                sortType = "Name (A–Z)"
+                                showSortMenu = false
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Name (Z–A)") },
+                            onClick = {
+                                sortType = "Name (Z–A)"
+                                showSortMenu = false
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Amount (Low → High)") },
+                            onClick = {
+                                sortType = "Amount (Low → High)"
+                                showSortMenu = false
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Amount (High → Low)") },
+                            onClick = {
+                                sortType = "Amount (High → Low)"
+                                showSortMenu = false
+                            }
+                        )
                     }
+                }
+            }
 
-                    // 🧾 Friends list
+            Spacer(Modifier.height(10.dp))
+
+            // ------------------- FILTER + SORT LOGIC ------------------------
+            val filteredFriends = remember(searchQuery, sortType, state.friends) {
+                var list = state.friends.filter { friend ->
+                    friend.name.contains(searchQuery, ignoreCase = true) ||
+                            friend.email.contains(searchQuery, ignoreCase = true)
+                }
+                list = when (sortType) {
+                    "Name (A–Z)" -> list.sortedBy { it.name.lowercase() }
+                    "Name (Z–A)" -> list.sortedByDescending { it.name.lowercase() }
+                    "Amount (Low → High)" -> list.sortedBy { it.amount }
+                    "Amount (High → Low)" -> list.sortedByDescending { it.amount }
+                    else -> list
+                }
+                list
+            }
+
+            // ------------------- FRIEND LIST ---------------------------
+            when {
+                state.isLoading -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                }
+
+                state.error != null -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = state.error ?: "Error loading friends",
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+
+                filteredFriends.isEmpty() -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No friends found.\nTap + to add a new friend!",
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                else -> {
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(bottom = 90.dp) // To avoid FAB overlap
                     ) {
                         items(filteredFriends) { friend ->
                             FriendCard(friend)
@@ -207,6 +214,18 @@ fun FriendsScreen(
                 }
             }
         }
+
+        // ------------------- FLOATING BUTTON ------------------------------
+        FloatingActionButton(
+            onClick = onAddFriend,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(20.dp)
+        ) {
+            Icon(Icons.Default.Add, contentDescription = "Add Friend")
+        }
     }
 }
 
@@ -214,9 +233,9 @@ fun FriendsScreen(
 fun FriendCard(friend: Friend) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(3.dp)
     ) {
         Row(
             modifier = Modifier
@@ -230,7 +249,7 @@ fun FriendCard(friend: Friend) {
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFFF0F0F0))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .padding(8.dp),
                 contentScale = ContentScale.Crop
             )
@@ -242,7 +261,7 @@ fun FriendCard(friend: Friend) {
                     text = friend.name,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
-                    color = Color.Black
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = friend.statusText,
@@ -251,12 +270,7 @@ fun FriendCard(friend: Friend) {
                 )
             }
 
-            Text(
-                text = "$${String.format("%.2f", friend.amount)}",
-                color = friend.getStatusColor(),
-                fontWeight = FontWeight.Bold,
-                fontSize = 15.sp
-            )
+
         }
     }
 }
