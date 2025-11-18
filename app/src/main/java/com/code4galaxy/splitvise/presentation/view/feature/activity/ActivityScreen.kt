@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -57,7 +58,7 @@ fun ActivityItemCard(item: ActivityItem) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         shape = RoundedCornerShape(16.dp)
     ) {
@@ -147,7 +148,7 @@ fun ActivityScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = Color(0xFF00E676))
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         }
         state.error != null -> Text(
@@ -160,14 +161,14 @@ fun ActivityScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(16.dp)
-                    .background(Color(0xFFF8F9FA)),
+                    .background(MaterialTheme.colorScheme.surface),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(imageVector = Icons.Outlined.NoteAlt, contentDescription = "Note Icon")
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        text = "No activities yet",
+                        text = stringResource(R.string.no_activities_yet),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color.Gray
@@ -175,7 +176,7 @@ fun ActivityScreen(
                 }
             }
         }
-        else -> LazyColumn(modifier = Modifier.background(Color(0xFFF8F9FA))) {
+        else -> LazyColumn(modifier = Modifier.background(MaterialTheme.colorScheme.background)) {
             val grouped: Map<String, List<Activities>> = state.activities
                 .sortedByDescending { it.createdAt }
                 .groupBy { getDateGroup(it.createdAt) }

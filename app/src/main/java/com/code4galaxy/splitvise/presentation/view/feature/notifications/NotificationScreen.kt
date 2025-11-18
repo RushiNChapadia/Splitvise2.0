@@ -16,12 +16,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.code4galaxy.splitvise.R
 
 // Data class for Notification
 data class Notification(
@@ -37,103 +40,41 @@ data class Notification(
 
 // ViewModel for managing notification state
 class NotificationViewModel : ViewModel() {
-    // Use mutableStateListOf for reactive list updates
     private val _notifications = mutableStateListOf<Notification>()
     val notifications: List<Notification> = _notifications
 
     init {
-        // Load initial data - Replace this with DB call
         loadNotifications()
     }
 
     private fun loadNotifications() {
-        // This should be replaced with Room database query
-        val sampleNotifications = listOf(
-            Notification(
-                id = "1",
-                icon = Icons.Default.Person,
-                iconBgColor = Color(0xFF6B7280),
-                title = "Ravi paid you ₹200",
-                subtitle = "For: Goa Trip",
-                time = "5m ago",
-                timestamp = System.currentTimeMillis() - 300000,
-                isUnread = true
-            ),
-            Notification(
-                id = "2",
-                icon = Icons.Default.Add,
-                iconBgColor = Color(0xFF4ADE80),
-                title = "New expense added to Goa Trip",
-                subtitle = "Lunch at Britto's: ₹1,200",
-                time = "1h ago",
-                timestamp = System.currentTimeMillis() - 3600000,
-                isUnread = true
-            ),
-            Notification(
-                id = "3",
-                icon = Icons.Default.Notifications,
-                iconBgColor = Color(0xFFFBBF24),
-                title = "Reminder: You owe Priya ₹500",
-                subtitle = "For: Movie Tickets",
-                time = "3h ago",
-                timestamp = System.currentTimeMillis() - 10800000,
-                isUnread = false
-            ),
-            Notification(
-                id = "4",
-                icon = Icons.Default.Person,
-                iconBgColor = Color(0xFF4ADE80),
-                title = "Aarav added you to Mumbai Flatmates",
-                subtitle = "",
-                time = "Yesterday",
-                timestamp = System.currentTimeMillis() - 86400000,
-                isUnread = false
-            ),
-            Notification(
-                id = "5",
-                icon = Icons.Default.Check,
-                iconBgColor = Color(0xFF4ADE80),
-                title = "Goa Trip has been settled up!",
-                subtitle = "All expenses are cleared.",
-                time = "Yesterday",
-                timestamp = System.currentTimeMillis() - 90000000,
-                isUnread = false
-            )
-        )
+        val sampleNotifications = emptyList<Notification>()
         _notifications.addAll(sampleNotifications)
     }
 
-    // Mark single notification as read
     fun markAsRead(notificationId: String) {
         val index = _notifications.indexOfFirst { it.id == notificationId }
         if (index != -1) {
             val notification = _notifications[index]
             if (notification.isUnread) {
                 _notifications[index] = notification.copy(isUnread = false)
-                // TODO: Update in database
-                // notificationRepository.markAsRead(notificationId)
             }
         }
     }
 
-    // Mark all notifications as read
     fun markAllAsRead() {
         _notifications.forEachIndexed { index, notification ->
             if (notification.isUnread) {
                 _notifications[index] = notification.copy(isUnread = false)
             }
         }
-        // TODO: Update all in database
-        // notificationRepository.markAllAsRead()
     }
 
-    // Get today's notifications
     fun getTodayNotifications(): List<Notification> {
         val oneDayAgo = System.currentTimeMillis() - 86400000
         return _notifications.filter { it.timestamp >= oneDayAgo }
     }
 
-    // Get yesterday's notifications
     fun getYesterdayNotifications(): List<Notification> {
         val oneDayAgo = System.currentTimeMillis() - 86400000
         val twoDaysAgo = System.currentTimeMillis() - 172800000
@@ -155,20 +96,20 @@ fun NotificationScreen(
             TopAppBar(
                 title = {
                     Text(
-                        "Notifications",
-                        fontWeight = FontWeight.SemiBold
+                        stringResource(R.string.notifications),
+                        fontWeight = FontWeight.SemiBold,
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = "Back",
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White
+                    containerColor = MaterialTheme.colorScheme.background
                 )
             )
         }
@@ -176,28 +117,61 @@ fun NotificationScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.White)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(padding)
         ) {
+
+            // Show empty UI
+            if (todayNotifications.value.isEmpty() && yesterdayNotifications.value.isEmpty()) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .height(500.dp)
+                            .padding(dimensionResource(R.dimen.dimen_16_dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(
+                                Icons.Default.NotificationsOff,
+                                contentDescription = null,
+                                tint = Color.Gray
+                            )
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_8_dp)))
+                            Text(
+                                text = "No notifications yet",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.Gray
+                            )
+                        }
+                    }
+                }
+                return@LazyColumn
+            }
+
             // Today section
             item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                        .padding(
+                            horizontal = dimensionResource(R.dimen.dimen_16_dp),
+                            vertical = dimensionResource(R.dimen.dimen_8_dp)
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "TODAY",
+                        stringResource(R.string.today),
                         fontSize = 12.sp,
                         color = Color.Gray,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        "Mark all as read",
+                        stringResource(R.string.mark_all_as_read),
                         fontSize = 14.sp,
-                        color = Color(0xFF4ADE80),
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.clickable {
                             viewModel.markAllAsRead()
@@ -221,13 +195,16 @@ fun NotificationScreen(
             // Yesterday section
             if (yesterdayNotifications.value.isNotEmpty()) {
                 item {
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
                     Text(
-                        "YESTERDAY",
+                        stringResource(R.string.yesterday),
                         fontSize = 12.sp,
                         color = Color.Gray,
                         fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(
+                            horizontal = dimensionResource(R.dimen.dimen_16_dp),
+                            vertical = dimensionResource(R.dimen.dimen_8_dp)
+                        )
                     )
                 }
 
@@ -247,34 +224,41 @@ fun NotificationScreen(
     }
 }
 
+
 @Composable
 fun NotificationItem(
     notification: Notification,
     onClick: () -> Unit
 ) {
     Card(
-        elevation = CardDefaults.cardElevation(2.dp),
+        elevation = CardDefaults.cardElevation(dimensionResource(R.dimen.dimen_2_dp)),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .padding(
+                horizontal = dimensionResource(R.dimen.dimen_16_dp),
+                vertical = dimensionResource(R.dimen.dimen_4_dp)
+            )
             .clickable { onClick() },
         colors = CardDefaults.cardColors(
-            containerColor = if (notification.isUnread) Color(0xFFF9FAFB) else Color.White
+            containerColor = if (notification.isUnread) Color(0xFFF9FAFB) else MaterialTheme.colorScheme.background
         )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(
+                    horizontal = dimensionResource(R.dimen.dimen_16_dp),
+                    vertical = dimensionResource(R.dimen.dimen_12_dp)
+                ),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
                 modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.dimen_12_dp))
             ) {
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
+                        .size(dimensionResource(R.dimen.dimen_48_dp))
                         .clip(CircleShape)
                         .background(notification.iconBgColor.copy(alpha = 0.2f)),
                     contentAlignment = Alignment.Center
@@ -283,7 +267,7 @@ fun NotificationItem(
                         imageVector = notification.icon,
                         contentDescription = null,
                         tint = notification.iconBgColor,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(dimensionResource(R.dimen.dimen_24_dp))
                     )
                 }
 
@@ -301,7 +285,7 @@ fun NotificationItem(
                             text = notification.subtitle,
                             fontSize = 13.sp,
                             color = Color.Gray,
-                            modifier = Modifier.padding(top = 2.dp)
+                            modifier = Modifier.padding(top = dimensionResource(R.dimen.dimen_2_dp))
                         )
                     }
                 }
@@ -318,10 +302,10 @@ fun NotificationItem(
                 if (notification.isUnread) {
                     Box(
                         modifier = Modifier
-                            .padding(top = 4.dp)
-                            .size(8.dp)
+                            .padding(top = dimensionResource(R.dimen.dimen_4_dp))
+                            .size(dimensionResource(R.dimen.dimen_8_dp))
                             .clip(CircleShape)
-                            .background(Color(0xFF4ADE80))
+                            .background(MaterialTheme.colorScheme.primary)
                     )
                 }
             }
