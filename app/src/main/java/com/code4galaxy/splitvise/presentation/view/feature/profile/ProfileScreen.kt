@@ -202,15 +202,13 @@ fun ProfileScreen(
         // User Info
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
             if (avatarName.isNotEmpty()) {
-                val context = LocalContext.current
-                val resId = AvatarUtil.getAvatarResId(avatarName, context)
-                Icon(
-                    painter = painterResource(id = resId),
-                    contentDescription = null,
-                    modifier = Modifier.size(64.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
+            val resId = AvatarUtil.getAvatarResId(avatarName, context)
+            Icon(
+                painter = painterResource(id = resId),
+                contentDescription = null,
+                modifier = Modifier.size(64.dp),
+            )
+                }
             Spacer(modifier = Modifier.height(16.dp))
             Text(displayUser?.name ?: stringResource(R.string.loading), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
             Text(displayUser?.email ?: "", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
