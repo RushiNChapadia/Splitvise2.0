@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -28,6 +29,7 @@ import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.local.PreferencesHelper
 import com.code4galaxy.splitvise.di.UserPrefsEntryPoint
 import com.code4galaxy.splitvise.domain.ResultWrapper
+import com.code4galaxy.splitvise.presentation.util.AvatarUtil
 import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
 import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
@@ -67,6 +69,7 @@ fun ProfileScreen(
     val userFromAuth = state.userData
     val userFromFlow = (userState as? ResultWrapper.Success)?.data
     val displayUser = userFromAuth ?: userFromFlow
+    val avatarName = displayUser?.profileImage ?: ""
 
 
     // Handle logout state
@@ -198,6 +201,17 @@ fun ProfileScreen(
 
         // User Info
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+            if (avatarName.isNotEmpty()) {
+                val context = LocalContext.current
+                val resId = AvatarUtil.getAvatarResId(avatarName, context)
+                Icon(
+                    painter = painterResource(id = resId),
+                    contentDescription = null,
+                    modifier = Modifier.size(64.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+            Spacer(modifier = Modifier.height(16.dp))
             Text(displayUser?.name ?: stringResource(R.string.loading), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
             Text(displayUser?.email ?: "", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (displayUser?.isPremiumUser == true) {

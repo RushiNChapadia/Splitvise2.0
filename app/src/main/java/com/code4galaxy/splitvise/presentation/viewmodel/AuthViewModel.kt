@@ -6,6 +6,7 @@ import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.repository.UserRepository
 import com.code4galaxy.splitvise.domain.usecase.UserPreferencesManager
+import com.code4galaxy.splitvise.presentation.util.AvatarUtil
 import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult.*
@@ -68,7 +69,8 @@ class AuthViewModel @Inject constructor(
                                         name = firebaseUser.displayName ?: "Unknown",
                                         email = firebaseUser.email ?: "",
                                         phone = firebaseUser.phoneNumber ?: "",
-                                        isPremiumUser = false
+                                        isPremiumUser = false,
+                                        profileImage = AvatarUtil.generateRandomAvatar(),
                                     )
                                     userRepo.addUser(newUser)
                                 }
@@ -145,11 +147,11 @@ class AuthViewModel @Inject constructor(
                         sendEmailVerification()
                         //  Create Firestore user document
                         if (newUser != null) {
-                            val userDto = com.code4galaxy.splitvise.data.datamodel.UserDto(
+                            val userDto = UserDto(
                                 userId = newUser.uid,
-                                name = name, // from signup form
+                                name = name,
                                 email = newUser.email ?: "",
-                                profileImage = "", // empty for now
+                                profileImage = AvatarUtil.generateRandomAvatar(),
                                 isPremiumUser = false
                             )
 
