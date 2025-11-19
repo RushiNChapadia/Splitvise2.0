@@ -1,14 +1,13 @@
 package com.code4galaxy.splitvise.presentation.view.components
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -22,25 +21,40 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.code4galaxy.splitvise.R
 
+/**
+ * A customized text field component for the application.
+ *
+ * @param label The text displayed above the text field.
+ * @param value The input text to be displayed in the text field.
+ * @param placeholder The placeholder text to be displayed when the text field is empty.
+ * @param onValueChange The callback that is triggered when the input service updates the text.
+ * @param modifier The [Modifier] to be applied to this component.
+ * @param errorMessage The error message to display below the text field when [isError] is true.
+ * @param isError Toggles the error state of the text field.
+ * @param isPassword Toggles the password visibility mode.
+ * @param leadingIcon A drawable resource ID for an icon to be displayed at the start of the text field.
+ */
 @Composable
 fun AppTextField(
     label: String,
     value: String,
-    onValueChange: (String) -> Unit,
     placeholder: String,
-    leadingIcon: Int? = null,
+    onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    isPassword: Boolean = false,
-    isError: Boolean = false,
     errorMessage: String? = null,
     innerPadding: Int = 5,
+    isError: Boolean = false,
+    isPassword: Boolean = false,
+    leadingIcon: Int? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         var passwordVisible by remember { mutableStateOf(false) }
@@ -49,9 +63,8 @@ fun AppTextField(
             text = label,
             color = MaterialTheme.colorScheme.onBackground,
             fontSize = 14.sp,
-            modifier = Modifier.padding(bottom = 2.dp)
+            modifier = Modifier.padding(bottom = dimensionResource(R.dimen.dimen_2_dp))
         )
-
 
         OutlinedTextField(
             value = value,
@@ -71,13 +84,14 @@ fun AppTextField(
                         contentDescription = null,
                         tint = Color.Gray,
                         modifier = Modifier
-                            .size(22.dp)
+                            .size(dimensionResource(R.dimen.dimen_24_dp))
                     )
                 }
             },
             trailingIcon = if (isPassword) {
                 {
-                    val image = if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
+                    val image =
+                        if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
                     val description = if (passwordVisible) "Hide password" else "Show password"
 
                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
@@ -85,7 +99,7 @@ fun AppTextField(
                     }
                 }
             } else null,
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_12_dp)),
             modifier = modifier
                 .padding(top = innerPadding.dp)
                 .fillMaxWidth(),
@@ -116,9 +130,10 @@ fun AppTextField(
 @Preview
 @Composable
 private fun AppTextFieldPrev() {
-    AppTextField(label = "Hello",
+    AppTextField(
+        label = "Hello",
         value = "World",
         onValueChange = {},
-        placeholder = "")
-    
+        placeholder = ""
+    )
 }
