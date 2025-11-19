@@ -33,7 +33,7 @@
 
     <string name="content_desc_person_icon">person icon</string>
     <string name="content_desc_email_icon">email icon</string>
-<!--    Activity Screen-->
+    <!--    Activity Screen-->
     <string name="empty_activites_text">Your recent actions will appear here.</string>
     <string name="empty_activites_title_text">No activities yet</string>
     <string name="today_activites_text">Today</string>
@@ -148,10 +148,6 @@
     <!-- Fallback group name -->
     <string name="group_details_group">Group</string>
 
-
-
-
-
     <!-- Months & Labels -->
     <string name="month_label">%1$s</string>
 
@@ -201,6 +197,7 @@
     <string name="password">Password</string>
     <string name="forgot_password">Forgot Password?</string>
     <string name="continue_with_google">Continue with Google</string>
+    <string name="continue_text">Continue</string>
     <string name="don_t_have_an_account_sign_up">Don\'t have an account? Sign up</string>
     <string name="split_smarter_together">Split smarter, together</string>
     <string name="terms_conditions"><![CDATA[Terms & Conditions]]></string>
@@ -236,4 +233,5 @@
     <string name="no_email_app_found">No email app found</string>
     <string name="user">User</string>
     <string name="bot">Bot</string>
+    <string name="skip">Skip</string>
 </resources>
