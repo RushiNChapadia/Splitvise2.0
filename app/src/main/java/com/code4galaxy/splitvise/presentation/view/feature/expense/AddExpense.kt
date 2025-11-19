@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.UserDto
+import com.code4galaxy.splitvise.presentation.util.AvatarUtil
 import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiEvent
 import com.code4galaxy.splitvise.presentation.view.theme.*
@@ -89,23 +91,36 @@ fun AddExpenseScreen(
         mutableStateOf(UserDto(userId = currentUserId, name = "You"))
     }
 
-    data class SelectableUser(val user: UserDto, val isSelected: Boolean)
+data class SelectableUser(val user: UserDto, val isSelected: Boolean)
 
     val people = remember(members, currentUserId) {
         mutableStateOf(
             buildList {
+                // Try to get the REAL current user from members
+                val currentFromMembers = members.find { it.userId == currentUserId }
+
+                // If not found, fall back to a simple "You" user
+                val youUser = currentFromMembers
+                    ?: UserDto(userId = currentUserId, name = "You")
+
+                // First chip = current user (with correct profileImage if present)
                 add(
                     SelectableUser(
-                        user = UserDto(currentUserId, "You"),
+                        user = youUser,
                         isSelected = true
                     )
                 )
+
+                // Then all other members
                 members.forEach { u ->
-                    if (u.userId != currentUserId) add(SelectableUser(u, false))
+                    if (u.userId != currentUserId) {
+                        add(SelectableUser(u, false))
+                    }
                 }
             }
         )
     }
+
 
     fun buildAliasMap(members: List<UserDto>): Map<String, String> {
         val m = mutableMapOf<String, String>()
@@ -138,6 +153,7 @@ fun AddExpenseScreen(
             .padding(horizontal = 24.dp, vertical = 36.dp)
     ) {
         Spacer(Modifier.height(16.dp))
+
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -279,6 +295,13 @@ fun AddExpenseScreen(
                     },
                     modifier = Modifier.padding(top = 8.dp)
                 ) {
+                    val isDark = isSystemInDarkTheme()
+                    val arrowColor = if (isDark) {
+                        Color.Black                // dark mode
+                    } else {
+                        MaterialTheme.colorScheme.onPrimary // light mode (on green)
+                    }
+
                     TextField(
                         value = selectedItem.value.name,
                         onValueChange = {},
@@ -300,7 +323,9 @@ fun AddExpenseScreen(
                             unfocusedTextColor = MaterialTheme.colorScheme.onPrimary,
                             focusedIndicatorColor = Color.Transparent,
                             unfocusedIndicatorColor = Color.Transparent,
-                            cursorColor = MaterialTheme.colorScheme.onPrimary
+                            cursorColor = MaterialTheme.colorScheme.onPrimary,
+                            focusedTrailingIconColor = arrowColor,
+                            unfocusedTrailingIconColor = arrowColor
                         ),
                         shape = RoundedCornerShape(50.dp),
                     )
@@ -578,6 +603,14 @@ private fun UserAvatar(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
+    val context = LocalContext.current
+
+    val avatarName = user.profileImage
+    val avatarRes = if (avatarName.isNotBlank()) {
+        AvatarUtil.getAvatarResId(avatarName, context)
+    } else 0
+    val hasAvatar = avatarRes != 0
+
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
 
         val selectedBorder = MaterialTheme.colorScheme.primary
@@ -587,11 +620,11 @@ private fun UserAvatar(
         Box(
             modifier = Modifier
                 .size(60.dp)
-                .clip(CircleShape)
                 .background(
-                    if (isSelected)
+                    color = if (isSelected)
                         MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-                    else unselectedBackground
+                    else unselectedBackground,
+                    shape = CircleShape
                 )
                 .border(
                     width = 2.dp,
@@ -602,20 +635,34 @@ private fun UserAvatar(
             contentAlignment = Alignment.Center
         ) {
 
-            Icon(
-                painter = painterResource(id = R.drawable.outline_person_24),
-                contentDescription = user.name,
-                tint = if (isSelected)
-                    MaterialTheme.colorScheme.primary
-                else unselectedIconTint,
-                modifier = Modifier.size(38.dp)
-            )
+            if (hasAvatar) {
+                Icon(
+                    painter = painterResource(id = avatarRes),
+                    contentDescription = user.name,
+                    tint = Color.Unspecified,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                )
+            } else {
+                Icon(
+                    painter = painterResource(id = R.drawable.outline_person_24),
+                    contentDescription = user.name,
+                    tint = if (isSelected)
+                        MaterialTheme.colorScheme.primary
+                    else unselectedIconTint,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                )
+            }
 
             if (isSelected) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .size(20.dp)
+                        .offset(x = (-4).dp, y = (-4).dp) // a bit inside the circle
+                        .size(22.dp)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.primary),
                     contentAlignment = Alignment.Center
@@ -640,3 +687,6 @@ private fun UserAvatar(
         )
     }
 }
+
+
+
