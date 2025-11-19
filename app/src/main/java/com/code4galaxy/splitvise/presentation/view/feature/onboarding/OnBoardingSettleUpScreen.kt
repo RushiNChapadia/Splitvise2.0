@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -35,11 +36,16 @@ fun OnBoardingSettleUpScreen(
     onSkip: () -> Unit,
     onContinue: () -> Unit
 ) {
+    val marginTop = dimensionResource(R.dimen.dimen_100_dp)
+    val marginBottom = dimensionResource(R.dimen.dimen_32_dp)
+    val titleMarginBottom = dimensionResource(R.dimen.dimen_30_dp)
+    val skipTextMarginBottom = dimensionResource(R.dimen.dimen_12_dp)
+
     ConstraintLayout(
         modifier = Modifier
-            .background( MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.background)
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(dimensionResource(R.dimen.dimen_16_dp))
     ) {
         val (image, title, subtitle, continueBtn, skipText) = createRefs()
 
@@ -48,25 +54,22 @@ fun OnBoardingSettleUpScreen(
 
         Image(
             painter = painterResource(imageRes),
-            contentDescription = "Settle Up",
+            contentDescription = stringResource(R.string.settle_up),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth(0.9f)
                 .aspectRatio(1.4f)
                 .shadow(
-                    elevation = 12.dp,
-                    shape = RoundedCornerShape(24.dp),
+                    elevation = dimensionResource(R.dimen.dimen_12_dp),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_24_dp)),
                     clip = false
                 )
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(dimensionResource(R.dimen.dimen_24_dp)))
                 .constrainAs(image) {
-                    top.linkTo(parent.top, margin = 100.dp)
+                    top.linkTo(parent.top, margin = marginTop)
                     centerHorizontallyTo(parent)
                 }
         )
-
-
-
 
         Text(
             text = stringResource(R.string.settle_up_in_seconds),
@@ -76,7 +79,7 @@ fun OnBoardingSettleUpScreen(
             ),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.constrainAs(title) {
-                top.linkTo(image.bottom, margin = 30.dp)
+                top.linkTo(image.bottom, margin = titleMarginBottom)
                 centerHorizontallyTo(parent)
             }
         )
@@ -90,9 +93,9 @@ fun OnBoardingSettleUpScreen(
                 textAlign = TextAlign.Center
             ),
             modifier = Modifier
-                .padding(horizontal = 5.dp)
+                .padding(horizontal = dimensionResource(R.dimen.dimen_5_dp))
                 .constrainAs(subtitle) {
-                    top.linkTo(title.bottom, margin = 12.dp)
+                    top.linkTo(title.bottom, margin = skipTextMarginBottom)
                     centerHorizontallyTo(parent)
                 }
         )
@@ -100,13 +103,13 @@ fun OnBoardingSettleUpScreen(
         TextButton(
             onClick = onSkip,
             modifier = Modifier.constrainAs(skipText) {
-                bottom.linkTo(continueBtn.top, margin = 12.dp)
+                bottom.linkTo(continueBtn.top, margin = skipTextMarginBottom)
                 start.linkTo(parent.start)
                 end.linkTo(parent.end)
             }
         ) {
             Text(
-                text = "Skip",
+                text = stringResource(R.string.skip),
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
             )
@@ -114,7 +117,7 @@ fun OnBoardingSettleUpScreen(
 
         ContinueButton(
             modifier = Modifier.constrainAs(continueBtn) {
-                bottom.linkTo(parent.bottom, margin = 32.dp)
+                bottom.linkTo(parent.bottom, margin = marginBottom)
                 centerHorizontallyTo(parent)
             },
             onClick = onContinue,
@@ -127,17 +130,16 @@ fun ContinueButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
     Button(
         onClick = onClick,
         modifier = modifier
-            .height(55.dp)
+            .height(dimensionResource(R.dimen.dimen_55_dp))
             .fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_14_dp)),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary
-        ),
-        contentPadding = PaddingValues(0.dp)
+        )
     ) {
         Text(
-            text = "Continue",
+            stringResource(R.string.continue_text),
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold
         )
