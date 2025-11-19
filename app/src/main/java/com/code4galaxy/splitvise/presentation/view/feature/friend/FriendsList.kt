@@ -9,8 +9,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,17 +18,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
 import com.code4galaxy.splitvise.presentation.viewmodel.FriendViewModel
 import com.google.firebase.auth.FirebaseAuth
+
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.code4galaxy.splitvise.presentation.util.AvatarUtil
+import com.code4galaxy.splitvise.presentation.view.components.UserAvatar
 
 @Composable
 fun FriendsScreen(
@@ -43,7 +48,7 @@ fun FriendsScreen(
     var sortType by remember { mutableStateOf("Name (A–Z)") }
     var showSortMenu by remember { mutableStateOf(false) }
 
-    // Load friends when UID available
+    // Load friends once
     LaunchedEffect(userId) {
         if (userId.isNotEmpty()) {
             viewModel.intents.send(AddFriendIntent.LoadFriends(userId))
@@ -57,19 +62,15 @@ fun FriendsScreen(
             .padding(horizontal = 16.dp)
     ) {
 
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
+        Column(modifier = Modifier.fillMaxSize()) {
 
             Spacer(Modifier.height(12.dp))
 
-            // ------------------- SEARCH + SORT ROW --------------------------
+            // ------------------- SEARCH + SORT --------------------------
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-
-                // SEARCH FIELD
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
@@ -81,10 +82,10 @@ fun FriendsScreen(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     },
-                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .weight(1f)
                         .shadow(4.dp, RoundedCornerShape(12.dp)),
+                    shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                         focusedContainerColor = MaterialTheme.colorScheme.surface,
@@ -94,7 +95,6 @@ fun FriendsScreen(
 
                 Spacer(modifier = Modifier.width(10.dp))
 
-                // SORT BUTTON
                 Box {
                     FilledIconButton(
                         onClick = { showSortMenu = true },
@@ -116,31 +116,19 @@ fun FriendsScreen(
                     ) {
                         DropdownMenuItem(
                             text = { Text("Name (A–Z)") },
-                            onClick = {
-                                sortType = "Name (A–Z)"
-                                showSortMenu = false
-                            }
+                            onClick = { sortType = "Name (A–Z)"; showSortMenu = false }
                         )
                         DropdownMenuItem(
                             text = { Text("Name (Z–A)") },
-                            onClick = {
-                                sortType = "Name (Z–A)"
-                                showSortMenu = false
-                            }
+                            onClick = { sortType = "Name (Z–A)"; showSortMenu = false }
                         )
                         DropdownMenuItem(
                             text = { Text("Amount (Low → High)") },
-                            onClick = {
-                                sortType = "Amount (Low → High)"
-                                showSortMenu = false
-                            }
+                            onClick = { sortType = "Amount (Low → High)"; showSortMenu = false }
                         )
                         DropdownMenuItem(
                             text = { Text("Amount (High → Low)") },
-                            onClick = {
-                                sortType = "Amount (High → Low)"
-                                showSortMenu = false
-                            }
+                            onClick = { sortType = "Amount (High → Low)"; showSortMenu = false }
                         )
                     }
                 }
@@ -148,12 +136,13 @@ fun FriendsScreen(
 
             Spacer(Modifier.height(10.dp))
 
-            // ------------------- FILTER + SORT LOGIC ------------------------
+            // ---------------- FILTER + SORT LOGIC ----------------
             val filteredFriends = remember(searchQuery, sortType, state.friends) {
                 var list = state.friends.filter { friend ->
                     friend.name.contains(searchQuery, ignoreCase = true) ||
                             friend.email.contains(searchQuery, ignoreCase = true)
                 }
+
                 list = when (sortType) {
                     "Name (A–Z)" -> list.sortedBy { it.name.lowercase() }
                     "Name (Z–A)" -> list.sortedByDescending { it.name.lowercase() }
@@ -161,10 +150,11 @@ fun FriendsScreen(
                     "Amount (High → Low)" -> list.sortedByDescending { it.amount }
                     else -> list
                 }
+
                 list
             }
 
-            // ------------------- FRIEND LIST ---------------------------
+            // ---------------- FRIEND LIST ----------------
             when {
                 state.isLoading -> {
                     Box(
@@ -181,7 +171,7 @@ fun FriendsScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = state.error ?: "Error loading friends",
+                            state.error ?: "Error loading friends",
                             color = MaterialTheme.colorScheme.error
                         )
                     }
@@ -193,7 +183,7 @@ fun FriendsScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "No friends found.\nTap + to add a new friend!",
+                            "No friends found.\nTap + to add a new friend!",
                             textAlign = TextAlign.Center,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -205,17 +195,17 @@ fun FriendsScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(bottom = 90.dp) // To avoid FAB overlap
+                            .padding(bottom = 90.dp)
                     ) {
                         items(filteredFriends) { friend ->
-                            FriendCard(friend)
+                            FriendCard(friend, viewModel)
                         }
                     }
                 }
             }
         }
 
-        // ------------------- FLOATING BUTTON ------------------------------
+        // ---------------- FAB ----------------
         FloatingActionButton(
             onClick = onAddFriend,
             containerColor = MaterialTheme.colorScheme.primary,
@@ -229,8 +219,20 @@ fun FriendsScreen(
     }
 }
 
+
 @Composable
-fun FriendCard(friend: Friend) {
+fun FriendCard(
+    friend: Friend,
+    viewModel: FriendViewModel = hiltViewModel()
+) {
+    val context = LocalContext.current
+
+    val avatarName = viewModel.avatarMap[friend.id] ?: ""
+    val avatarRes = AvatarUtil.getAvatarResId(avatarName, context)
+
+    val finalRes = if (avatarRes == 0) R.drawable.outline_person_24 else avatarRes
+
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
@@ -243,14 +245,14 @@ fun FriendCard(friend: Friend) {
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+
             Image(
-                painter = painterResource(R.drawable.outline_person_24),
+                painter = painterResource(finalRes),
                 contentDescription = friend.name,
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .padding(8.dp),
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentScale = ContentScale.Crop
             )
 
@@ -260,8 +262,7 @@ fun FriendCard(friend: Friend) {
                 Text(
                     text = friend.name,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurface
+                    fontSize = 16.sp
                 )
                 Text(
                     text = friend.statusText,
@@ -269,8 +270,6 @@ fun FriendCard(friend: Friend) {
                     fontSize = 13.sp
                 )
             }
-
-
         }
     }
 }
