@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.feature.group
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -24,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.code4galaxy.splitvise.data.datamodel.GroupDto
+import com.code4galaxy.splitvise.presentation.util.GroupAvatars
 import com.code4galaxy.splitvise.presentation.view.state.GroupScreenState
 import com.code4galaxy.splitvise.presentation.view.state.GroupUiState
 import com.code4galaxy.splitvise.presentation.view.theme.PrimaryGreen100
@@ -227,6 +229,7 @@ fun GroupItem(
     onDeleteClick: () -> Unit,
     onOpenGroup: () -> Unit
 ) {
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -253,11 +256,14 @@ fun GroupItem(
                         .background(PrimaryGreen100),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Group,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(dimensionResource(R.dimen.dimen_24_dp))
+                    val avatarRes = GroupAvatars
+                        .resIdFor(group.groupImage)
+                    Image(
+                        painter = androidx.compose.ui.res.painterResource(id = avatarRes),
+                        contentDescription = "Group avatar",
+                        modifier = Modifier
+                            .size(dimensionResource(R.dimen.dimen_28_dp)) // inner padding look
+                            .clip(CircleShape)
                     )
                 }
 
