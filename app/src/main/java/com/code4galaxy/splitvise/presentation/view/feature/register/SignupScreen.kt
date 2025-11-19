@@ -19,7 +19,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -48,7 +47,7 @@ fun SignupScreen(
 
     val margin10Dp = dimensionResource(R.dimen.dimen_10_dp)
     val margin20Dp = dimensionResource(R.dimen.dimen_20_dp)
-    val margin36Dp = dimensionResource(R.dimen.dimen_36_dp)
+    val margin30Dp = dimensionResource(R.dimen.dimen_30_dp)
 
     LaunchedEffect(state.result) {
         when (val result = state.result) {
@@ -82,7 +81,7 @@ fun SignupScreen(
 
         TextRegisterGetStarted(
             modifier = Modifier.constrainAs(textGetStarted) {
-                top.linkTo(parent.top, margin36Dp)
+                top.linkTo(parent.top, margin30Dp)
                 start.linkTo(parent.start)
             }
         )
@@ -198,7 +197,6 @@ fun TextRegisterDescription(modifier: Modifier) {
         fontSize = 14.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier
-            .padding(vertical = dimensionResource(R.dimen.dimen_4_dp))
             .padding(horizontal = dimensionResource(R.dimen.dimen_8_dp))
     )
 }
@@ -371,7 +369,7 @@ fun TvRegisterAlreadyHaveAccount(modifier: Modifier = Modifier, onLoginClick: ()
 @Composable
 fun TvRegisterBySigningUp(modifier: Modifier = Modifier, onTermsClick: () -> Unit = {}) {
     Row(modifier = modifier.wrapContentWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.signup_terms_prefix), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.signup_terms_prefix), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             stringResource(R.string.signup_terms_link),
             fontSize = 12.sp,

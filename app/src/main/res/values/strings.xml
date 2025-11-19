@@ -13,7 +13,7 @@
     <string name="profile_and_settings"><![CDATA[Profile & Settings]]></string>
     <string name="chat_support">Chat support</string>
     <string name="signup_get_started">Let\'s Get Started</string>
-    <string name="signup_description">Create an account to start splitting expenses\nwith your friends.</string>
+    <string name="signup_description">Create an account to start splitting\nexpenses with your friends.</string>
     <string name="signup_full_name_label">Full Name</string>
     <string name="signup_full_name_placeholder">Enter your full name</string>
     <string name="signup_email_label">Email</string>

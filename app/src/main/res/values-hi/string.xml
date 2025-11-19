@@ -14,7 +14,7 @@
     <string name="profile_and_settings"><![CDATA[प्रोफ़ाइल और सेटिंग्स]]></string>
     <string name="chat_support">चैट सपोर्ट</string>
     <string name="signup_get_started">शुरू करें</string>
-    <string name="signup_description">अपने दोस्तों के साथ खर्च विभाजित करना शुरू करने के लिए एक खाता बनाएं।</string>
+    <string name="signup_description">अपने दोस्तों के साथ खर्च विभाजित करना\nशुरू करने के लिए एक खाता बनाएं।</string>
     <string name="signup_full_name_label">पूरा नाम</string>
     <string name="signup_full_name_placeholder">अपना पूरा नाम दर्ज करें</string>
     <string name="signup_email_label">ईमेल</string>

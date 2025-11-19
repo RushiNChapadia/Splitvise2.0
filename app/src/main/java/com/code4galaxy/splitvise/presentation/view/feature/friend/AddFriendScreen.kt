@@ -347,7 +347,7 @@ fun ImportFriendsButton(modifier: Modifier = Modifier, onClick: () -> Unit = {})
             .width(dimensionResource(R.dimen.dimen_280_dp)),
         shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_14_dp)),
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+            containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
         ),
         contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.dimen_16_dp))
@@ -356,11 +356,13 @@ fun ImportFriendsButton(modifier: Modifier = Modifier, onClick: () -> Unit = {})
             Icon(
                 painter = painterResource(id = R.drawable.ic_contacts),
                 contentDescription = "Contacts Icon",
+                tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(dimensionResource(R.dimen.dimen_24_dp))
             )
             Spacer(modifier = Modifier.width(dimensionResource(R.dimen.dimen_8_dp)))
             Text(
                 text = LocalContext.current.getString(R.string.import_from_contacts),
+                color = MaterialTheme.colorScheme.onPrimary,
                 fontSize = 16.sp
             )
         }
