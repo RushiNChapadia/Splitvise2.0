@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -62,6 +63,8 @@ fun LoginScreen(
 
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+
+    val margin24dp = dimensionResource(id = R.dimen.dimen_24_dp)
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartIntentSenderForResult()
@@ -329,7 +332,7 @@ fun LoginScreen(
             modifier = Modifier
                 .clickable { onSignupClick() }
                 .constrainAs(footerText) {
-                    top.linkTo(googleButton.bottom, margin = 24.dp)
+                    top.linkTo(googleButton.bottom,  margin = margin24dp)
                     start.linkTo(parent.start)
                     end.linkTo(parent.end)
                 }

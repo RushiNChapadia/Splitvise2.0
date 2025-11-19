@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
@@ -57,13 +58,16 @@ fun AppTextField(
     leadingIcon: Int? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
+
         var passwordVisible by remember { mutableStateOf(false) }
 
         Text(
             text = label,
             color = MaterialTheme.colorScheme.onBackground,
             fontSize = 14.sp,
-            modifier = Modifier.padding(bottom = dimensionResource(R.dimen.dimen_2_dp))
+            modifier = Modifier.padding(
+                bottom = dimensionResource(id = R.dimen.dimen_2_dp)
+            )
         )
 
         OutlinedTextField(
@@ -82,9 +86,10 @@ fun AppTextField(
                     Icon(
                         painter = painterResource(id = it),
                         contentDescription = null,
-                        tint = Color.Gray,
-                        modifier = Modifier
-                            .size(dimensionResource(R.dimen.dimen_24_dp))
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(
+                            dimensionResource(id = R.dimen.dimen_24_dp)
+                        )
                     )
                 }
             },
@@ -92,28 +97,32 @@ fun AppTextField(
                 {
                     val image =
                         if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
-                    val description = if (passwordVisible) "Hide password" else "Show password"
+                    val description = if (passwordVisible)
+                        stringResource(id = R.string.hide_password)
+                    else
+                        stringResource(id = R.string.show_password)
 
                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
                         Icon(imageVector = image, contentDescription = description)
                     }
                 }
             } else null,
-            shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_12_dp)),
+            singleLine = true,
+            shape = RoundedCornerShape(
+                dimensionResource(id = R.dimen.dimen_12_dp)
+            ),
             modifier = modifier
                 .padding(top = innerPadding.dp)
                 .fillMaxWidth(),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = Color.Black,
-                unfocusedTextColor = Color.Black,
-                focusedBorderColor = if (isError) Color.Red else Color(0xFFBDBDBD),
-                unfocusedBorderColor = if (isError) Color.Red else Color.LightGray,
+                focusedBorderColor =
+                    if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor =
+                    if (isError) MaterialTheme.colorScheme.error else Color.LightGray,
                 cursorColor = Color.LightGray,
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White
             ),
-            singleLine = true,
-            visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None
+            visualTransformation =
+                if (isPassword) PasswordVisualTransformation() else VisualTransformation.None
         )
 
         if (isError && !errorMessage.isNullOrEmpty()) {
@@ -121,19 +130,10 @@ fun AppTextField(
                 text = errorMessage,
                 color = Color.Red,
                 fontSize = 12.sp,
-                modifier = Modifier.padding(vertical = innerPadding.dp)
+                modifier = Modifier.padding(
+                    vertical = innerPadding.dp
+                )
             )
         }
     }
-}
-
-@Preview
-@Composable
-private fun AppTextFieldPrev() {
-    AppTextField(
-        label = "Hello",
-        value = "World",
-        onValueChange = {},
-        placeholder = ""
-    )
 }
