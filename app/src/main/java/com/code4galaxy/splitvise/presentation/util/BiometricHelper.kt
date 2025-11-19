@@ -1,8 +1,6 @@
 package com.code4galaxy.splitvise.presentation.util
 
 import android.content.Context
-import android.hardware.biometrics.BiometricManager
-import android.hardware.biometrics.BiometricPrompt
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
@@ -15,9 +13,9 @@ class BiometricHelper(
 
     fun canAuthenticate(): Boolean {
         val manager = BiometricManager.from(context)
-        return manager.canAuthenticate(
-            BiometricManager.Authenticators.BIOMETRIC_STRONG
-        ) == BiometricManager.BIOMETRIC_SUCCESS
+        val result = manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+
+        return result == BiometricManager.BIOMETRIC_SUCCESS
     }
 
     fun authenticate(
@@ -29,7 +27,7 @@ class BiometricHelper(
         val promptInfo = BiometricPrompt.PromptInfo.Builder()
             .setTitle("Login with Fingerprint")
             .setSubtitle("Authenticate to continue")
-            .setNegativeButtonText("Cancel")
+            // ❗ When using BIOMETRIC_STRONG, you must use Device Credential OR remove this line
             .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
             .build()
 
