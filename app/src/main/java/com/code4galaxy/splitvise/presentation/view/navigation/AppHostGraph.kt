@@ -14,6 +14,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityScre
 import com.code4galaxy.splitvise.presentation.view.feature.auth.ForgotPasswordScreen
 import com.code4galaxy.splitvise.presentation.view.feature.editprofile.EditProfileScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.AddExpenseScreen
+import com.code4galaxy.splitvise.presentation.view.feature.expense.PaymentScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.SettleUpScreen
 import com.code4galaxy.splitvise.presentation.view.feature.friend.AddFriendScreen
 import com.code4galaxy.splitvise.presentation.view.feature.group.CreateGroupScreen
@@ -27,6 +28,9 @@ import com.code4galaxy.splitvise.presentation.view.feature.notifications.Notific
 import com.code4galaxy.splitvise.presentation.view.feature.onboarding.OnboardingPagerScreen
 import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportScreen
 import com.code4galaxy.splitvise.presentation.view.feature.terms.TermsAndConditionsScreen
+import java.net.URLDecoder
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 
 
 @Composable
@@ -109,7 +113,6 @@ fun SplitBuddyNavHost(
                             popUpTo(RootRoute.Auth.route) { inclusive = true }
                         }
                     },
-                    //onLoginClick = { navController.navigate(AuthScreen.Login.route) }
                     onLoginClick = { navController.popBackStack() },
                     onTermsClick = { navController.navigate(RootRoute.Terms.route) }
                 )
@@ -141,7 +144,6 @@ fun SplitBuddyNavHost(
                         )
                     },
                     onOpenAddGroup = { navController.navigate(MainScreen.CreateGroup.route) },
-                    onOpenFriends = { },
                     onOpenAddFriend = { navController.navigate(MainScreen.AddFriend.route) },
                     onOpenSettleUp = { friendId ->
                         navController.navigate(
@@ -150,7 +152,12 @@ fun SplitBuddyNavHost(
                             )
                         )
                     },
-                    onOpenActivity = { navController.navigate(MainScreen.Activity.route) },
+                    onNavigateToPayment = { userId, balance, userName ->
+                        val encodedUserName = URLEncoder.encode(userName, StandardCharsets.UTF_8.toString())
+                        navController.navigate(
+                            MainScreen.Payment.createRoute(userId, balance, encodedUserName)
+                        )
+                    },
                     onOpenProfile = { navController.navigate(MainScreen.Profile.route) }
                 )
             }
@@ -198,40 +205,7 @@ fun SplitBuddyNavHost(
                     onBack = { navController.popBackStack() }
                 )
             }
-            // Profile / Settings
-//            composable(MainScreen.Profile.route) {
-//                ProfileScreen(
-//                    onEdit = { /* navigate to edit if implemented */ },
-//                    onLogout = {
-//                        // Navigate back to auth and clear backstack
-//                        navController.navigate(RootRoute.Auth.route) {
-//                            popUpTo(RootRoute.Main.route) { inclusive = true }
-//                        }
-//                    },
-//                    onBack = {
-//                        val popped = navController.popBackStack()
-//                        if (!popped) {
-//                            // Fallback: land on Home even if Profile was opened directly
-//                            navController.navigate(MainScreen.Home.route) {
-//                                // Clear anything above Main graph start if needed
-//                                popUpTo(RootRoute.Main.route) {
-//                                    inclusive = false
-//                                    saveState = true
-//                                }
-//                                // Make Home singleTop and restore state if it was in the back stack
-//                                launchSingleTop = true
-//                                restoreState = true
-//                            }
-//                        }
-//                    },
-//                    onOpenHelpSupport = {   // navigation callback
-//                        navController.navigate(MainScreen.HelpSupport.route)
-//                    }
-//
-//                )
-//            }
 
-            // About / Help
             composable(MainScreen.About.route) {
                 AboutScreen()
             }
@@ -240,9 +214,10 @@ fun SplitBuddyNavHost(
                 HelpSupportScreen(onBackClick = { navController.popBackStack() })
             }
 
-            composable (route = MainScreen.Notifications.route){
-                NotificationScreen(onBackClick = {navController.popBackStack()})
+            composable(route = MainScreen.Notifications.route) {
+                NotificationScreen(onBackClick = { navController.popBackStack() })
             }
+
             // Group details and inner group flows
             composable(
                 route = MainScreen.GroupDetails.route,
@@ -271,12 +246,44 @@ fun SplitBuddyNavHost(
                 AddExpenseScreen(groupId = groupId, onSaved = { navController.popBackStack() })
             }
 
-            // Settle Up
+            // Settle Up - List view
             composable(
                 route = MainScreen.SettleUp.route,
                 arguments = listOf(navArgument("friendId") { type = NavType.StringType })
             ) { backStackEntry ->
-                SettleUpScreen(onSettled = { navController.popBackStack() })
+                SettleUpScreen(
+                    onNavigateToPayment = { userId, balance, userName ->
+                        val encodedUserName = URLEncoder.encode(userName, StandardCharsets.UTF_8.toString())
+                        navController.navigate(
+                            MainScreen.Payment.createRoute(userId, balance, encodedUserName)
+                        )
+                    }
+                )
+            }
+
+            // Payment Screen - Full screen for recording payment
+            composable(
+                route = MainScreen.Payment.route,
+                arguments = listOf(
+                    navArgument("userId") { type = NavType.StringType },
+                    navArgument("balance") { type = NavType.StringType },
+                    navArgument("userName") { type = NavType.StringType }
+                )
+            ) { backStackEntry ->
+                val userId = backStackEntry.arguments?.getString("userId") ?: ""
+                val balance = backStackEntry.arguments?.getString("balance")?.toDoubleOrNull() ?: 0.0
+                val encodedUserName = backStackEntry.arguments?.getString("userName") ?: ""
+                val userName = URLDecoder.decode(encodedUserName, StandardCharsets.UTF_8.toString())
+
+                PaymentScreen(
+                    userId = userId,
+                    userName = userName,
+                    balance = balance,
+                    onDismiss = { navController.popBackStack() },
+                    onConfirm = { _, _ ->
+                        navController.popBackStack()
+                    }
+                )
             }
 
             composable(MainScreen.CreateGroup.route) {
@@ -316,7 +323,6 @@ fun SplitBuddyNavHost(
                         navController.navigate(MainScreen.Notifications.route)
                     },
                     onNavigateToLanguage = { navController.navigate(MainScreen.Language.route) }
-
                 )
             }
         }

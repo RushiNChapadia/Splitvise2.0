@@ -56,7 +56,6 @@ import com.code4galaxy.splitvise.presentation.viewmodel.GroupViewModel
 import com.code4galaxy.splitvise.presentation.viewmodel.UserViewModel
 import com.google.firebase.auth.FirebaseAuth
 
-
 @Composable
 fun SplitBuddyHeader(
     onProfileClick: () -> Unit,
@@ -163,10 +162,9 @@ fun CustomTabRow(
 fun HomeScreen(
     onOpenGroup: (String) -> Unit,
     onOpenAddGroup: () -> Unit,
-    onOpenFriends: () -> Unit,
     onOpenAddFriend: () -> Unit,
     onOpenSettleUp: (String) -> Unit,
-    onOpenActivity: () -> Unit,
+    onNavigateToPayment: (String, Double, String) -> Unit,
     onOpenProfile: () -> Unit,
     modifier: Modifier = Modifier,
     groupViewModel: GroupViewModel = hiltViewModel()
@@ -218,7 +216,7 @@ fun HomeScreen(
                 )
 
                 3 -> SettleUpScreen(
-                    onSettled = { },
+                    onNavigateToPayment = onNavigateToPayment
                 )
             }
         }
