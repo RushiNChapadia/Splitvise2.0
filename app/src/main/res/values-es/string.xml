@@ -23,7 +23,7 @@
     <string name="signup_confirm_password_label">Confirmar contraseña</string>
     <string name="signup_confirm_password_placeholder">Confirma tu contraseña</string>
     <string name="signup_button_text">Crear cuenta</string>
-    <string name="signup_already_have_account">¿Ya tienes una cuenta?</string>
+    <string name="signup_already_have_account">¿Ya tienes una cuenta? Iniciar sesión</string>
     <string name="signup_login_link">Iniciar sesión</string>
     <string name="signup_terms_prefix">Al registrarte, aceptas nuestros </string>
     <string name="signup_terms_link">Términos y Condiciones</string>
@@ -222,4 +222,7 @@
     <string name="user">Usuario</string>
     <string name="bot">Bot</string>
     <string name="skip">Omitir</string>
+    <string name="select_avatar">Seleccionar avatar</string>
+    <string name="show_password">Mostrar contraseña</string>
+    <string name="hide_password">Ocultar contraseña</string>
 </resources>

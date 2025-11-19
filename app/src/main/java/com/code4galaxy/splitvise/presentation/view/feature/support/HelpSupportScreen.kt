@@ -72,10 +72,10 @@ fun HelpSupportScreen(
                 title = {
                     Text(
                         stringResource(R.string.help_support),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.onSurface
+                        textAlign = TextAlign.Left
                     )
                 },
                 navigationIcon = {
@@ -83,12 +83,12 @@ fun HelpSupportScreen(
                         Icon(
                             Icons.Default.ArrowBack,
                             contentDescription =  stringResource(R.string.back),
-                            tint = MaterialTheme.colorScheme.onSurface
+                            tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = MaterialTheme.colorScheme.primary
                 )
             )
         },
@@ -164,12 +164,12 @@ fun HelpSupportScreen(
 
             if (state.questions.isNotEmpty()) {
                 item {
-                    Row(
+                    FlowRow(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
                             .padding(bottom = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         state.questions.forEach { (key, text) ->
                             Box(
