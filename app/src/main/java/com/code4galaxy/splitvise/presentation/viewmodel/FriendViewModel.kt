@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.viewmodel
 
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.code4galaxy.splitvise.domain.model.Friend
@@ -11,6 +12,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.friend.EmailSuggestio
 import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
 import com.code4galaxy.splitvise.presentation.view.state.AddFriendState
 import com.code4galaxy.splitvise.presentation.view.state.FriendUiEvent
+import com.google.firebase.firestore.FirebaseFirestore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
 @HiltViewModel
@@ -26,6 +29,13 @@ class FriendViewModel @Inject constructor(
     private val getFriendsUseCase: GetFriendsUseCase,
     private val userRepository: UserRepository
 ) : ViewModel() {
+
+    private val _avatarMap = mutableStateMapOf<String, String>()
+    val avatarMap: Map<String, String> get() = _avatarMap
+
+    private val firestore = FirebaseFirestore.getInstance()
+
+
     private val _state = MutableStateFlow(AddFriendState())
     val state: StateFlow<AddFriendState> = _state
 
@@ -173,13 +183,19 @@ class FriendViewModel @Inject constructor(
 
             when (val res = getFriendsUseCase(userId)) {
                 is ResultWrapper.Success -> {
+
+                    val friends = res.data
+
                     _state.update {
                         it.copy(
                             isLoading = false,
-                            friends = res.data
+                            friends = friends
                         )
                     }
+                    loadAvatarFromUsers(friends)
+
                     _events.send(FriendUiEvent.FriendsLoaded)
+
                 }
 
                 is ResultWrapper.Error -> {
@@ -194,6 +210,43 @@ class FriendViewModel @Inject constructor(
 
                 is ResultWrapper.Loading -> {
                     _state.update { it.copy(isLoading = true) }
+                }
+            }
+        }
+    }
+
+    private fun loadAvatarFromUsers(friends: List<Friend>) {
+        viewModelScope.launch {
+            friends.forEach { friend ->
+
+                var avatarName: String? = null
+
+                // 1Try from users collection via friend.userRef (friend's UID)
+                if (friend.userRef.isNotBlank()) {
+                    try {
+                        val userDoc = firestore
+                            .collection("users")
+                            .document(friend.userRef)
+                            .get()
+                            .await()
+
+                        if (userDoc.exists()) {
+                            avatarName = userDoc.getString("profileImage")
+                        }
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
+
+                }
+
+                // Fallback: use profileImage that may be stored on the friend doc itself
+                if (avatarName.isNullOrBlank() && friend.imageUrl.isNotBlank()) {
+                    avatarName = friend.imageUrl
+                }
+
+                //  Only store if not blank if user dto has no profileImage, keep it empty
+                if (!avatarName.isNullOrBlank()) {
+                    _avatarMap[friend.id] = avatarName
                 }
             }
         }
