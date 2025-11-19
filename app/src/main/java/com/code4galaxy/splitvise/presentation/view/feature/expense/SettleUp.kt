@@ -33,7 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -42,8 +41,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
-import com.code4galaxy.splitvise.presentation.view.theme.LightBorder
-import com.code4galaxy.splitvise.presentation.view.theme.LightCard
 import com.code4galaxy.splitvise.presentation.view.theme.OweRed
 import com.code4galaxy.splitvise.presentation.view.theme.OwedGreen
 import com.code4galaxy.splitvise.presentation.viewmodel.SettlementViewModel
@@ -202,8 +199,7 @@ fun UserBalanceItem(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = backgroundColor
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        )
     ) {
         Row(
             modifier = Modifier
@@ -312,9 +308,16 @@ fun PaymentDialog(
                     )
                     OutlinedTextField(
                         value = amount,
-                        onValueChange = {
-                            amount = it
-                            showError = false
+                        onValueChange = { input ->
+                            // Only allow numbers and one decimal point
+                            if (input.isEmpty() || input.matches(Regex("^\\d*\\.?\\d{0,2}$"))) {
+                                val amountValue = input.toDoubleOrNull() ?: 0.0
+                                // Check if amount exceeds maximum
+                                if (input.isEmpty() || amountValue <= maxAmount) {
+                                    amount = input
+                                    showError = false
+                                }
+                            }
                         },
                         placeholder = {
                             Text(
@@ -342,10 +345,9 @@ fun PaymentDialog(
                         } else null,
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = LightCard,
-                            unfocusedContainerColor = LightCard,
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
                             focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = LightBorder,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                             focusedTextColor = MaterialTheme.colorScheme.onSurface,
                             unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                             cursorColor = MaterialTheme.colorScheme.primary
@@ -410,10 +412,10 @@ fun PaymentDialog(
                             )
                         },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = LightCard,
-                            unfocusedContainerColor = LightCard,
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                             focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = LightBorder,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                             focusedTextColor = MaterialTheme.colorScheme.onSurface,
                             unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                             cursorColor = MaterialTheme.colorScheme.primary
