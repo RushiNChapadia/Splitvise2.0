@@ -22,7 +22,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
@@ -65,7 +64,7 @@ fun LanguageScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Language",
+                title = { Text(stringResource(R.string.language),
                     color = MaterialTheme.colorScheme.onPrimary,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
@@ -84,13 +83,13 @@ fun LanguageScreen(
                 )
             )
         },
-        containerColor = Color(0xFFF5F5F5)
+        containerColor =  MaterialTheme.colorScheme.background
     ) { paddingValues ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = dimensionResource(R.dimen.dimen_16_dp))
         ) {
             item {
                 OutlinedTextField(
@@ -107,24 +106,24 @@ fun LanguageScreen(
                         )
                     },
                     leadingIcon = {
-                        Icon(Icons.Default.Search, contentDescription = "Search", tint = Color.Gray)
+                        Icon(Icons.Default.Search, contentDescription = "Search")
                     },
                     colors = OutlinedTextFieldDefaults.colors(
-                        unfocusedContainerColor = Color.White,
-                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
                         unfocusedBorderColor = Color.Transparent,
-                        focusedBorderColor = Color(0xFF00D66F)
+                        focusedBorderColor = MaterialTheme.colorScheme.primary
                     )
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_24_dp)))
                 if (filteredSuggested.isNotEmpty()) {
                     Text(
-                        "SUGGESTED LANGUAGES",
+                        stringResource(R.string.suggested_languages),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color.Gray,
-                        modifier = Modifier.padding(bottom = 12.dp)
+                        modifier = Modifier.padding(bottom = dimensionResource(R.dimen.dimen_12_dp))
                     )
                 }
             }
@@ -146,18 +145,18 @@ fun LanguageScreen(
                         }
                     }
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_8_dp)))
             }
 
             item {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
                 if (filteredAll.isNotEmpty()) {
                     Text(
-                        "ALL LANGUAGES",
+                        stringResource(R.string.all_languages),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color.Gray,
-                        modifier = Modifier.padding(bottom = 12.dp)
+                        modifier = Modifier.padding(bottom = dimensionResource(R.dimen.dimen_12_dp))
                     )
                 }
             }
@@ -179,7 +178,7 @@ fun LanguageScreen(
                         }
                     }
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_8_dp)))
             }
         }
     }
@@ -196,19 +195,19 @@ fun LanguageCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onSelect() },
-        shape = RoundedCornerShape(25.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_25_dp)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.dimen_2_dp))
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(10.dp),
+                .padding(dimensionResource(R.dimen.dimen_10_dp)),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(dimensionResource(R.dimen.dimen_8_dp))
                     .clip(CircleShape)
                     .background(Color(0xFFE8E8E8)),
                 contentAlignment = Alignment.Center
@@ -221,13 +220,13 @@ fun LanguageCard(
                 )
             }
 
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.dimen_16_dp)))
 
             Text(
                 text = languageName,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.Black,
+//                color = Color.Black,
                 modifier = Modifier.weight(1f)
             )
 
@@ -235,7 +234,7 @@ fun LanguageCard(
                 selected = isSelected,
                 onClick = onSelect,
                 colors = RadioButtonDefaults.colors(
-                    selectedColor = Color(0xFF00D66F),
+                    selectedColor = MaterialTheme.colorScheme.primary,
                     unselectedColor = Color.LightGray
                 )
             )
