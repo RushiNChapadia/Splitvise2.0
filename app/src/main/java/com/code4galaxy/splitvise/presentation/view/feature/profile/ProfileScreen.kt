@@ -38,10 +38,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -199,309 +202,314 @@ fun ProfileScreen(
         )
     }
 
-    // --- UI ---
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .background(MaterialTheme.colorScheme.background)
-            .padding(dimensionResource(R.dimen.dimen_16_dp))
-    ) {
-        // Header
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    tint = MaterialTheme.colorScheme.onBackground
+    // --- UI with Scaffold ---
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                navigationIcon = {
+                    IconButton(onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                },
+                title = {
+                    Text(
+                        text = stringResource(R.string.profile_and_settings),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary
                 )
-            }
-            Spacer(modifier = Modifier.weight(0.5f))
-            Text(
-                text = stringResource(R.string.profile_and_settings),
-                color = MaterialTheme.colorScheme.onBackground,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold
             )
-            Spacer(modifier = Modifier.weight(1f))
         }
-        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
-
-        // User Info
+    ) { padding ->
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .background(MaterialTheme.colorScheme.background)
+                .padding(dimensionResource(R.dimen.dimen_16_dp))
         ) {
-            if (avatarName.isNotEmpty()) {
-                val resId = AvatarUtil.getAvatarResId(avatarName, context)
-                UserAvatar(resId, 64)
-            }
-            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
-            Text(
-                displayUser?.name ?: stringResource(R.string.loading),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Text(
-                displayUser?.email ?: "",
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (displayUser?.isPremiumUser == true) {
+            // User Info
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                if (avatarName.isNotEmpty()) {
+                    val resId = AvatarUtil.getAvatarResId(avatarName, context)
+                    UserAvatar(resId, 64)
+                }
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
                 Text(
-                    "⭐ Premium User",
-                    color = MaterialTheme.colorScheme.secondary,
+                    displayUser?.name ?: stringResource(R.string.loading),
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    displayUser?.email ?: "",
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
-
-        // --- Account Settings ---
-        Card(
-            shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_16_dp)),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(modifier = Modifier.padding(dimensionResource(R.dimen.dimen_16_dp))) {
-                Text(
-                    stringResource(R.string.account_settings),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_8_dp)))
-
-                SettingRow(Icons.Default.Person, "Edit Profile", onClick = onEdit)
-
-                // Currency Row
-                var showCurrencySheet by remember { mutableStateOf(false) }
-                val currencies = listOf("INR", "USD", "JPY", "EUR")
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp)
-                        .clickable { showCurrencySheet = true }
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.CurrencyExchange,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(modifier = Modifier.width(dimensionResource(R.dimen.dimen_16_dp)))
-                        Text(
-                            "Currency",
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 16.sp
-                        )
-                    }
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            currency,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 16.sp
-                        )
-                        Icon(
-                            Icons.Default.ArrowForwardIos,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-
-                if (showCurrencySheet) {
-                    ModalBottomSheet(
-                        onDismissRequest = { showCurrencySheet = false },
-                        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(dimensionResource(R.dimen.dimen_16_dp)),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                stringResource(R.string.select_currency),
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-
-                            currencies.forEach { curr ->
-                                Text(
-                                    text = curr,
-                                    fontSize = 16.sp,
-                                    color = if (currency == curr) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable {
-                                            coroutineScope.launch {
-                                                userPreferencesManager.setCurrency(
-                                                    curr
-                                                )
-                                            }
-                                            showCurrencySheet = false
-                                        }
-                                        .padding(vertical = 14.dp)
-                                )
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                            }
-
-                            Spacer(modifier = Modifier.height(10.dp))
-                            TextButton(onClick = { showCurrencySheet = false }) {
-                                Text(
-                                    stringResource(R.string.cancel),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(10.dp))
-                        }
-                    }
-                }
-
-                SettingRow(Icons.Default.Security, stringResource(R.string.security))
-
-                SettingRow(
-                    icon = Icons.AutoMirrored.Filled.Chat,
-                    text = stringResource(R.string.chat_support),
-                    onClick = { onOpenHelpSupport() }
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
-
-        // --- Preferences ---
-        Card(
-            shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_16_dp)),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(modifier = Modifier.padding(dimensionResource(R.dimen.dimen_16_dp))) {
-                Text(
-                    stringResource(R.string.preferences),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-
-                SettingRow(
-                    Icons.Default.Notifications,
-                    stringResource(R.string.notifications), onClick = { onNotifications() })
-
-                SettingRow(Icons.Default.DarkMode, "Dark Mode") {
-                    Switch(
-                        checked = isChecked,
-                        onCheckedChange = { checked -> themeVm.setTheme(if (checked) "dark" else "light") },
-                        colors = SwitchDefaults.colors(
-                            checkedTrackColor = MaterialTheme.colorScheme.primary,
-                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                            uncheckedThumbColor = MaterialTheme.colorScheme.primary,
-                            uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
-                        )
+                if (displayUser?.isPremiumUser == true) {
+                    Text(
+                        "⭐ Premium User",
+                        color = MaterialTheme.colorScheme.secondary,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
                     )
                 }
+            }
 
-                // Language Row
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp)
-                        .clickable {
-                            onNavigateToLanguage()
-                            // refresh when returning
-                            language = preferencesHelper.getLanguage()
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
+
+            // --- Account Settings ---
+            Card(
+                shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_16_dp)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(dimensionResource(R.dimen.dimen_16_dp))) {
+                    Text(
+                        stringResource(R.string.account_settings),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_8_dp)))
+
+                    SettingRow(Icons.Default.Person, "Edit Profile", onClick = onEdit)
+
+                    // Currency Row
+                    var showCurrencySheet by remember { mutableStateOf(false) }
+                    val currencies = listOf("INR", "USD", "JPY", "EUR")
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 12.dp)
+                            .clickable { showCurrencySheet = true }
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Default.CurrencyExchange,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.dimen_16_dp)))
+                            Text(
+                                "Currency",
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontSize = 16.sp
+                            )
                         }
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Default.Language,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Text(
-                            "Language",
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 16.sp
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                currency,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 16.sp
+                            )
+                            Icon(
+                                Icons.Default.ArrowForwardIos,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+
+                    if (showCurrencySheet) {
+                        ModalBottomSheet(
+                            onDismissRequest = { showCurrencySheet = false },
+                            shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+                            containerColor = MaterialTheme.colorScheme.surface
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(dimensionResource(R.dimen.dimen_16_dp)),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    stringResource(R.string.select_currency),
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+
+                                currencies.forEach { curr ->
+                                    Text(
+                                        text = curr,
+                                        fontSize = 16.sp,
+                                        color = if (currency == curr) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable {
+                                                coroutineScope.launch {
+                                                    userPreferencesManager.setCurrency(
+                                                        curr
+                                                    )
+                                                }
+                                                showCurrencySheet = false
+                                            }
+                                            .padding(vertical = 14.dp)
+                                    )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                                }
+
+                                Spacer(modifier = Modifier.height(10.dp))
+                                TextButton(onClick = { showCurrencySheet = false }) {
+                                    Text(
+                                        stringResource(R.string.cancel),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(10.dp))
+                            }
+                        }
+                    }
+
+                    SettingRow(Icons.Default.Security, stringResource(R.string.security))
+
+                    SettingRow(
+                        icon = Icons.AutoMirrored.Filled.Chat,
+                        text = stringResource(R.string.chat_support),
+                        onClick = { onOpenHelpSupport() }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
+
+            // --- Preferences ---
+            Card(
+                shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_16_dp)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(dimensionResource(R.dimen.dimen_16_dp))) {
+                    Text(
+                        stringResource(R.string.preferences),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    SettingRow(
+                        Icons.Default.Notifications,
+                        stringResource(R.string.notifications), onClick = { onNotifications() })
+
+                    SettingRow(Icons.Default.DarkMode, "Dark Mode") {
+                        Switch(
+                            checked = isChecked,
+                            onCheckedChange = { checked -> themeVm.setTheme(if (checked) "dark" else "light") },
+                            colors = SwitchDefaults.colors(
+                                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                                uncheckedThumbColor = MaterialTheme.colorScheme.primary,
+                                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
+                            )
                         )
                     }
 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            language,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 15.sp
-                        )
-                        Icon(
-                            Icons.Default.ArrowForwardIos,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
-                        )
+                    // Language Row
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 12.dp)
+                            .clickable {
+                                onNavigateToLanguage()
+                                // refresh when returning
+                                language = preferencesHelper.getLanguage()
+                            }
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Default.Language,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Spacer(modifier = Modifier.width(16.dp))
+                            Text(
+                                "Language",
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontSize = 16.sp
+                            )
+                        }
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                language,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 15.sp
+                            )
+                            Icon(
+                                Icons.Default.ArrowForwardIos,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
 
-        // --- Logout ---
-        Card(
-            shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_16_dp)),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { showLogoutDialog = true }
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(dimensionResource(R.dimen.dimen_16_dp))
+            // --- Logout ---
+            Card(
+                shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_16_dp)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { showLogoutDialog = true }
             ) {
-                Icon(
-                    Icons.AutoMirrored.Filled.Logout,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.dimen_16_dp)))
-                Text(
-                    stringResource(R.string.logout),
-                    color = MaterialTheme.colorScheme.error,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(dimensionResource(R.dimen.dimen_16_dp))
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.Logout,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(dimensionResource(R.dimen.dimen_16_dp)))
+                    Text(
+                        stringResource(R.string.logout),
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
+
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
+
+            Text(
+                text = "App Version v$versionName",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 14.sp,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
         }
-
-        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
-
-        Text(
-            text = "App Version v$versionName",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 14.sp,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
     }
 }
 
