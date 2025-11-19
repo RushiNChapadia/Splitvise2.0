@@ -17,6 +17,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
@@ -355,12 +356,14 @@ fun SignUpRegisterButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}
 @Composable
 fun TvRegisterAlreadyHaveAccount(modifier: Modifier = Modifier, onLoginClick: () -> Unit = {}) {
     Row(modifier = modifier.wrapContentWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.signup_already_have_account), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+//        Text(stringResource(R.string.signup_already_have_account),
+//            color = MaterialTheme.colorScheme.onSurfaceVariant,
+//            fontSize = 14.sp)
         Text(
-            " ${stringResource(R.string.signup_login_link)}",
+            " ${stringResource(R.string.signup_already_have_account)}",
             color = MaterialTheme.colorScheme.primary,
             fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
             modifier = Modifier.clickable { onLoginClick() }
         )
     }
