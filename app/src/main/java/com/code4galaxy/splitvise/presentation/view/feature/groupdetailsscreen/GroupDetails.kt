@@ -87,7 +87,7 @@ fun GroupDetailsScreen(
         val previousAppearance = insetsController.isAppearanceLightStatusBars
 
         window.statusBarColor = green.toArgb()
-        // icons: light in dark theme, dark in light theme
+
         insetsController.isAppearanceLightStatusBars = !isDark
 
         onDispose {
@@ -261,12 +261,12 @@ fun ExpenseItemRow(
     val (label, labelColor, valueText) = when {
         youBorrowed > 0.0 -> Triple(
             stringResource(R.string.group_details_you_borrowed),
-            MaterialTheme.colorScheme.error,    // HIGH VISIBILITY IN LIGHT/DARK
+            MaterialTheme.colorScheme.error,
             "$${"%.2f".format(youBorrowed)}"
         )
         youLent > 0.0 -> Triple(
             stringResource(R.string.group_details_you_lent),
-            MaterialTheme.colorScheme.primary,  // GREEN FROM YOUR BRAND
+            MaterialTheme.colorScheme.primary,
             "$${"%.2f".format(youLent)}"
         )
         else -> Triple("", MaterialTheme.colorScheme.onSurfaceVariant, "")
