@@ -26,10 +26,30 @@ class FirestoreGroupRepository @Inject constructor(
 
     override suspend fun addGroup(groupDto: GroupDto): ResultWrapper<Unit> {
         return try {
+
+            val docRef = if (groupDto.groupId.isBlank()) {
+                groupsCollection.document()
+            } else {
+                groupsCollection.document(groupDto.groupId)
+            }
+            val finalGroupId = docRef.id
+
+
+            val finalImage = if (groupDto.groupImage.isBlank()) {
+                com.code4galaxy.splitvise.presentation.util.GroupAvatars.randomName()
+            } else groupDto.groupImage
+
+
+            val finalDto = groupDto.copy(
+                groupId = finalGroupId,
+                groupImage = finalImage
+            )
+
             Log.d("GroupRepo", groupDto.toString())
 
             val groupRef = groupsCollection.document(groupDto.groupId)
             groupRef.set(groupDto).await()
+            docRef.set(finalDto).await()
 
             // Create activity for new group
             val activity = Activities(
