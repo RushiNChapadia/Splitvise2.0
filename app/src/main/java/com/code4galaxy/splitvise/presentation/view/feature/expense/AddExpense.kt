@@ -1,6 +1,5 @@
 package com.code4galaxy.splitvise.presentation.view.feature.expense
 
-import android.R.attr.statusBarColor
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -8,7 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,21 +27,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.presentation.util.AvatarUtil
-import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiEvent
-import com.code4galaxy.splitvise.presentation.view.theme.*
-import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseInputUiModel
 import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseViewModel
-import com.google.firebase.auth.FirebaseAuth
 import java.text.SimpleDateFormat
 import java.util.*
-
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,25 +44,30 @@ fun AddExpenseScreen(
 ) {
     val context = LocalContext.current
     val viewModel: ExpenseViewModel = hiltViewModel()
-    val members by viewModel.members.collectAsState()
 
+    val members by viewModel.members.collectAsState()
+    val formState by viewModel.formState.collectAsState()
+
+    // Load members
     LaunchedEffect(groupId) {
         viewModel.loadMembers(groupId)
     }
 
+    // Events
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
             when (event) {
                 is ExpenseUiEvent.ShowMessage ->
                     Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+
                 is ExpenseUiEvent.ExpenseAdded -> onSaved()
             }
         }
     }
 
-
+    // Date picker state
     val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = System.currentTimeMillis(),
+        initialSelectedDateMillis = formState.selectedDateMillis,
         selectableDates = object : SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long): Boolean {
                 return utcTimeMillis <= System.currentTimeMillis()
@@ -78,63 +75,11 @@ fun AddExpenseScreen(
         }
     )
     val showDatePicker = remember { mutableStateOf(false) }
-
     val defaultFormatter = remember { SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()) }
-    val selectedDate = remember { mutableStateOf(defaultFormatter.format(Date())) }
 
-    val expenseTitle = remember { mutableStateOf("") }
-    val amount = remember { mutableStateOf("") }
-
-    val auth = FirebaseAuth.getInstance()
-    val currentUserId = auth.currentUser?.uid ?: ""
-    val currentUserName = auth.currentUser?.displayName
-        ?: auth.currentUser?.email?.substringBefore("@")
-        ?: "You"
-
-    val expandedDropDown = remember { mutableStateOf(false) }
-    val selectedItem = remember {
-        mutableStateOf(UserDto(userId = currentUserId, name = "You"))
+    val dateText = remember(formState.selectedDateMillis) {
+        defaultFormatter.format(Date(formState.selectedDateMillis))
     }
-
-    data class SelectableUser(val user: UserDto, val isSelected: Boolean)
-
-    val people = remember(members, currentUserId) {
-        mutableStateOf(
-            buildList {
-                val currentFromMembers = members.find { it.userId == currentUserId }
-                val youUser = currentFromMembers ?: UserDto(userId = currentUserId, name = "You")
-
-                add(SelectableUser(user = youUser, isSelected = true))
-
-                members.forEach { u ->
-                    if (u.userId != currentUserId) add(SelectableUser(u, false))
-                }
-            }
-        )
-    }
-
-    fun buildAliasMap(members: List<UserDto>): Map<String, String> {
-        val m = mutableMapOf<String, String>()
-        members.forEach { u ->
-            val uid = u.userId.trim()
-            if (uid.isNotBlank()) m[uid.lowercase()] = uid
-            u.name.takeIf { it.isNotBlank() }?.let { m[it.trim().lowercase()] = uid }
-            u.email.substringBefore("@")
-                .takeIf { it.isNotBlank() }?.let { m[it.trim().lowercase()] = uid }
-            u.email.takeIf { it.isNotBlank() }?.let { m[it.trim().lowercase()] = uid }
-        }
-        m["you"] = currentUserId
-        if (currentUserName.isNotBlank()) m[currentUserName.trim().lowercase()] = currentUserId
-        return m
-    }
-
-    fun normalizeId(raw: String?, alias: Map<String, String>): String? {
-        val x = raw?.trim().orEmpty()
-        if (x.isBlank()) return null
-        alias[x.lowercase()]?.let { return it }
-        return x
-    }
-
 
     Scaffold(
         topBar = {
@@ -175,7 +120,7 @@ fun AddExpenseScreen(
                 .padding(horizontal = 24.dp, vertical = 24.dp)
         ) {
 
-            // ---------- Expense Title ----------
+            // Expense Title
             Text(
                 "Expense Title",
                 color = MaterialTheme.colorScheme.onBackground,
@@ -184,10 +129,10 @@ fun AddExpenseScreen(
             )
 
             OutlinedTextField(
-                value = expenseTitle.value,
+                value = formState.title,
                 onValueChange = {
                     if (it.matches(Regex("^[a-zA-Z0-9 ]{0,25}$"))) {
-                        expenseTitle.value = it
+                        viewModel.onTitleChange(it)
                     } else {
                         Toast.makeText(
                             context,
@@ -196,6 +141,7 @@ fun AddExpenseScreen(
                         ).show()
                     }
                 },
+                isError = formState.titleError != null,
                 placeholder = {
                     Text(
                         "eg: Dinner with friends",
@@ -220,9 +166,17 @@ fun AddExpenseScreen(
                 )
             )
 
+            if (formState.titleError != null) {
+                Text(
+                    text = formState.titleError!!,
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 12.sp
+                )
+            }
+
             Spacer(Modifier.height(20.dp))
 
-            // ---------- Amount & Paid By ----------
+            // Amount & Paid By
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -238,18 +192,13 @@ fun AddExpenseScreen(
                     )
 
                     OutlinedTextField(
-                        value = amount.value,
+                        value = formState.amount,
                         onValueChange = { input ->
                             if (input.isEmpty() || input.matches(Regex("^\\d*\\.?\\d{0,2}\$"))) {
-                                val v = input.toDoubleOrNull()
-                                if (v == null || v <= 100000) amount.value = input
-                                else Toast.makeText(
-                                    context,
-                                    "Maximum allowed amount is 10,0000",
-                                    Toast.LENGTH_LONG
-                                ).show()
+                                viewModel.onAmountChange(input)
                             }
                         },
+                        isError = formState.amountError != null,
                         placeholder = {
                             Text("0.00", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         },
@@ -272,6 +221,14 @@ fun AddExpenseScreen(
                             cursorColor = MaterialTheme.colorScheme.primary
                         )
                     )
+
+                    if (formState.amountError != null) {
+                        Text(
+                            text = formState.amountError!!,
+                            color = MaterialTheme.colorScheme.error,
+                            fontSize = 12.sp
+                        )
+                    }
                 }
 
                 // Paid By
@@ -282,6 +239,8 @@ fun AddExpenseScreen(
                         fontWeight = FontWeight.Light,
                         fontSize = 18.sp
                     )
+
+                    val expandedDropDown = remember { mutableStateOf(false) }
 
                     ExposedDropdownMenuBox(
                         expanded = expandedDropDown.value,
@@ -297,8 +256,16 @@ fun AddExpenseScreen(
                             MaterialTheme.colorScheme.onPrimary
                         }
 
+                        val paidByUser = members.firstOrNull {
+                            it.userId == formState.selectedPaidByUserId
+                        }
+
+                        val paidByName = paidByUser?.name.takeIf { !it.isNullOrBlank() }
+                            ?: paidByUser?.email?.substringBefore("@")
+                            ?: "Select"
+
                         TextField(
-                            value = selectedItem.value.name,
+                            value = paidByName,
                             onValueChange = {},
                             readOnly = true,
                             modifier = Modifier.menuAnchor(),
@@ -341,7 +308,7 @@ fun AddExpenseScreen(
                                         )
                                     },
                                     onClick = {
-                                        selectedItem.value = item
+                                        viewModel.onPaidByChange(item.userId)
                                         expandedDropDown.value = false
                                     },
                                     contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
@@ -354,7 +321,7 @@ fun AddExpenseScreen(
 
             Spacer(Modifier.height(20.dp))
 
-            // ---------- Date ----------
+            // Date
             Text(
                 "Date",
                 color = MaterialTheme.colorScheme.onBackground,
@@ -363,7 +330,7 @@ fun AddExpenseScreen(
             )
 
             OutlinedTextField(
-                value = selectedDate.value,
+                value = dateText,
                 onValueChange = {},
                 readOnly = true,
                 trailingIcon = {
@@ -389,7 +356,7 @@ fun AddExpenseScreen(
 
             Spacer(Modifier.height(24.dp))
 
-            // ---------- Split Among ----------
+            // Split Among
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -405,14 +372,14 @@ fun AddExpenseScreen(
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Light,
                     modifier = Modifier.clickable {
-                        people.value = people.value.map { it.copy(isSelected = true) }
+                        viewModel.selectAllPeople(members.map { it.userId })
                     }
                 )
             }
 
             Spacer(Modifier.height(16.dp))
 
-            if (people.value.isEmpty()) {
+            if (members.isEmpty()) {
                 Text(
                     text = "No members available. Add friends or group members first.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -427,16 +394,12 @@ fun AddExpenseScreen(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    itemsIndexed(people.value) { index, selectable ->
+                    items(members, key = { it.userId }) { user ->
+                        val isSelected = formState.selectedPeopleIds.contains(user.userId)
                         UserAvatar(
-                            user = selectable.user,
-                            isSelected = selectable.isSelected,
-                            onClick = {
-                                people.value = people.value.mapIndexed { i, su ->
-                                    if (i == index) su.copy(isSelected = !su.isSelected)
-                                    else su
-                                }
-                            }
+                            user = user,
+                            isSelected = isSelected,
+                            onClick = { viewModel.onTogglePerson(user.userId) }
                         )
                     }
                 }
@@ -444,97 +407,9 @@ fun AddExpenseScreen(
 
             Spacer(Modifier.height(36.dp))
 
-            // ---------- Save Button ----------
+            // Save Button
             Button(
-                onClick = {
-                    val selectedPeopleRaw = people.value
-                        .filter { it.isSelected }
-                        .map { it.user.userId }
-
-                    if (selectedPeopleRaw.isEmpty()) {
-                        Toast.makeText(
-                            context,
-                            "Please select at least one member",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        return@Button
-                    }
-
-                    if (selectedPeopleRaw.size == 1 && selectedPeopleRaw.contains(currentUserId)) {
-                        if (selectedItem.value.userId == currentUserId) {
-                            Toast.makeText(
-                                context,
-                                "You cannot create an expense only for yourself",
-                                Toast.LENGTH_LONG
-                            ).show()
-                            return@Button
-                        }
-                    }
-
-                    if (expenseTitle.value.isBlank()) {
-                        Toast.makeText(
-                            context,
-                            "Please enter a title",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        return@Button
-                    }
-
-                    if (amount.value.isBlank()) {
-                        Toast.makeText(
-                            context,
-                            "Please enter an amount",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        return@Button
-                    }
-
-                    val totalAmount = amount.value.toDoubleOrNull()
-                    if (totalAmount == null || totalAmount <= 0) {
-                        Toast.makeText(
-                            context,
-                            "Enter a valid amount",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        return@Button
-                    }
-
-                    val safeMillis = try {
-                        defaultFormatter.parse(selectedDate.value)?.time
-                            ?: System.currentTimeMillis()
-                    } catch (e: Exception) {
-                        System.currentTimeMillis()
-                    }
-
-                    val alias = buildAliasMap(members)
-
-                    val normalizedPeople = selectedPeopleRaw
-                        .mapNotNull { normalizeId(it, alias) }
-                        .distinct()
-
-                    val normalizedPaidBy =
-                        normalizeId(selectedItem.value.userId, alias)
-
-                    if (normalizedPaidBy == null || normalizedPeople.isEmpty()) {
-                        Toast.makeText(
-                            context,
-                            "Could not resolve members to UIDs",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        return@Button
-                    }
-
-                    val input = ExpenseInputUiModel(
-                        title = expenseTitle.value.trim(),
-                        amount = totalAmount,
-                        paidBy = normalizedPaidBy,
-                        selectedPeople = normalizedPeople,
-                        groupId = groupId,
-                        date = safeMillis
-                    )
-
-                    viewModel.submitIntent(ExpenseIntent.AddExpense(input))
-                },
+                onClick = { viewModel.submitExpense(groupId) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(55.dp),
@@ -554,7 +429,7 @@ fun AddExpenseScreen(
         }
     }
 
-    // ======= Date Picker Dialog =======
+    // Date Picker Dialog
     if (showDatePicker.value) {
         DatePickerDialog(
             onDismissRequest = { showDatePicker.value = false },
@@ -563,7 +438,7 @@ fun AddExpenseScreen(
                     onClick = {
                         val millis = datePickerState.selectedDateMillis
                         if (millis != null) {
-                            selectedDate.value = defaultFormatter.format(Date(millis))
+                            viewModel.onDateChange(millis)
                         }
                         showDatePicker.value = false
                     },
@@ -588,7 +463,6 @@ fun AddExpenseScreen(
     }
 }
 
-
 @Composable
 private fun UserAvatar(
     user: UserDto,
@@ -612,11 +486,11 @@ private fun UserAvatar(
         Box(
             modifier = Modifier
                 .size(60.dp)
+                .clip(CircleShape)
                 .background(
                     color = if (isSelected)
                         MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-                    else unselectedBackground,
-                    shape = CircleShape
+                    else unselectedBackground
                 )
                 .border(
                     width = 2.dp,
@@ -653,7 +527,7 @@ private fun UserAvatar(
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .offset(x = (-4).dp, y = (-4).dp) // a bit inside the circle
+                        .offset(x = (-4).dp, y = (-4).dp)
                         .size(22.dp)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.primary),
@@ -679,6 +553,3 @@ private fun UserAvatar(
         )
     }
 }
-
-
-

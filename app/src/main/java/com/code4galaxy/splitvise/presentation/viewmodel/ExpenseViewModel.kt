@@ -12,6 +12,7 @@ import com.code4galaxy.splitvise.domain.usecase.expense.AddExpenseUseCase
 import com.code4galaxy.splitvise.domain.usecase.expense.GetExpensesFlowUseCase
 import com.code4galaxy.splitvise.domain.usecase.groupdetails.GetGroupDetailsUseCase
 import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
+import com.code4galaxy.splitvise.presentation.view.state.AddExpenseFormState
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiEvent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiState
 import com.google.firebase.auth.FirebaseAuth
@@ -24,10 +25,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.Date
 import javax.inject.Inject
-import java.text.SimpleDateFormat
-import java.util.*
 
 @HiltViewModel
 class ExpenseViewModel @Inject constructor(
@@ -39,15 +37,22 @@ class ExpenseViewModel @Inject constructor(
     private val auth: FirebaseAuth
 ) : ViewModel() {
 
+    // List screen state
     private val _state = MutableStateFlow(ExpenseUiState())
     val state: StateFlow<ExpenseUiState> = _state.asStateFlow()
+
+    // Members for AddExpense screen
     private val _members = MutableStateFlow<List<UserDto>>(emptyList())
     val members: StateFlow<List<UserDto>> = _members.asStateFlow()
+
     private val _groupName = MutableStateFlow("")
     val groupName: StateFlow<String> = _groupName
 
+    // Add Expense form state
+    private val _formState = MutableStateFlow(AddExpenseFormState())
+    val formState: StateFlow<AddExpenseFormState> = _formState.asStateFlow()
 
-    // UI events channel for one-shot events
+
     private val _events = Channel<ExpenseUiEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
@@ -63,21 +68,22 @@ class ExpenseViewModel @Inject constructor(
         viewModelScope.launch {
             for (intent in intents) {
                 when (intent) {
-                    is ExpenseIntent.LoadExpenses -> {
-                        handleLoadExpenses(intent.groupId)
-                    }
+                    is ExpenseIntent.LoadExpenses -> handleLoadExpenses(intent.groupId)
 
+
+                    // Validation & input building are done via formState + submitExpense().
                     is ExpenseIntent.AddExpense -> {
-                        handleAddExpense(intent.expenseInput)
+                        // no-op here; AddExpenseScreen calls submitExpense(groupId) directly
                     }
 
                     is ExpenseIntent.DeleteExpense -> {
-                        // implement if you have delete use-case
+                        // implement if you add delete support
                     }
                 }
             }
         }
     }
+
 
     private fun handleLoadExpenses(groupId: String) {
         viewModelScope.launch {
@@ -113,47 +119,100 @@ class ExpenseViewModel @Inject constructor(
                 }
         }
     }
-    private fun handleAddExpense(input: ExpenseInputUiModel) {
+
+
+    fun submitExpense(groupId: String) {
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, error = null) }
+            val currentUserId = auth.currentUser?.uid
+            if (currentUserId == null) {
+                _events.send(ExpenseUiEvent.ShowMessage("User not logged in"))
+                return@launch
+            }
 
+            val form = _formState.value
+
+            // validation
+            if (form.title.isBlank()) {
+                _formState.update { it.copy(titleError = "Please enter a title") }
+                _events.send(ExpenseUiEvent.ShowMessage("Please enter a title"))
+                return@launch
+            }
+
+            val totalAmount = form.amount.toDoubleOrNull()
+            if (totalAmount == null || totalAmount <= 0) {
+                _formState.update { it.copy(amountError = "Enter a valid amount") }
+                _events.send(ExpenseUiEvent.ShowMessage("Enter a valid amount"))
+                return@launch
+            }
+
+            if (form.selectedPeopleIds.isEmpty()) {
+                _events.send(ExpenseUiEvent.ShowMessage("Please select at least one member"))
+                return@launch
+            }
+
+            val paidBy = form.selectedPaidByUserId
+            if (paidBy.isNullOrBlank()) {
+                _events.send(ExpenseUiEvent.ShowMessage("Select who paid"))
+                return@launch
+            }
+
+            // You cannot create an expense only for yourself
+            if (form.selectedPeopleIds.size == 1 &&
+                form.selectedPeopleIds.contains(currentUserId) &&
+                paidBy == currentUserId
+            ) {
+                _events.send(
+                    ExpenseUiEvent.ShowMessage(
+                        "You cannot create an expense only for yourself"
+                    )
+                )
+                return@launch
+            }
+
+            // --- Build shares + Expense ---
             try {
-                // Split the amount equally among all selected participants
-                val splitAmount = input.amount / input.selectedPeople.size
+                val splitAmount = totalAmount / form.selectedPeopleIds.size
 
-                val shares = input.selectedPeople.map {
+                val shares = form.selectedPeopleIds.map { userId ->
                     ParticipantShare(
-                        userId = it,
+                        userId = userId,
                         amountOwed = splitAmount,
-                        status = if (it == input.paidBy) "SETTLED" else "PENDING"
+                        status = if (userId == paidBy) "SETTLED" else "PENDING"
                     )
                 }
 
                 val expense = Expense(
-                    title = input.title,
-                    amount = input.amount,
-                    paidBy = input.paidBy,
-                    splitAmong = input.selectedPeople,
-                    groupId = input.groupId,
+                    title = form.title.trim(),
+                    amount = totalAmount,
+                    paidBy = paidBy,
+                    splitAmong = form.selectedPeopleIds,
+                    groupId = groupId,
                     shares = shares,
-                    date =input.date
+                    date = form.selectedDateMillis
                 )
 
-                when (val res = addExpenseUseCase(input.groupId, expense)) {
+                _state.update { it.copy(isLoading = true, error = null) }
+
+                when (val res = addExpenseUseCase(groupId, expense)) {
                     is ResultWrapper.Success -> {
                         _state.update { it.copy(isLoading = false) }
                         _events.send(ExpenseUiEvent.ExpenseAdded)
                         _events.send(ExpenseUiEvent.ShowMessage("Expense added successfully"))
+                        // Reset form if you want
+                        _formState.value = AddExpenseFormState()
                     }
 
                     is ResultWrapper.Error -> {
                         _state.update { it.copy(isLoading = false, error = res.throwable.message) }
-                        _events.send(ExpenseUiEvent.ShowMessage("Error: ${res.throwable.message}"))
+                        _events.send(
+                            ExpenseUiEvent.ShowMessage(
+                                "Error: ${res.throwable.message}"
+                            )
+                        )
                     }
 
-                    else -> {}
+                    else -> Unit
                 }
-
             } catch (e: Exception) {
                 _state.update { it.copy(isLoading = false, error = e.message) }
                 _events.send(ExpenseUiEvent.ShowMessage("Invalid input"))
@@ -161,13 +220,17 @@ class ExpenseViewModel @Inject constructor(
         }
     }
 
+    // MEMBERS LOADING
+
     fun loadMembers(groupId: String?) {
         viewModelScope.launch {
             val userId = auth.currentUser?.uid ?: return@launch
 
-            val membersList = if (!groupId.isNullOrEmpty()) {
+            val membersList: List<UserDto> = if (!groupId.isNullOrEmpty()) {
+                // From group
                 groupRepository.getGroupMembersv1(groupId)
             } else {
+                // From friends (fallback)
                 when (val result = friendRepository.getFriends(userId)) {
                     is ResultWrapper.Success -> result.data.map {
                         UserDto(userId = it.userId, name = it.name, email = it.email)
@@ -176,9 +239,19 @@ class ExpenseViewModel @Inject constructor(
                 }
             }
 
-            // optional: ensure "you" appears first if present
-            _members.value = membersList.map { user ->
+            // Make sure "You" label appears for current user if present
+            val adjusted = membersList.map { user ->
                 if (user.userId == userId) user.copy(name = "You") else user
+            }
+
+            _members.value = adjusted
+
+
+            _formState.update {
+                it.copy(
+                    selectedPaidByUserId = userId,
+                    selectedPeopleIds = if (adjusted.isNotEmpty()) listOf(userId) else emptyList()
+                )
             }
         }
     }
@@ -194,64 +267,39 @@ class ExpenseViewModel @Inject constructor(
         }
     }
 
-    fun calculateMemberBalances(
-        expenses: List<Expense>,
-        currentUserId: String,
-        members: List<String>
-    ): List<MemberBalanceUiModel> {
-        val me = currentUserId.trim()
-        val balances = mutableMapOf<String, Double>()
 
-        expenses.forEach { expense ->
-            val payer = expense.paidBy.trim()
-            expense.shares.forEach { share ->
-                val userId = share.userId.trim()
-                val amount = share.amountOwed ?: 0.0
-                if (userId.isBlank()) return@forEach
 
-                if (payer == me && userId != me) {
-                    balances[userId] = (balances[userId] ?: 0.0) + amount
-                }
-                if (userId == me && payer != me) {
-                    balances[payer] = (balances[payer] ?: 0.0) - amount
-                }
-            }
-        }
-
-        return balances
-            .filter { (userId, amt) -> userId != me && amt != 0.0 }
-            .map { (userId, amt) ->
-                MemberBalanceUiModel(
-                    userName = userId,
-                    userId = userId,
-                    amount = amt
-                )
-            }
-    }
-
-    fun groupExpensesByMonth(expenses: List<Expense>): Map<String, List<Expense>> {
-        val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
-        val grouped = linkedMapOf<String, MutableList<Expense>>()
-        expenses.sortedByDescending { it.date }.forEach { expense ->
-            val month = sdf.format(Date(expense.date))
-            grouped.getOrPut(month) { mutableListOf() }.add(expense)
-        }
-        return grouped
-    }
-
-    // Helper for UI: computes balances using domain use case
-    fun calculateBalancesForUi(currentUserId: String): List<MemberBalanceUiModel> {
-        return getGroupDetailsUseCase.calculateMemberBalances(
-            expenses = _state.value.expenses,
-            currentUserId = currentUserId,
-            members = _members.value.map { it.userId }
-        )
-    }
-
-    // Helper for UI: groups expenses by month using domain use case
     fun groupExpensesByMonth(): Map<String, List<Expense>> {
         return getGroupDetailsUseCase.groupExpensesByMonth(_state.value.expenses)
     }
 
+    // Form field updaters
 
+    fun onTitleChange(newTitle: String) {
+        _formState.update { it.copy(title = newTitle, titleError = null) }
+    }
+
+    fun onAmountChange(newAmount: String) {
+        _formState.update { it.copy(amount = newAmount, amountError = null) }
+    }
+
+    fun onDateChange(newMillis: Long) {
+        _formState.update { it.copy(selectedDateMillis = newMillis) }
+    }
+
+    fun onPaidByChange(userId: String) {
+        _formState.update { it.copy(selectedPaidByUserId = userId) }
+    }
+
+    fun onTogglePerson(userId: String) {
+        _formState.update { state ->
+            val current = state.selectedPeopleIds.toMutableList()
+            if (current.contains(userId)) current.remove(userId) else current.add(userId)
+            state.copy(selectedPeopleIds = current)
+        }
+    }
+
+    fun selectAllPeople(userIds: List<String>) {
+        _formState.update { it.copy(selectedPeopleIds = userIds) }
+    }
 }
