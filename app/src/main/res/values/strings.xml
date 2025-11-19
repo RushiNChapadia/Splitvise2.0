@@ -227,4 +227,8 @@
     <string name="yesterday">YESTERDAY</string>
     <string name="notifications">Notifications</string>
     <string name="no_activities_yet">No activities yet</string>
+    <string name="version_1_0_2">Version 1.0.2</string>
+    <string name="language">Language</string>
+    <string name="all_languages">ALL LANGUAGES</string>
+    <string name="suggested_languages">SUGGESTED LANGUAGES</string>
 </resources>

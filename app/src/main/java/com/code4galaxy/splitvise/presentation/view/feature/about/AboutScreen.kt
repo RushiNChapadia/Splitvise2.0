@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -123,7 +124,7 @@ fun AboutScreen() {
 
 
         Text(
-            text = "Version 1.0.2",
+            text = stringResource(R.string.version_1_0_2),
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
             color = Color(0xC900E676),

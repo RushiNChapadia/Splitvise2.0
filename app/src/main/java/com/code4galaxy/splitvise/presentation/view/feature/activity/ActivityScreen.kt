@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -48,7 +49,7 @@ fun SectionTitle(title: String) {
         color = Color.Gray,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
-        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp)
+        modifier = Modifier.padding(start = dimensionResource(R.dimen.dimen_16_dp), top = dimensionResource(R.dimen.dimen_16_dp), bottom = dimensionResource(R.dimen.dimen_8_dp))
     )
 }
 
@@ -57,10 +58,10 @@ fun ActivityItemCard(item: ActivityItem) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(horizontal = dimensionResource(R.dimen.dimen_16_dp), vertical = dimensionResource(R.dimen.dimen_6_dp)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_16_dp))
     ) {
         Row(
             modifier = Modifier.padding(12.dp)

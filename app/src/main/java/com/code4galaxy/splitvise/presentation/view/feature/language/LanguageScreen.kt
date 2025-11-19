@@ -18,8 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -63,16 +65,26 @@ fun LanguageScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Language", fontSize = 24.sp, fontWeight = FontWeight.SemiBold) },
+                title = { Text(stringResource(R.string.language),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Left) },
                 navigationIcon = {
-                    IconButton(onClick = { onBack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    IconButton(onBack) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = stringResource(R.string.group_details_back),
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFFF5F5F5))
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                )
             )
         },
-        containerColor = Color(0xFFF5F5F5)
+        containerColor =  MaterialTheme.colorScheme.background
     ) { paddingValues ->
         LazyColumn(
             modifier = Modifier
@@ -86,7 +98,8 @@ fun LanguageScreen(
                     onValueChange = { viewModel.onSearchQueryChanged(it) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp)),
+                        .padding(top = dimensionResource(R.dimen.dimen_10_dp))
+                        .clip(RoundedCornerShape(dimensionResource(R.dimen.dimen_12_dp))),
                     placeholder = {
                         Text(
                             stringResource(R.string.search_language),
@@ -94,20 +107,20 @@ fun LanguageScreen(
                         )
                     },
                     leadingIcon = {
-                        Icon(Icons.Default.Search, contentDescription = "Search", tint = Color.Gray)
+                        Icon(Icons.Default.Search, contentDescription = "Search")
                     },
                     colors = OutlinedTextFieldDefaults.colors(
-                        unfocusedContainerColor = Color.White,
-                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
                         unfocusedBorderColor = Color.Transparent,
-                        focusedBorderColor = Color(0xFF00D66F)
+                        focusedBorderColor = MaterialTheme.colorScheme.primary
                     )
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
                 if (filteredSuggested.isNotEmpty()) {
                     Text(
-                        "SUGGESTED LANGUAGES",
+                        stringResource(R.string.suggested_languages),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color.Gray,
@@ -140,7 +153,7 @@ fun LanguageScreen(
                 Spacer(modifier = Modifier.height(16.dp))
                 if (filteredAll.isNotEmpty()) {
                     Text(
-                        "ALL LANGUAGES",
+                        stringResource(R.string.all_languages),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color.Gray,
@@ -184,7 +197,7 @@ fun LanguageCard(
             .fillMaxWidth()
             .clickable { onSelect() },
         shape = RoundedCornerShape(25.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
@@ -214,7 +227,7 @@ fun LanguageCard(
                 text = languageName,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.Black,
+//                color = Color.Black,
                 modifier = Modifier.weight(1f)
             )
 
@@ -222,7 +235,7 @@ fun LanguageCard(
                 selected = isSelected,
                 onClick = onSelect,
                 colors = RadioButtonDefaults.colors(
-                    selectedColor = Color(0xFF00D66F),
+                    selectedColor = MaterialTheme.colorScheme.primary,
                     unselectedColor = Color.LightGray
                 )
             )
