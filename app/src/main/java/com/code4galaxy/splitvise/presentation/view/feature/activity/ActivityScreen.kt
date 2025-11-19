@@ -60,15 +60,15 @@ fun ActivityItemCard(item: ActivityItem) {
             .fillMaxWidth()
             .padding(horizontal = dimensionResource(R.dimen.dimen_16_dp), vertical = dimensionResource(R.dimen.dimen_6_dp)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.dimen_2_dp)),
         shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_16_dp))
     ) {
         Row(
-            modifier = Modifier.padding(12.dp)
+            modifier = Modifier.padding(dimensionResource(R.dimen.dimen_12_dp))
         ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(dimensionResource(R.dimen.dimen_48_dp))
                     .clip(CircleShape)
                     .background(item.iconBgColor.copy(alpha = 0.2f))
                     .align(Alignment.CenterVertically),
@@ -78,11 +78,11 @@ fun ActivityItemCard(item: ActivityItem) {
                     painter = painterResource(id = item.icon),
                     contentDescription = null,
                     tint = item.iconBgColor,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(dimensionResource(R.dimen.dimen_24_dp))
                 )
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.dimen_12_dp)))
 
             Column(
                 modifier = Modifier
@@ -155,19 +155,19 @@ fun ActivityScreen(
         state.error != null -> Text(
             "Error: ${state.error}",
             color = Color.Red,
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(dimensionResource(R.dimen.dimen_16_dp))
         )
         state.activities.isEmpty() -> {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp)
+                    .padding(dimensionResource(R.dimen.dimen_16_dp))
                     .background(MaterialTheme.colorScheme.surface),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(imageVector = Icons.Outlined.NoteAlt, contentDescription = "Note Icon")
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_12_dp)))
                     Text(
                         text = stringResource(R.string.no_activities_yet),
                         fontSize = 18.sp,
