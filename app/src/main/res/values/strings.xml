@@ -231,4 +231,9 @@
     <string name="language">Language</string>
     <string name="all_languages">ALL LANGUAGES</string>
     <string name="suggested_languages">SUGGESTED LANGUAGES</string>
+    <string name="no_dialer_app_found">No dialer app found</string>
+    <string name="send">Send</string>
+    <string name="no_email_app_found">No email app found</string>
+    <string name="user">User</string>
+    <string name="bot">Bot</string>
 </resources>
