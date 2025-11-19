@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.feature.expense
 
+import android.R.attr.statusBarColor
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.UserDto
@@ -39,6 +41,8 @@ import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseViewModel
 import com.google.firebase.auth.FirebaseAuth
 import java.text.SimpleDateFormat
 import java.util.*
+
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,6 +67,7 @@ fun AddExpenseScreen(
             }
         }
     }
+
 
     val datePickerState = rememberDatePickerState(
         initialSelectedDateMillis = System.currentTimeMillis(),
@@ -91,47 +96,32 @@ fun AddExpenseScreen(
         mutableStateOf(UserDto(userId = currentUserId, name = "You"))
     }
 
-data class SelectableUser(val user: UserDto, val isSelected: Boolean)
+    data class SelectableUser(val user: UserDto, val isSelected: Boolean)
 
     val people = remember(members, currentUserId) {
         mutableStateOf(
             buildList {
-                // Try to get the REAL current user from members
                 val currentFromMembers = members.find { it.userId == currentUserId }
+                val youUser = currentFromMembers ?: UserDto(userId = currentUserId, name = "You")
 
-                // If not found, fall back to a simple "You" user
-                val youUser = currentFromMembers
-                    ?: UserDto(userId = currentUserId, name = "You")
+                add(SelectableUser(user = youUser, isSelected = true))
 
-                // First chip = current user (with correct profileImage if present)
-                add(
-                    SelectableUser(
-                        user = youUser,
-                        isSelected = true
-                    )
-                )
-
-                // Then all other members
                 members.forEach { u ->
-                    if (u.userId != currentUserId) {
-                        add(SelectableUser(u, false))
-                    }
+                    if (u.userId != currentUserId) add(SelectableUser(u, false))
                 }
             }
         )
     }
-
 
     fun buildAliasMap(members: List<UserDto>): Map<String, String> {
         val m = mutableMapOf<String, String>()
         members.forEach { u ->
             val uid = u.userId.trim()
             if (uid.isNotBlank()) m[uid.lowercase()] = uid
-            u.name?.takeIf { it.isNotBlank() }?.let { m[it.trim().lowercase()] = uid }
-            u.email?.substringBefore("@")?.takeIf { it.isNotBlank() }
-                ?.let { m[it.trim().lowercase()] = uid }
-            u.email?.takeIf { it.isNotBlank() }
-                ?.let { m[it.trim().lowercase()] = uid }
+            u.name.takeIf { it.isNotBlank() }?.let { m[it.trim().lowercase()] = uid }
+            u.email.substringBefore("@")
+                .takeIf { it.isNotBlank() }?.let { m[it.trim().lowercase()] = uid }
+            u.email.takeIf { it.isNotBlank() }?.let { m[it.trim().lowercase()] = uid }
         }
         m["you"] = currentUserId
         if (currentUserName.isNotBlank()) m[currentUserName.trim().lowercase()] = currentUserId
@@ -145,423 +135,426 @@ data class SelectableUser(val user: UserDto, val isSelected: Boolean)
         return x
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 24.dp, vertical = 36.dp)
-    ) {
-        Spacer(Modifier.height(16.dp))
 
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.baseline_close_24),
-                contentDescription = "Close",
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier
-                    .size(32.dp)
-                    .clickable { onSaved() }
-            )
-            Spacer(Modifier.width(24.dp))
-
-            Text(
-                "Add New Expense",
-                color = MaterialTheme.colorScheme.onBackground,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Medium
-            )
-        }
-
-        Spacer(Modifier.height(24.dp))
-
-        // Title
-        Text(
-            "Expense Title",
-            color = MaterialTheme.colorScheme.onBackground,
-            fontWeight = FontWeight.Light,
-            fontSize = 18.sp
-        )
-
-        OutlinedTextField(
-            value = expenseTitle.value,
-            onValueChange = {
-                if (it.matches(Regex("^[a-zA-Z0-9 ]{0,25}$"))) {
-                    expenseTitle.value = it
-                } else {
-                    Toast.makeText(
-                        context,
-                        "Only alphanumeric, max 25 characters",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            },
-            placeholder = {
-                Text(
-                    "eg: Dinner with friends",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            },
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(id = R.drawable.outline_receipt_long_24),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            },
-            shape = RoundedCornerShape(50.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                cursorColor = MaterialTheme.colorScheme.primary
-            )
-        )
-
-        Spacer(Modifier.height(20.dp))
-
-        // Amount & Paid By Row
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-
-            // Amount Section -------------------------------------------------------
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "Amount",
-                    color = MaterialTheme.colorScheme.onBackground,
-                    fontWeight = FontWeight.Light,
-                    fontSize = 18.sp
-                )
-
-                OutlinedTextField(
-                    value = amount.value,
-                    onValueChange = { input ->
-                        if (input.isEmpty() || input.matches(Regex("^\\d*\\.?\\d{0,2}\$"))) {
-                            val v = input.toDoubleOrNull()
-                            if (v == null || v <= 100000) amount.value = input
-                            else Toast.makeText(
-                                context,
-                                "Maximum allowed amount is 10,0000",
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    },
-                    placeholder = {
-                        Text("0.00", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    },
-                    leadingIcon = {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = "Add New Expense",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = onSaved) {
                         Icon(
-                            painter = painterResource(id = R.drawable.outline_attach_money_24),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
+                            painter = painterResource(id = R.drawable.baseline_close_24),
+                            contentDescription = "Close",
+                            tint = MaterialTheme.colorScheme.onPrimary
                         )
-                    },
-                    shape = RoundedCornerShape(50.dp),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                        cursorColor = MaterialTheme.colorScheme.primary
-                    )
-                )
-            }
-
-            // Paid By --------------------------------------------------------------
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "Paid By",
-                    color = MaterialTheme.colorScheme.onBackground,
-                    fontWeight = FontWeight.Light,
-                    fontSize = 18.sp
-                )
-
-                ExposedDropdownMenuBox(
-                    expanded = expandedDropDown.value,
-                    onExpandedChange = {
-                        expandedDropDown.value =
-                            !expandedDropDown.value
-                    },
-                    modifier = Modifier.padding(top = 8.dp)
-                ) {
-                    val isDark = isSystemInDarkTheme()
-                    val arrowColor = if (isDark) {
-                        Color.Black                // dark mode
-                    } else {
-                        MaterialTheme.colorScheme.onPrimary // light mode (on green)
                     }
-
-                    TextField(
-                        value = selectedItem.value.name,
-                        onValueChange = {},
-                        readOnly = true,
-                        modifier = Modifier
-                            .menuAnchor(),
-                        trailingIcon = {
-                            ExposedDropdownMenuDefaults.TrailingIcon(
-                                expanded = expandedDropDown.value
-                            )
-                        },
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(
-                            color = MaterialTheme.colorScheme.onPrimary
-                        ),
-                        colors = ExposedDropdownMenuDefaults.textFieldColors(
-                            focusedContainerColor = MaterialTheme.colorScheme.primary,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.primary,
-                            focusedTextColor = MaterialTheme.colorScheme.onPrimary,
-                            unfocusedTextColor = MaterialTheme.colorScheme.onPrimary,
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent,
-                            cursorColor = MaterialTheme.colorScheme.onPrimary,
-                            focusedTrailingIconColor = arrowColor,
-                            unfocusedTrailingIconColor = arrowColor
-                        ),
-                        shape = RoundedCornerShape(50.dp),
-                    )
-
-                    ExposedDropdownMenu(
-                        expanded = expandedDropDown.value,
-                        onDismissRequest = {
-                            expandedDropDown.value = false
-                        }
-                    ) {
-                        members.forEach { item ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        item.name.ifBlank {
-                                            item.email.substringBefore("@")
-                                        },
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                },
-                                onClick = {
-                                    selectedItem.value = item
-                                    expandedDropDown.value = false
-                                },
-                                contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
-                            )
-                        }
-                    }
-                }
-            }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            )
         }
+    ) { innerPadding ->
 
-        Spacer(Modifier.height(20.dp))
-
-        // Date ---------------------------------------------------------------------
-        Text(
-            "Date",
-            color = MaterialTheme.colorScheme.onBackground,
-            fontWeight = FontWeight.Light,
-            fontSize = 18.sp
-        )
-
-        OutlinedTextField(
-            value = selectedDate.value,
-            onValueChange = {},
-            readOnly = true,
-            trailingIcon = {
-                Icon(
-                    imageVector = Icons.Default.CalendarMonth,
-                    contentDescription = "Select Date",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable {
-                        showDatePicker.value = true
-                    }
-                )
-            },
-            shape = RoundedCornerShape(50.dp),
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                cursorColor = MaterialTheme.colorScheme.primary
-            )
-        )
-
-        Spacer(Modifier.height(24.dp))
-
-        // Split Among --------------------------------------------------------------
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .verticalScroll(rememberScrollState())
+                .padding(innerPadding)
+                .padding(horizontal = 24.dp, vertical = 24.dp)
         ) {
+
+            // ---------- Expense Title ----------
             Text(
-                "Split Among",
+                "Expense Title",
                 color = MaterialTheme.colorScheme.onBackground,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Light
-            )
-            Text(
-                "Select All",
-                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Light,
-                modifier = Modifier.clickable {
-                    people.value =
-                        people.value.map { it.copy(isSelected = true) }
-                }
+                fontSize = 18.sp
             )
-        }
 
-        Spacer(Modifier.height(16.dp))
-
-        // Avatars ------------------------------------------------------------------
-        if (people.value.isEmpty()) {
-            Text(
-                text = "No members available. Add friends or group members first.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 14.sp,
-                modifier = Modifier.padding(vertical = 16.dp)
-            )
-        } else {
-            LazyRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                itemsIndexed(people.value) { index, selectable ->
-                    UserAvatar(
-                        user = selectable.user,
-                        isSelected = selectable.isSelected,
-                        onClick = {
-                            people.value = people.value.mapIndexed { i, su ->
-                                if (i == index) su.copy(isSelected = !su.isSelected)
-                                else su
-                            }
-                        }
-                    )
-                }
-            }
-        }
-
-        Spacer(Modifier.height(36.dp))
-
-        // Save Button --------------------------------------------------------------
-        Button(
-            onClick = {
-                val selectedPeopleRaw = people.value
-                    .filter { it.isSelected }
-                    .map { it.user.userId }
-
-                if (selectedPeopleRaw.isEmpty()) {
-                    Toast.makeText(
-                        context,
-                        "Please select at least one member",
-                        Toast.LENGTH_LONG
-                    ).show()
-                    return@Button
-                }
-
-                if (selectedPeopleRaw.size == 1 && selectedPeopleRaw.contains(currentUserId)) {
-                    if (selectedItem.value.userId == currentUserId) {
+            OutlinedTextField(
+                value = expenseTitle.value,
+                onValueChange = {
+                    if (it.matches(Regex("^[a-zA-Z0-9 ]{0,25}$"))) {
+                        expenseTitle.value = it
+                    } else {
                         Toast.makeText(
                             context,
-                            "You cannot create an expense only for yourself",
+                            "Only alphanumeric, max 25 characters",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                },
+                placeholder = {
+                    Text(
+                        "eg: Dinner with friends",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.outline_receipt_long_24),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                },
+                shape = RoundedCornerShape(50.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    cursorColor = MaterialTheme.colorScheme.primary
+                )
+            )
+
+            Spacer(Modifier.height(20.dp))
+
+            // ---------- Amount & Paid By ----------
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+
+                // Amount
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "Amount",
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontWeight = FontWeight.Light,
+                        fontSize = 18.sp
+                    )
+
+                    OutlinedTextField(
+                        value = amount.value,
+                        onValueChange = { input ->
+                            if (input.isEmpty() || input.matches(Regex("^\\d*\\.?\\d{0,2}\$"))) {
+                                val v = input.toDoubleOrNull()
+                                if (v == null || v <= 100000) amount.value = input
+                                else Toast.makeText(
+                                    context,
+                                    "Maximum allowed amount is 10,0000",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        },
+                        placeholder = {
+                            Text("0.00", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        },
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(id = R.drawable.outline_attach_money_24),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        shape = RoundedCornerShape(50.dp),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                            cursorColor = MaterialTheme.colorScheme.primary
+                        )
+                    )
+                }
+
+                // Paid By
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "Paid By",
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontWeight = FontWeight.Light,
+                        fontSize = 18.sp
+                    )
+
+                    ExposedDropdownMenuBox(
+                        expanded = expandedDropDown.value,
+                        onExpandedChange = {
+                            expandedDropDown.value = !expandedDropDown.value
+                        },
+                        modifier = Modifier.padding(top = 8.dp)
+                    ) {
+                        val isDark = isSystemInDarkTheme()
+                        val arrowColor = if (isDark) {
+                            Color.Black
+                        } else {
+                            MaterialTheme.colorScheme.onPrimary
+                        }
+
+                        TextField(
+                            value = selectedItem.value.name,
+                            onValueChange = {},
+                            readOnly = true,
+                            modifier = Modifier.menuAnchor(),
+                            trailingIcon = {
+                                ExposedDropdownMenuDefaults.TrailingIcon(
+                                    expanded = expandedDropDown.value
+                                )
+                            },
+                            textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                color = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            colors = ExposedDropdownMenuDefaults.textFieldColors(
+                                focusedContainerColor = MaterialTheme.colorScheme.primary,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.primary,
+                                focusedTextColor = MaterialTheme.colorScheme.onPrimary,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onPrimary,
+                                focusedIndicatorColor = Color.Transparent,
+                                unfocusedIndicatorColor = Color.Transparent,
+                                cursorColor = MaterialTheme.colorScheme.onPrimary,
+                                focusedTrailingIconColor = arrowColor,
+                                unfocusedTrailingIconColor = arrowColor
+                            ),
+                            shape = RoundedCornerShape(50.dp),
+                        )
+
+                        ExposedDropdownMenu(
+                            expanded = expandedDropDown.value,
+                            onDismissRequest = {
+                                expandedDropDown.value = false
+                            }
+                        ) {
+                            members.forEach { item ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            item.name.ifBlank {
+                                                item.email.substringBefore("@")
+                                            },
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    },
+                                    onClick = {
+                                        selectedItem.value = item
+                                        expandedDropDown.value = false
+                                    },
+                                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(20.dp))
+
+            // ---------- Date ----------
+            Text(
+                "Date",
+                color = MaterialTheme.colorScheme.onBackground,
+                fontWeight = FontWeight.Light,
+                fontSize = 18.sp
+            )
+
+            OutlinedTextField(
+                value = selectedDate.value,
+                onValueChange = {},
+                readOnly = true,
+                trailingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.CalendarMonth,
+                        contentDescription = "Select Date",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clickable {
+                            showDatePicker.value = true
+                        }
+                    )
+                },
+                shape = RoundedCornerShape(50.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    cursorColor = MaterialTheme.colorScheme.primary
+                )
+            )
+
+            Spacer(Modifier.height(24.dp))
+
+            // ---------- Split Among ----------
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    "Split Among",
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Light
+                )
+                Text(
+                    "Select All",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Light,
+                    modifier = Modifier.clickable {
+                        people.value = people.value.map { it.copy(isSelected = true) }
+                    }
+                )
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            if (people.value.isEmpty()) {
+                Text(
+                    text = "No members available. Add friends or group members first.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(vertical = 16.dp)
+                )
+            } else {
+                LazyRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    itemsIndexed(people.value) { index, selectable ->
+                        UserAvatar(
+                            user = selectable.user,
+                            isSelected = selectable.isSelected,
+                            onClick = {
+                                people.value = people.value.mapIndexed { i, su ->
+                                    if (i == index) su.copy(isSelected = !su.isSelected)
+                                    else su
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(36.dp))
+
+            // ---------- Save Button ----------
+            Button(
+                onClick = {
+                    val selectedPeopleRaw = people.value
+                        .filter { it.isSelected }
+                        .map { it.user.userId }
+
+                    if (selectedPeopleRaw.isEmpty()) {
+                        Toast.makeText(
+                            context,
+                            "Please select at least one member",
                             Toast.LENGTH_LONG
                         ).show()
                         return@Button
                     }
-                }
 
-                if (expenseTitle.value.isBlank()) {
-                    Toast.makeText(
-                        context,
-                        "Please enter a title",
-                        Toast.LENGTH_LONG
-                    ).show()
-                    return@Button
-                }
+                    if (selectedPeopleRaw.size == 1 && selectedPeopleRaw.contains(currentUserId)) {
+                        if (selectedItem.value.userId == currentUserId) {
+                            Toast.makeText(
+                                context,
+                                "You cannot create an expense only for yourself",
+                                Toast.LENGTH_LONG
+                            ).show()
+                            return@Button
+                        }
+                    }
 
-                if (amount.value.isBlank()) {
-                    Toast.makeText(
-                        context,
-                        "Please enter an amount",
-                        Toast.LENGTH_LONG
-                    ).show()
-                    return@Button
-                }
+                    if (expenseTitle.value.isBlank()) {
+                        Toast.makeText(
+                            context,
+                            "Please enter a title",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        return@Button
+                    }
 
-                val totalAmount = amount.value.toDoubleOrNull()
-                if (totalAmount == null || totalAmount <= 0) {
-                    Toast.makeText(
-                        context,
-                        "Enter a valid amount",
-                        Toast.LENGTH_LONG
-                    ).show()
-                    return@Button
-                }
+                    if (amount.value.isBlank()) {
+                        Toast.makeText(
+                            context,
+                            "Please enter an amount",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        return@Button
+                    }
 
-                val safeMillis = try {
-                    defaultFormatter.parse(selectedDate.value)?.time
-                        ?: System.currentTimeMillis()
-                } catch (e: Exception) {
-                    System.currentTimeMillis()
-                }
+                    val totalAmount = amount.value.toDoubleOrNull()
+                    if (totalAmount == null || totalAmount <= 0) {
+                        Toast.makeText(
+                            context,
+                            "Enter a valid amount",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        return@Button
+                    }
 
-                val alias = buildAliasMap(members)
+                    val safeMillis = try {
+                        defaultFormatter.parse(selectedDate.value)?.time
+                            ?: System.currentTimeMillis()
+                    } catch (e: Exception) {
+                        System.currentTimeMillis()
+                    }
 
-                val normalizedPeople = selectedPeopleRaw
-                    .mapNotNull { normalizeId(it, alias) }
-                    .distinct()
+                    val alias = buildAliasMap(members)
 
-                val normalizedPaidBy =
-                    normalizeId(selectedItem.value.userId, alias)
+                    val normalizedPeople = selectedPeopleRaw
+                        .mapNotNull { normalizeId(it, alias) }
+                        .distinct()
 
-                if (normalizedPaidBy == null || normalizedPeople.isEmpty()) {
-                    Toast.makeText(
-                        context,
-                        "Could not resolve members to UIDs",
-                        Toast.LENGTH_LONG
-                    ).show()
-                    return@Button
-                }
+                    val normalizedPaidBy =
+                        normalizeId(selectedItem.value.userId, alias)
 
-                val input = ExpenseInputUiModel(
-                    title = expenseTitle.value.trim(),
-                    amount = totalAmount,
-                    paidBy = normalizedPaidBy,
-                    selectedPeople = normalizedPeople,
-                    groupId = groupId,
-                    date = safeMillis
+                    if (normalizedPaidBy == null || normalizedPeople.isEmpty()) {
+                        Toast.makeText(
+                            context,
+                            "Could not resolve members to UIDs",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        return@Button
+                    }
+
+                    val input = ExpenseInputUiModel(
+                        title = expenseTitle.value.trim(),
+                        amount = totalAmount,
+                        paidBy = normalizedPaidBy,
+                        selectedPeople = normalizedPeople,
+                        groupId = groupId,
+                        date = safeMillis
+                    )
+
+                    viewModel.submitIntent(ExpenseIntent.AddExpense(input))
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(55.dp),
+                shape = RoundedCornerShape(50.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 )
+            ) {
+                Text(
+                    "Save Expense",
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
-                viewModel.submitIntent(ExpenseIntent.AddExpense(input))
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(55.dp),
-            shape = RoundedCornerShape(50.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            )
-        ) {
-            Text(
-                "Save Expense",
-                fontWeight = FontWeight.Bold
-            )
+            Spacer(Modifier.height(20.dp))
         }
-
-        Spacer(Modifier.height(20.dp))
     }
 
-    // Date Picker -------------------------------------------------------
+    // ======= Date Picker Dialog =======
     if (showDatePicker.value) {
         DatePickerDialog(
             onDismissRequest = { showDatePicker.value = false },
@@ -570,8 +563,7 @@ data class SelectableUser(val user: UserDto, val isSelected: Boolean)
                     onClick = {
                         val millis = datePickerState.selectedDateMillis
                         if (millis != null) {
-                            selectedDate.value =
-                                defaultFormatter.format(Date(millis))
+                            selectedDate.value = defaultFormatter.format(Date(millis))
                         }
                         showDatePicker.value = false
                     },

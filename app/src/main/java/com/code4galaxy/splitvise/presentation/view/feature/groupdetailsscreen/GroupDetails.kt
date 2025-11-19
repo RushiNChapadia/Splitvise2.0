@@ -2,6 +2,7 @@ package com.code4galaxy.splitvise.presentation.view.feature.groupdetailscreen
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,31 +30,34 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiState
-import com.code4galaxy.splitvise.presentation.view.theme.OwedGreen
-import com.code4galaxy.splitvise.presentation.view.theme.WarningYellow
 import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseViewModel
 import com.google.firebase.auth.FirebaseAuth
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import android.app.Activity
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,6 +75,25 @@ fun GroupDetailsScreen(
         viewModel.loadGroupName(groupId)
         viewModel.loadMembers(groupId)
         viewModel.submitIntent(ExpenseIntent.LoadExpenses(groupId))
+    }
+    val view = LocalView.current
+    val green = MaterialTheme.colorScheme.primary
+    val isDark = isSystemInDarkTheme()
+    DisposableEffect(Unit) {
+        val window = (view.context as Activity).window
+        val insetsController = WindowCompat.getInsetsController(window, view)
+
+        val previousColor = window.statusBarColor
+        val previousAppearance = insetsController.isAppearanceLightStatusBars
+
+        window.statusBarColor = green.toArgb()
+        // icons: light in dark theme, dark in light theme
+        insetsController.isAppearanceLightStatusBars = !isDark
+
+        onDispose {
+            window.statusBarColor = previousColor
+            insetsController.isAppearanceLightStatusBars = previousAppearance
+        }
     }
 
     Scaffold(
