@@ -256,7 +256,8 @@ fun EditProfileScreen(
                         containerColor = colors.primary,
                         contentColor = colors.onPrimary
                     ),
-                    enabled = !isSaving && name.isNotBlank() && localNumber.isNotBlank() && selectedAvatar != originalAvatar
+                    enabled = !isSaving && name.isNotBlank()
+                    //enabled = !isSaving && name.isNotBlank() && localNumber.isNotBlank() && selectedAvatar != originalAvatar
                 ) {
                     Text(
                         if (isSaving) stringResource(R.string.saving) else stringResource(R.string.save_changes),

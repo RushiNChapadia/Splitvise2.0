@@ -343,8 +343,8 @@ fun ImportFriendsButton(modifier: Modifier = Modifier, onClick: () -> Unit = {})
     Button(
         onClick = onClick,
         modifier = modifier
-            .height(dimensionResource(R.dimen.dimen_56_dp))
-            .width(dimensionResource(R.dimen.dimen_280_dp)),
+            .fillMaxWidth()
+            .height(dimensionResource(R.dimen.dimen_56_dp)),
         shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_14_dp)),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
@@ -363,7 +363,8 @@ fun ImportFriendsButton(modifier: Modifier = Modifier, onClick: () -> Unit = {})
             Text(
                 text = LocalContext.current.getString(R.string.import_from_contacts),
                 color = MaterialTheme.colorScheme.onPrimary,
-                fontSize = 16.sp
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
             )
         }
     }
@@ -426,8 +427,8 @@ fun SaveFriendButton(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
         onClick = onClick,
         modifier = modifier
             .padding(bottom = dimensionResource(R.dimen.dimen_30_dp))
-            .height(dimensionResource(R.dimen.dimen_56_dp))
-            .width(dimensionResource(R.dimen.dimen_280_dp)),
+            .height(dimensionResource(R.dimen.dimen_55_dp))
+            .fillMaxWidth(),
         shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_14_dp)),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
