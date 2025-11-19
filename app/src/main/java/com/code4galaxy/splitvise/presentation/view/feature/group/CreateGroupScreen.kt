@@ -61,6 +61,8 @@ import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.GroupDto
 import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.domain.model.Friend
+import com.code4galaxy.splitvise.presentation.util.AvatarUtil
+import com.code4galaxy.splitvise.presentation.view.components.UserAvatar
 import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
 import com.code4galaxy.splitvise.presentation.view.intent.GroupIntent
 import com.code4galaxy.splitvise.presentation.view.theme.Black
@@ -342,8 +344,13 @@ fun CreateGroupScreen(
 fun FriendSelectionItemFromFriend(
     friend: Friend,
     isSelected: Boolean,
-    onToggleSelection: () -> Unit
+    onToggleSelection: () -> Unit,
+    viewModel: FriendViewModel = hiltViewModel()
 ) {
+    val context = LocalContext.current
+    val avatarName = viewModel.avatarMap[friend.id] ?: ""
+    val avatarRes = AvatarUtil.getAvatarResId(avatarName, context)
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -352,21 +359,30 @@ fun FriendSelectionItemFromFriend(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier
-                .size(50.dp)
-                .clip(CircleShape)
-                .background(
-                    if (isSelected) PrimaryGreen100
-                    else LightBorder
-                ),
+            modifier = Modifier.size(50.dp),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = Icons.Default.Person,
-                contentDescription = null,
-                tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(28.dp)
-            )
+            if (avatarRes != 0 && avatarName.isNotEmpty()) {
+                UserAvatar(avatarRes, 50)
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(50.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (isSelected) PrimaryGreen100
+                            else LightBorder
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = null,
+                        tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
+            }
         }
 
         Spacer(modifier = Modifier.width(16.dp))

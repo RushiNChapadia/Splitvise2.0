@@ -51,12 +51,13 @@ class FirestoreUserRepository @Inject constructor(
         awaitClose { listener.remove() }
     }
 
-    override suspend fun updateUserDetails(userId: String, name: String, phone: String) {
+    override suspend fun updateUserDetails(userId: String, name: String, phone: String, profileImage: String) {
         firestore.collection("users").document(userId)
             .update(
                 mapOf(
                     "name" to name,
-                    "phone" to phone
+                    "phone" to phone,
+                    "profileImage" to profileImage
                 )
             )
     }

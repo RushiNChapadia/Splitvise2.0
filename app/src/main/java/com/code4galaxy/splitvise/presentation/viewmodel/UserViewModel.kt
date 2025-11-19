@@ -51,10 +51,10 @@ class UserViewModel @Inject constructor(
         }
     }
 
-    fun updateUser(name: String, phone: String) {
+    fun updateUser(name: String, phone: String, profileImage: String) {
         val currentUser = auth.currentUser ?: return
         viewModelScope.launch {
-            userRepository.updateUserDetails(currentUser.uid, name, phone)
+            userRepository.updateUserDetails(currentUser.uid, name, phone, profileImage)
         }
     }
 }

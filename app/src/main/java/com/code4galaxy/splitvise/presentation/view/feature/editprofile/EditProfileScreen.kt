@@ -1,5 +1,10 @@
 package com.code4galaxy.splitvise.presentation.view.feature.editprofile
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -7,8 +12,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Save
@@ -37,7 +49,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -47,6 +61,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.domain.ResultWrapper
+import com.code4galaxy.splitvise.presentation.util.AvatarUtil
+import com.code4galaxy.splitvise.presentation.view.components.UserAvatar
 import com.code4galaxy.splitvise.presentation.viewmodel.UserViewModel
 import kotlinx.coroutines.launch
 
@@ -73,10 +89,12 @@ fun EditProfileScreen(
 
     var name by remember { mutableStateOf("") }
 
-    // We’ll store code + local parts separately, and combine on save.
-    // Default to +1 if we can’t parse an existing value.
+    // We'll store code + local parts separately, and combine on save.
+    // Default to +1 if we can't parse an existing value.
     var selectedCode by remember { mutableStateOf("+1") }
     var localNumber by remember { mutableStateOf("") }
+    var selectedAvatar by remember { mutableStateOf("") }
+    var originalAvatar by remember { mutableStateOf("") }
 
     var isSaving by remember { mutableStateOf(false) }
 
@@ -87,6 +105,8 @@ fun EditProfileScreen(
             val parts = splitPhone(user.phone ?: "")
             selectedCode = parts.code
             localNumber = parts.local
+            selectedAvatar = user.profileImage ?: ""
+            originalAvatar = user.profileImage ?: ""
         }
     }
     val colors = MaterialTheme.colorScheme
@@ -99,9 +119,9 @@ fun EditProfileScreen(
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Left,
-                    )
+                )
 
-                        },
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -120,7 +140,7 @@ fun EditProfileScreen(
                             scope.launch {
                                 isSaving = true
                                 val fullPhone = buildFullPhone(selectedCode, localNumber)
-                                userViewModel.updateUser(name.trim(), fullPhone)
+                                userViewModel.updateUser(name.trim(), fullPhone, profileImage = selectedAvatar)
                                 isSaving = false
                                 onBack()
                             }
@@ -142,7 +162,8 @@ fun EditProfileScreen(
             modifier = Modifier
                 .padding(padding)
                 .padding(20.dp)
-                .fillMaxSize(),
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (userState is ResultWrapper.Loading && user == null) {
@@ -197,6 +218,24 @@ fun EditProfileScreen(
                     )
                 }
 
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Avatar Selection Section
+                Text(
+                    text = stringResource(R.string.select_avatar),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.onSurface,
+                    modifier = Modifier.align(Alignment.Start)
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                AvatarGrid(
+                    selectedAvatar = selectedAvatar,
+                    onAvatarSelected = { selectedAvatar = it }
+                )
+
                 Spacer(modifier = Modifier.height(32.dp))
 
                 Button(
@@ -204,7 +243,7 @@ fun EditProfileScreen(
                         scope.launch {
                             isSaving = true
                             val fullPhone = buildFullPhone(selectedCode, localNumber)
-                            userViewModel.updateUser(name.trim(), fullPhone)
+                            userViewModel.updateUser(name.trim(), fullPhone, profileImage = selectedAvatar)
                             isSaving = false
                             onBack()
                         }
@@ -217,7 +256,7 @@ fun EditProfileScreen(
                         containerColor = colors.primary,
                         contentColor = colors.onPrimary
                     ),
-                    enabled = !isSaving && name.isNotBlank() && localNumber.isNotBlank()
+                    enabled = !isSaving && name.isNotBlank() && localNumber.isNotBlank() && selectedAvatar != originalAvatar
                 ) {
                     Text(
                         if (isSaving) stringResource(R.string.saving) else stringResource(R.string.save_changes),
@@ -225,6 +264,44 @@ fun EditProfileScreen(
                         fontSize = 16.sp
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AvatarGrid(
+    selectedAvatar: String,
+    onAvatarSelected: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val avatarNames = (1..23).map { "avatar_$it" }
+
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(5),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(280.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        items(avatarNames) { avatarName ->
+            val avatarRes = AvatarUtil.getAvatarResId(avatarName, context)
+            val isSelected = selectedAvatar == avatarName
+
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .border(
+                        width = if (isSelected) 3.dp else 0.dp,
+                        color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        shape = CircleShape
+                    )
+                    .clickable { onAvatarSelected(avatarName) },
+                contentAlignment = Alignment.Center
+            ) {
+                UserAvatar(avatarRes, 56)
             }
         }
     }
