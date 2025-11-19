@@ -21,7 +21,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
@@ -93,7 +92,7 @@ fun ActivityItemCard(item: ActivityItem) {
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     text = item.title,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                     fontSize = 16.sp
                 )
                 if (item.subtitle.isNotEmpty()) {
