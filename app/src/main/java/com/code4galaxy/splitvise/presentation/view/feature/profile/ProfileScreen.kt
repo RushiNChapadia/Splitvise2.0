@@ -2,7 +2,16 @@ package com.code4galaxy.splitvise.presentation.view.feature.profile
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -10,15 +19,42 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.ArrowForwardIos
+import androidx.compose.material.icons.filled.CurrencyExchange
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,6 +66,7 @@ import com.code4galaxy.splitvise.data.local.PreferencesHelper
 import com.code4galaxy.splitvise.di.UserPrefsEntryPoint
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.presentation.util.AvatarUtil
+import com.code4galaxy.splitvise.presentation.view.components.UserAvatar
 import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
 import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
@@ -37,7 +74,6 @@ import com.code4galaxy.splitvise.presentation.viewmodel.ThemeViewModel
 import com.code4galaxy.splitvise.presentation.viewmodel.UserViewModel
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch
-
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,39 +86,19 @@ fun ProfileScreen(
     onNotifications: () -> Unit = {},
     onNavigateToLanguage: () -> Unit = {}
 ) {
-    var darkModeEnabled by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
     var hasLoggedOut by remember { mutableStateOf(false) }
-
     val authViewModel: AuthViewModel = hiltViewModel()
     val state by authViewModel.state.collectAsStateWithLifecycle()
-
     val userViewModel: UserViewModel = hiltViewModel()
     val userState by userViewModel.userState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(state.user?.uid) {
-        state.user?.uid?.let { uid ->
-            userViewModel.loadUser(uid)
-        }
-    }
-
     val userFromAuth = state.userData
     val userFromFlow = (userState as? ResultWrapper.Success)?.data
     val displayUser = userFromAuth ?: userFromFlow
     val avatarName = displayUser?.profileImage ?: ""
-
-
-    // Handle logout state
-    LaunchedEffect(state.result, hasLoggedOut) {
-        if (hasLoggedOut && state.result is AuthResult.Idle && state.user == null) {
-            onLogout()
-        }
-    }
-
     val themeVm: ThemeViewModel = hiltViewModel()
     val mode by themeVm.themeMode.collectAsStateWithLifecycle()
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
-
     val isChecked = when (mode) {
         "dark" -> true
         "light" -> false
@@ -106,6 +122,18 @@ fun ProfileScreen(
     val preferencesHelper = remember { PreferencesHelper(context) }
     var language by remember { mutableStateOf(preferencesHelper.getLanguage()) }
 
+    LaunchedEffect(state.user?.uid) {
+        state.user?.uid?.let { uid ->
+            userViewModel.loadUser(uid)
+        }
+    }
+
+    // Handle logout state
+    LaunchedEffect(state.result, hasLoggedOut) {
+        if (hasLoggedOut && state.result is AuthResult.Idle && state.user == null) {
+            onLogout()
+        }
+    }
 
     LaunchedEffect(Unit) {
         language = preferencesHelper.getLanguage()
@@ -177,7 +205,7 @@ fun ProfileScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .background(MaterialTheme.colorScheme.background)
-            .padding(18.dp)
+            .padding(dimensionResource(R.dimen.dimen_16_dp))
     ) {
         // Header
         Row(
@@ -185,7 +213,11 @@ fun ProfileScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = MaterialTheme.colorScheme.onBackground
+                )
             }
             Spacer(modifier = Modifier.weight(0.5f))
             Text(
@@ -196,38 +228,55 @@ fun ProfileScreen(
             )
             Spacer(modifier = Modifier.weight(1f))
         }
-
-        Spacer(modifier = Modifier.height(40.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
 
         // User Info
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth()
+        ) {
             if (avatarName.isNotEmpty()) {
-            val resId = AvatarUtil.getAvatarResId(avatarName, context)
-            Icon(
-                painter = painterResource(id = resId),
-                contentDescription = null,
-                modifier = Modifier.size(64.dp),
+                val resId = AvatarUtil.getAvatarResId(avatarName, context)
+                UserAvatar(resId, 64)
+            }
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
+            Text(
+                displayUser?.name ?: stringResource(R.string.loading),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
             )
-                }
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(displayUser?.name ?: stringResource(R.string.loading), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
-            Text(displayUser?.email ?: "", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                displayUser?.email ?: "",
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             if (displayUser?.isPremiumUser == true) {
-                Text("⭐ Premium User", color = Color(0xFFFFD700), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    "⭐ Premium User",
+                    color = MaterialTheme.colorScheme.secondary,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
 
-        Spacer(modifier = Modifier.height(40.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
 
         // --- Account Settings ---
         Card(
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_16_dp)),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(stringResource(R.string.account_settings), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.height(8.dp))
+            Column(modifier = Modifier.padding(dimensionResource(R.dimen.dimen_16_dp))) {
+                Text(
+                    stringResource(R.string.account_settings),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_8_dp)))
 
                 SettingRow(Icons.Default.Person, "Edit Profile", onClick = onEdit)
 
@@ -247,16 +296,29 @@ fun ProfileScreen(
                         Icon(
                             imageVector = Icons.Default.CurrencyExchange,
                             contentDescription = null,
-                            tint = Color(0xFF4CAF50),
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp)
                         )
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Text("Currency", color = Color.Black, fontSize = 16.sp)
+                        Spacer(modifier = Modifier.width(dimensionResource(R.dimen.dimen_16_dp)))
+                        Text(
+                            "Currency",
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontSize = 16.sp
+                        )
                     }
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(currency, color = Color.Gray, fontSize = 16.sp)
-                        Icon(Icons.Default.ArrowForwardIos, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(18.dp))
+                        Text(
+                            currency,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 16.sp
+                        )
+                        Icon(
+                            Icons.Default.ArrowForwardIos,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
                 }
 
@@ -264,23 +326,28 @@ fun ProfileScreen(
                     ModalBottomSheet(
                         onDismissRequest = { showCurrencySheet = false },
                         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-                        containerColor = Color.White
+                        containerColor = MaterialTheme.colorScheme.surface
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(16.dp),
+                                .padding(dimensionResource(R.dimen.dimen_16_dp)),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text(stringResource(R.string.select_currency), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+                            Text(
+                                stringResource(R.string.select_currency),
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
                             Spacer(modifier = Modifier.height(8.dp))
-                            Divider()
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
                             currencies.forEach { curr ->
                                 Text(
                                     text = curr,
                                     fontSize = 16.sp,
-                                    color = if (currency == curr) Color(0xFF4CAF50) else Color.Black,
+                                    color = if (currency == curr) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clickable {
@@ -293,12 +360,16 @@ fun ProfileScreen(
                                         }
                                         .padding(vertical = 14.dp)
                                 )
-                                Divider()
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                             }
 
                             Spacer(modifier = Modifier.height(10.dp))
-                            TextButton(onClick = { showCurrencySheet = false }) { Text(
-                                stringResource(R.string.cancel), color = Color.Gray) }
+                            TextButton(onClick = { showCurrencySheet = false }) {
+                                Text(
+                                    stringResource(R.string.cancel),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                             Spacer(modifier = Modifier.height(10.dp))
                         }
                     }
@@ -314,30 +385,41 @@ fun ProfileScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
 
         // --- Preferences ---
         Card(
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_16_dp)),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(stringResource(R.string.preferences), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Column(modifier = Modifier.padding(dimensionResource(R.dimen.dimen_16_dp))) {
+                Text(
+                    stringResource(R.string.preferences),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
                 Spacer(modifier = Modifier.height(8.dp))
 
-                SettingRow(Icons.Default.Notifications,
+                SettingRow(
+                    Icons.Default.Notifications,
                     stringResource(R.string.notifications), onClick = { onNotifications() })
 
                 SettingRow(Icons.Default.DarkMode, "Dark Mode") {
                     Switch(
                         checked = isChecked,
                         onCheckedChange = { checked -> themeVm.setTheme(if (checked) "dark" else "light") },
-                        colors = SwitchDefaults.colors(checkedTrackColor = Color(0xFF4CAF50))
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                            uncheckedThumbColor = MaterialTheme.colorScheme.primary,
+                            uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
+                        )
                     )
                 }
 
-                // 🌍 Language Row
+                // Language Row
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -351,37 +433,68 @@ fun ProfileScreen(
                         }
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Language, contentDescription = null, tint = Color(0xFF4CAF50), modifier = Modifier.size(24.dp))
+                        Icon(
+                            Icons.Default.Language,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
                         Spacer(modifier = Modifier.width(16.dp))
-                        Text("Language", color = Color.Black, fontSize = 16.sp)
+                        Text(
+                            "Language",
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontSize = 16.sp
+                        )
                     }
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(language, color = Color.Gray, fontSize = 15.sp)
-                        Icon(Icons.Default.ArrowForwardIos, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(18.dp))
+                        Text(
+                            language,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 15.sp
+                        )
+                        Icon(
+                            Icons.Default.ArrowForwardIos,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
 
         // --- Logout ---
         Card(
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_16_dp)),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { showLogoutDialog = true }
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(16.dp)) {
-                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, tint = Color(0xFFE53935), modifier = Modifier.size(24.dp))
-                Spacer(modifier = Modifier.width(16.dp))
-                Text(stringResource(R.string.logout), color = Color(0xFFE53935), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(dimensionResource(R.dimen.dimen_16_dp))
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Filled.Logout,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.dimen_16_dp)))
+                Text(
+                    stringResource(R.string.logout),
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
 
         Text(
             text = "App Version v$versionName",
@@ -389,7 +502,6 @@ fun ProfileScreen(
             fontSize = 14.sp,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
-
     }
 }
 
@@ -409,10 +521,20 @@ fun SettingRow(
             .clickable { onClick?.invoke() }
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null,  tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp)
+            )
             Spacer(modifier = Modifier.width(16.dp))
-            Text(text = text,color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp)
+            Text(text = text, color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp)
         }
-        trailing?.invoke() ?: Icon(Icons.Default.ArrowForwardIos, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+        trailing?.invoke() ?: Icon(
+            Icons.Default.ArrowForwardIos,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp)
+        )
     }
 }

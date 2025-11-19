@@ -26,6 +26,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -94,11 +95,10 @@ fun EditProfileScreen(
         topBar = {
             TopAppBar(
                 title = { Text(text = stringResource(R.string.edit_profile),
-                    color = colors.onSurface,
-                    fontSize = 18.sp,
+                    color = colors.onPrimary,
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
+                    textAlign = TextAlign.Left,
                     )
 
                         },
@@ -107,11 +107,13 @@ fun EditProfileScreen(
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = colors.onSurface
-
+                            tint = colors.onPrimary
                         )
                     }
                 },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                ),
                 actions = {
                     IconButton(
                         onClick = {
@@ -128,7 +130,7 @@ fun EditProfileScreen(
                         Icon(
                             Icons.Filled.Save,
                             contentDescription = "Save",
-                            tint = colors.primary
+                            tint = colors.onPrimary
 
                         )
                     }

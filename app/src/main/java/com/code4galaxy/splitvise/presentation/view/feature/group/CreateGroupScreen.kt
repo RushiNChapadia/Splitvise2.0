@@ -50,8 +50,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -61,6 +63,7 @@ import com.code4galaxy.splitvise.data.datamodel.UserDto
 import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
 import com.code4galaxy.splitvise.presentation.view.intent.GroupIntent
+import com.code4galaxy.splitvise.presentation.view.theme.Black
 import com.code4galaxy.splitvise.presentation.view.theme.LightBorder
 import com.code4galaxy.splitvise.presentation.view.theme.LightCard
 import com.code4galaxy.splitvise.presentation.view.theme.PrimaryGreen100
@@ -104,8 +107,10 @@ fun CreateGroupScreen(
                 title = {
                     Text(
                         stringResource(R.string.create_group),
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        textAlign = TextAlign.Left,
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
                 },
                 navigationIcon = {
@@ -113,12 +118,12 @@ fun CreateGroupScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.back),
-                            tint = MaterialTheme.colorScheme.onSurface
+                            tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = MaterialTheme.colorScheme.primary
                 )
             )
         }
@@ -141,7 +146,7 @@ fun CreateGroupScreen(
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(bottom = 8.dp)
+                    modifier = Modifier.padding( top = dimensionResource(id = R.dimen.dimen_10_dp))
                 )
                 OutlinedTextField(
                     value = groupName,
@@ -163,8 +168,8 @@ fun CreateGroupScreen(
                         unfocusedContainerColor = LightCard,
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = LightBorder,
-                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                        focusedTextColor = Black,
+                        unfocusedTextColor = Black
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )

@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import com.code4galaxy.splitvise.R
+import com.code4galaxy.splitvise.presentation.view.components.UserAvatar
 import com.code4galaxy.splitvise.presentation.view.theme.Black
 import com.code4galaxy.splitvise.presentation.view.theme.DarkGray
 import com.code4galaxy.splitvise.presentation.view.theme.Gray
@@ -155,25 +156,6 @@ fun ExpenseOnboardingCard(
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun UserAvatar(imageRes: Int? = null) {
-    Box(
-        modifier = Modifier
-            .size(48.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        imageRes?.let {
-            Image(
-                painter = painterResource(id = it),
-                contentDescription = "User avatar",
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
-            )
         }
     }
 }

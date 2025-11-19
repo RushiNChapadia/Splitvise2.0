@@ -33,20 +33,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.code4galaxy.splitvise.R
+import com.code4galaxy.splitvise.domain.ResultWrapper
+import com.code4galaxy.splitvise.presentation.util.AvatarUtil
 import com.code4galaxy.splitvise.presentation.view.components.CustomPillTab
+import com.code4galaxy.splitvise.presentation.view.components.UserAvatar
 import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.SettleUpScreen
 import com.code4galaxy.splitvise.presentation.view.feature.friend.FriendsScreen
 import com.code4galaxy.splitvise.presentation.view.feature.group.GroupScreenContent
 import com.code4galaxy.splitvise.presentation.view.intent.GroupIntent
 import com.code4galaxy.splitvise.presentation.view.theme.PrimaryGreen100
+import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
 import com.code4galaxy.splitvise.presentation.viewmodel.GroupViewModel
+import com.code4galaxy.splitvise.presentation.viewmodel.UserViewModel
 import com.google.firebase.auth.FirebaseAuth
 
 
@@ -55,6 +62,25 @@ fun SplitBuddyHeader(
     onProfileClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val authViewModel: AuthViewModel = hiltViewModel()
+    val state by authViewModel.state.collectAsStateWithLifecycle()
+
+    val userViewModel: UserViewModel = hiltViewModel()
+    val userState by userViewModel.userState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(state.user?.uid) {
+        state.user?.uid?.let { uid ->
+            userViewModel.loadUser(uid)
+        }
+    }
+
+    val userFromAuth = state.userData
+    val userFromFlow = (userState as? ResultWrapper.Success)?.data
+    val displayUser = userFromAuth ?: userFromFlow
+    val avatarName = displayUser?.profileImage ?: ""
+
+    val context = LocalContext.current
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -72,17 +98,28 @@ fun SplitBuddyHeader(
         Box(
             modifier = Modifier
                 .size(42.dp)
-                .clip(CircleShape)
-                .background(PrimaryGreen100)
                 .clickable(onClick = onProfileClick),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = Icons.Rounded.Person,
-                contentDescription = "Profile",
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(28.dp)
-            )
+            if (avatarName.isNotEmpty()) {
+                val resId = AvatarUtil.getAvatarResId(avatarName, context)
+                UserAvatar(resId, 42)
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(CircleShape)
+                        .background(PrimaryGreen100),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Person,
+                        contentDescription = "Profile",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
+            }
         }
     }
 }
