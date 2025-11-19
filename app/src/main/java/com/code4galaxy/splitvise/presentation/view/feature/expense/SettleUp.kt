@@ -36,7 +36,7 @@ import kotlin.math.abs
 @Composable
 fun SettleUpScreen(
     onNavigateToPayment: (String, Double, String) -> Unit = { _, _, _ -> },
-    settlementViewModel: SettlementViewModel = hiltViewModel()
+    settlementViewModel: SettlementViewModel // Remove default hiltViewModel()
 ) {
     val balances by settlementViewModel.balances.collectAsState()
     val userNames by settlementViewModel.userNames.collectAsState()

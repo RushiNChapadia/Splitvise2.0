@@ -1,7 +1,9 @@
 package com.code4galaxy.splitvise.presentation.view.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -28,6 +30,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.notifications.Notific
 import com.code4galaxy.splitvise.presentation.view.feature.onboarding.OnboardingPagerScreen
 import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportScreen
 import com.code4galaxy.splitvise.presentation.view.feature.terms.TermsAndConditionsScreen
+import com.code4galaxy.splitvise.presentation.viewmodel.SettlementViewModel
 import java.net.URLDecoder
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
@@ -134,31 +137,30 @@ fun SplitBuddyNavHost(
         navigation(route = RootRoute.Main.route, startDestination = MainScreen.Home.route) {
 
             // Home / Groups list
-            composable(MainScreen.Home.route) {
+            composable(MainScreen.Home.route) { backStackEntry ->
+                // Scope ViewModel to Home route so it persists across Payment screen
+                val settlementViewModel: SettlementViewModel = hiltViewModel(backStackEntry)
+
                 HomeScreen(
                     onOpenGroup = { groupId ->
                         navController.navigate(
-                            MainScreen.GroupDetails.createRoute(
-                                groupId
-                            )
+                            MainScreen.GroupDetails.createRoute(groupId)
                         )
                     },
                     onOpenAddGroup = { navController.navigate(MainScreen.CreateGroup.route) },
                     onOpenAddFriend = { navController.navigate(MainScreen.AddFriend.route) },
                     onOpenSettleUp = { friendId ->
                         navController.navigate(
-                            MainScreen.SettleUp.createRoute(
-                                friendId
-                            )
+                            MainScreen.SettleUp.createRoute(friendId)
                         )
                     },
                     onNavigateToPayment = { userId, balance, userName ->
-                        val encodedUserName = URLEncoder.encode(userName, StandardCharsets.UTF_8.toString())
                         navController.navigate(
-                            MainScreen.Payment.createRoute(userId, balance, encodedUserName)
+                            MainScreen.Payment.createRoute(userId, userName, balance.toString())
                         )
                     },
-                    onOpenProfile = { navController.navigate(MainScreen.Profile.route) }
+                    onOpenProfile = { navController.navigate(MainScreen.Profile.route) },
+                    settlementViewModel = settlementViewModel // Pass to HomeScreen
                 )
             }
 
@@ -251,13 +253,20 @@ fun SplitBuddyNavHost(
                 route = MainScreen.SettleUp.route,
                 arguments = listOf(navArgument("friendId") { type = NavType.StringType })
             ) { backStackEntry ->
+                // Get the SAME ViewModel instance from Home route
+                val homeEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(MainScreen.Home.route)
+                }
+                val settlementViewModel: SettlementViewModel = hiltViewModel(homeEntry)
+
                 SettleUpScreen(
                     onNavigateToPayment = { userId, balance, userName ->
                         val encodedUserName = URLEncoder.encode(userName, StandardCharsets.UTF_8.toString())
                         navController.navigate(
-                            MainScreen.Payment.createRoute(userId, balance, encodedUserName)
+                            MainScreen.Payment.createRoute(userId, balance = balance.toString(), userName = encodedUserName)
                         )
-                    }
+                    },
+                    settlementViewModel = settlementViewModel
                 )
             }
 
@@ -266,23 +275,32 @@ fun SplitBuddyNavHost(
                 route = MainScreen.Payment.route,
                 arguments = listOf(
                     navArgument("userId") { type = NavType.StringType },
-                    navArgument("balance") { type = NavType.StringType },
-                    navArgument("userName") { type = NavType.StringType }
+                    navArgument("userName") { type = NavType.StringType },
+                    navArgument("balance") { type = NavType.StringType }
                 )
             ) { backStackEntry ->
+                // Get the SAME ViewModel instance from Home route
+                val homeEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(MainScreen.Home.route)
+                }
+                val settlementViewModel: SettlementViewModel = hiltViewModel(homeEntry)
+
                 val userId = backStackEntry.arguments?.getString("userId") ?: ""
+                val userName = URLDecoder.decode(
+                    backStackEntry.arguments?.getString("userName") ?: "",
+                    StandardCharsets.UTF_8.toString()
+                )
                 val balance = backStackEntry.arguments?.getString("balance")?.toDoubleOrNull() ?: 0.0
-                val encodedUserName = backStackEntry.arguments?.getString("userName") ?: ""
-                val userName = URLDecoder.decode(encodedUserName, StandardCharsets.UTF_8.toString())
 
                 PaymentScreen(
                     userId = userId,
                     userName = userName,
                     balance = balance,
                     onDismiss = { navController.popBackStack() },
-                    onConfirm = { _, _ ->
+                    onConfirm = { amount, note ->
                         navController.popBackStack()
-                    }
+                    },
+                    settlementViewModel = settlementViewModel
                 )
             }
 

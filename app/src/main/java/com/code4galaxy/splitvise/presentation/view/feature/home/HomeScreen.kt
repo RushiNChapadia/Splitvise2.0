@@ -53,6 +53,7 @@ import com.code4galaxy.splitvise.presentation.view.intent.GroupIntent
 import com.code4galaxy.splitvise.presentation.view.theme.PrimaryGreen100
 import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
 import com.code4galaxy.splitvise.presentation.viewmodel.GroupViewModel
+import com.code4galaxy.splitvise.presentation.viewmodel.SettlementViewModel
 import com.code4galaxy.splitvise.presentation.viewmodel.UserViewModel
 import com.google.firebase.auth.FirebaseAuth
 
@@ -167,7 +168,8 @@ fun HomeScreen(
     onNavigateToPayment: (String, Double, String) -> Unit,
     onOpenProfile: () -> Unit,
     modifier: Modifier = Modifier,
-    groupViewModel: GroupViewModel = hiltViewModel()
+    groupViewModel: GroupViewModel = hiltViewModel(),
+    settlementViewModel: SettlementViewModel
 ) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val groupState by groupViewModel.state.collectAsState()
@@ -216,7 +218,8 @@ fun HomeScreen(
                 )
 
                 3 -> SettleUpScreen(
-                    onNavigateToPayment = onNavigateToPayment
+                    onNavigateToPayment = onNavigateToPayment,
+                    settlementViewModel = settlementViewModel
                 )
             }
         }

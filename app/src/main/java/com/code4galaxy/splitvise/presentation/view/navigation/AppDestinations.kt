@@ -44,10 +44,10 @@ sealed class MainScreen(val route: String) {
         fun createRoute(friendId: String) = "settle_up/$friendId"
     }
 
-    // Payment screen route
-    object Payment : MainScreen("payment/{userId}/{balance}/{userName}") {
-        fun createRoute(userId: String, balance: Double, userName: String) =
-            "payment/$userId/$balance/$userName"
+    // Add Payment screen
+    object Payment : MainScreen("payment/{userId}/{userName}/{balance}") {
+        fun createRoute(userId: String, userName: String, balance: String) =
+            "payment/$userId/$userName/$balance"
     }
 
     object About : MainScreen("about")
