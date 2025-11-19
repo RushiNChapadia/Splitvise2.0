@@ -1,7 +1,9 @@
 package com.code4galaxy.splitvise.presentation.view.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -14,6 +16,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.activity.ActivityScre
 import com.code4galaxy.splitvise.presentation.view.feature.auth.ForgotPasswordScreen
 import com.code4galaxy.splitvise.presentation.view.feature.editprofile.EditProfileScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.AddExpenseScreen
+import com.code4galaxy.splitvise.presentation.view.feature.expense.PaymentScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.SettleUpScreen
 import com.code4galaxy.splitvise.presentation.view.feature.friend.AddFriendScreen
 import com.code4galaxy.splitvise.presentation.view.feature.group.CreateGroupScreen
@@ -27,6 +30,10 @@ import com.code4galaxy.splitvise.presentation.view.feature.notifications.Notific
 import com.code4galaxy.splitvise.presentation.view.feature.onboarding.OnboardingPagerScreen
 import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportScreen
 import com.code4galaxy.splitvise.presentation.view.feature.terms.TermsAndConditionsScreen
+import com.code4galaxy.splitvise.presentation.viewmodel.SettlementViewModel
+import java.net.URLDecoder
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 
 
 @Composable
@@ -109,7 +116,6 @@ fun SplitBuddyNavHost(
                             popUpTo(RootRoute.Auth.route) { inclusive = true }
                         }
                     },
-                    //onLoginClick = { navController.navigate(AuthScreen.Login.route) }
                     onLoginClick = { navController.popBackStack() },
                     onTermsClick = { navController.navigate(RootRoute.Terms.route) }
                 )
@@ -131,27 +137,30 @@ fun SplitBuddyNavHost(
         navigation(route = RootRoute.Main.route, startDestination = MainScreen.Home.route) {
 
             // Home / Groups list
-            composable(MainScreen.Home.route) {
+            composable(MainScreen.Home.route) { backStackEntry ->
+                // Scope ViewModel to Home route so it persists across Payment screen
+                val settlementViewModel: SettlementViewModel = hiltViewModel(backStackEntry)
+
                 HomeScreen(
                     onOpenGroup = { groupId ->
                         navController.navigate(
-                            MainScreen.GroupDetails.createRoute(
-                                groupId
-                            )
+                            MainScreen.GroupDetails.createRoute(groupId)
                         )
                     },
                     onOpenAddGroup = { navController.navigate(MainScreen.CreateGroup.route) },
-                    onOpenFriends = { },
                     onOpenAddFriend = { navController.navigate(MainScreen.AddFriend.route) },
                     onOpenSettleUp = { friendId ->
                         navController.navigate(
-                            MainScreen.SettleUp.createRoute(
-                                friendId
-                            )
+                            MainScreen.SettleUp.createRoute(friendId)
                         )
                     },
-                    onOpenActivity = { navController.navigate(MainScreen.Activity.route) },
-                    onOpenProfile = { navController.navigate(MainScreen.Profile.route) }
+                    onNavigateToPayment = { userId, balance, userName ->
+                        navController.navigate(
+                            MainScreen.Payment.createRoute(userId, userName, balance.toString())
+                        )
+                    },
+                    onOpenProfile = { navController.navigate(MainScreen.Profile.route) },
+                    settlementViewModel = settlementViewModel // Pass to HomeScreen
                 )
             }
 
@@ -198,40 +207,7 @@ fun SplitBuddyNavHost(
                     onBack = { navController.popBackStack() }
                 )
             }
-            // Profile / Settings
-//            composable(MainScreen.Profile.route) {
-//                ProfileScreen(
-//                    onEdit = { /* navigate to edit if implemented */ },
-//                    onLogout = {
-//                        // Navigate back to auth and clear backstack
-//                        navController.navigate(RootRoute.Auth.route) {
-//                            popUpTo(RootRoute.Main.route) { inclusive = true }
-//                        }
-//                    },
-//                    onBack = {
-//                        val popped = navController.popBackStack()
-//                        if (!popped) {
-//                            // Fallback: land on Home even if Profile was opened directly
-//                            navController.navigate(MainScreen.Home.route) {
-//                                // Clear anything above Main graph start if needed
-//                                popUpTo(RootRoute.Main.route) {
-//                                    inclusive = false
-//                                    saveState = true
-//                                }
-//                                // Make Home singleTop and restore state if it was in the back stack
-//                                launchSingleTop = true
-//                                restoreState = true
-//                            }
-//                        }
-//                    },
-//                    onOpenHelpSupport = {   // navigation callback
-//                        navController.navigate(MainScreen.HelpSupport.route)
-//                    }
-//
-//                )
-//            }
 
-            // About / Help
             composable(MainScreen.About.route) {
                 AboutScreen()
             }
@@ -240,9 +216,10 @@ fun SplitBuddyNavHost(
                 HelpSupportScreen(onBackClick = { navController.popBackStack() })
             }
 
-            composable (route = MainScreen.Notifications.route){
-                NotificationScreen(onBackClick = {navController.popBackStack()})
+            composable(route = MainScreen.Notifications.route) {
+                NotificationScreen(onBackClick = { navController.popBackStack() })
             }
+
             // Group details and inner group flows
             composable(
                 route = MainScreen.GroupDetails.route,
@@ -271,12 +248,60 @@ fun SplitBuddyNavHost(
                 AddExpenseScreen(groupId = groupId, onSaved = { navController.popBackStack() })
             }
 
-            // Settle Up
+            // Settle Up - List view
             composable(
                 route = MainScreen.SettleUp.route,
                 arguments = listOf(navArgument("friendId") { type = NavType.StringType })
             ) { backStackEntry ->
-                SettleUpScreen(onSettled = { navController.popBackStack() })
+                // Get the SAME ViewModel instance from Home route
+                val homeEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(MainScreen.Home.route)
+                }
+                val settlementViewModel: SettlementViewModel = hiltViewModel(homeEntry)
+
+                SettleUpScreen(
+                    onNavigateToPayment = { userId, balance, userName ->
+                        val encodedUserName = URLEncoder.encode(userName, StandardCharsets.UTF_8.toString())
+                        navController.navigate(
+                            MainScreen.Payment.createRoute(userId, balance = balance.toString(), userName = encodedUserName)
+                        )
+                    },
+                    settlementViewModel = settlementViewModel
+                )
+            }
+
+            // Payment Screen - Full screen for recording payment
+            composable(
+                route = MainScreen.Payment.route,
+                arguments = listOf(
+                    navArgument("userId") { type = NavType.StringType },
+                    navArgument("userName") { type = NavType.StringType },
+                    navArgument("balance") { type = NavType.StringType }
+                )
+            ) { backStackEntry ->
+                // Get the SAME ViewModel instance from Home route
+                val homeEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(MainScreen.Home.route)
+                }
+                val settlementViewModel: SettlementViewModel = hiltViewModel(homeEntry)
+
+                val userId = backStackEntry.arguments?.getString("userId") ?: ""
+                val userName = URLDecoder.decode(
+                    backStackEntry.arguments?.getString("userName") ?: "",
+                    StandardCharsets.UTF_8.toString()
+                )
+                val balance = backStackEntry.arguments?.getString("balance")?.toDoubleOrNull() ?: 0.0
+
+                PaymentScreen(
+                    userId = userId,
+                    userName = userName,
+                    balance = balance,
+                    onDismiss = { navController.popBackStack() },
+                    onConfirm = { amount, note ->
+                        navController.popBackStack()
+                    },
+                    settlementViewModel = settlementViewModel
+                )
             }
 
             composable(MainScreen.CreateGroup.route) {
@@ -316,7 +341,6 @@ fun SplitBuddyNavHost(
                         navController.navigate(MainScreen.Notifications.route)
                     },
                     onNavigateToLanguage = { navController.navigate(MainScreen.Language.route) }
-
                 )
             }
         }

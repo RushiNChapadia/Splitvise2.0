@@ -53,9 +53,9 @@ import com.code4galaxy.splitvise.presentation.view.intent.GroupIntent
 import com.code4galaxy.splitvise.presentation.view.theme.PrimaryGreen100
 import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
 import com.code4galaxy.splitvise.presentation.viewmodel.GroupViewModel
+import com.code4galaxy.splitvise.presentation.viewmodel.SettlementViewModel
 import com.code4galaxy.splitvise.presentation.viewmodel.UserViewModel
 import com.google.firebase.auth.FirebaseAuth
-
 
 @Composable
 fun SplitBuddyHeader(
@@ -163,13 +163,13 @@ fun CustomTabRow(
 fun HomeScreen(
     onOpenGroup: (String) -> Unit,
     onOpenAddGroup: () -> Unit,
-    onOpenFriends: () -> Unit,
     onOpenAddFriend: () -> Unit,
     onOpenSettleUp: (String) -> Unit,
-    onOpenActivity: () -> Unit,
+    onNavigateToPayment: (String, Double, String) -> Unit,
     onOpenProfile: () -> Unit,
     modifier: Modifier = Modifier,
-    groupViewModel: GroupViewModel = hiltViewModel()
+    groupViewModel: GroupViewModel = hiltViewModel(),
+    settlementViewModel: SettlementViewModel
 ) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val groupState by groupViewModel.state.collectAsState()
@@ -218,7 +218,8 @@ fun HomeScreen(
                 )
 
                 3 -> SettleUpScreen(
-                    onSettled = { },
+                    onNavigateToPayment = onNavigateToPayment,
+                    settlementViewModel = settlementViewModel
                 )
             }
         }
