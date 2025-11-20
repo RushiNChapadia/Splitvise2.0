@@ -555,6 +555,7 @@
 
 package com.code4galaxy.splitvise.presentation.view.feature.profile
 
+import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -622,6 +623,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.code4galaxy.splitvise.R
@@ -629,6 +631,7 @@ import com.code4galaxy.splitvise.data.local.PreferencesHelper
 import com.code4galaxy.splitvise.di.UserPrefsEntryPoint
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.presentation.util.AvatarUtil
+import com.code4galaxy.splitvise.presentation.util.BiometricHelper
 import com.code4galaxy.splitvise.presentation.view.components.UserAvatar
 import com.code4galaxy.splitvise.presentation.view.intent.AuthEvent
 import com.code4galaxy.splitvise.presentation.view.state.AuthResult
@@ -637,7 +640,7 @@ import com.code4galaxy.splitvise.presentation.viewmodel.ThemeViewModel
 import com.code4galaxy.splitvise.presentation.viewmodel.UserViewModel
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch
-
+import android.widget.Toast
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -679,6 +682,14 @@ fun ProfileScreen(
             UserPrefsEntryPoint::class.java
         ).userPreferencesManager()
     }
+
+    val biometricHelper = remember {
+        BiometricHelper(
+            context = context,
+            activity = context as FragmentActivity
+        )
+    }
+
     val coroutineScope = rememberCoroutineScope()
     val currency by userPreferencesManager.getCurrency().collectAsState(initial = "USD")
 
@@ -998,7 +1009,23 @@ fun ProfileScreen(
 
                                 // Enable now
                                 Button(
-                                    onClick = { showSecuritySheet = false },
+//                                    onClick = { if (biometricHelper.canAuthenticate()) {
+//                                        biometricHelper.authenticate(
+//                                            onSuccess = {
+//                                                coroutineScope.launch {
+//                                                    userPreferencesManager.setBiometricEnabled(true)
+//                                                }
+//                                                showSecuritySheet = false
+//                                                Toast.makeText(context, "Fingerprint enabled", Toast.LENGTH_SHORT).show()
+//                                            },
+//                                            onError = {
+//                                                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+//                                            }
+//                                        )
+//                                    } else {
+//                                        Toast.makeText(context, "Fingerprint not supported", Toast.LENGTH_SHORT).show()
+//                                    } },
+                                    onClick ={ showSecuritySheet = false},
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.primary,
                                         contentColor = MaterialTheme.colorScheme.onPrimary
@@ -1013,7 +1040,7 @@ fun ProfileScreen(
 
                                 Spacer(Modifier.height(16.dp))
 
-                                // Maybe Later
+
                                 TextButton(onClick = { showSecuritySheet = false }) {
                                     Text(
                                         "Maybe Later",
