@@ -43,7 +43,7 @@ fun SplashScreen(
 
     LaunchedEffect(isUserLoggedIn) {
         if (isUserLoggedIn != null) {
-            delay(1500)
+            delay(1000)
             if (isOnboardingCompleted == false) {
                 onNavigateToOnboarding()
             } else {

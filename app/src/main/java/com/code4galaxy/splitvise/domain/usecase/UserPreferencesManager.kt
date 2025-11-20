@@ -80,6 +80,7 @@ class UserPreferencesManager @Inject constructor(
         }
     }
 
+    //TODO: need to connect the UI with logic
     fun isBiometricEnabled(): Flow<Boolean> =
         dataStore.data.map { prefs ->
             prefs[KEY_BIOMETRIC_ENABLED] ?: false

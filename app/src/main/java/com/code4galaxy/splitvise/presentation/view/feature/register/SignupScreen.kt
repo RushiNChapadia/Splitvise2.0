@@ -30,6 +30,19 @@ import com.code4galaxy.splitvise.presentation.view.state.AuthResult
 import com.code4galaxy.splitvise.presentation.viewmodel.AuthViewModel
 import com.code4galaxy.splitvise.R
 
+/**
+ * A Composable function that displays the user registration screen.
+ *
+ * This screen includes input fields for the user's full name, email address, password, and
+ * a confirmation of the password. It handles user input, validates that the passwords match
+ * and fields are not empty, and communicates with the [AuthViewModel] to perform the
+ * registration process. It also displays loading indicators and error/success messages
+ * based on the state of the authentication result.
+
+ * @param onSignupComplete lambda that is invoked when the user successfully signs up.
+ * @param onLoginClick lambda that is invoked when the user clicks on the "Login" text.
+ * @param onTermsClick lambda that is invoked when the user clicks on the "Terms of Service" text.
+ */
 @SuppressLint("LocalContextResourcesRead")
 @Composable
 fun SignupScreen(
