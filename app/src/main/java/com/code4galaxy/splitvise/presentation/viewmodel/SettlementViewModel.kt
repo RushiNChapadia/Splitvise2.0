@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.math.abs
 
 
 private val TAG = SettlementViewModel::class.simpleName
@@ -24,7 +25,7 @@ class SettlementViewModel @Inject constructor(
     private val getUserBalancesUseCase: GetUserBalancesUseCase,
     private val userRepository: UserRepository
 ) : ViewModel() {
-    
+
     init {
         Log.d(TAG, "Creation: SMH")
     }
@@ -93,6 +94,7 @@ class SettlementViewModel @Inject constructor(
         _userNames.value = names
     }
 
+    @Deprecated("Use settleAmountByGroups instead")
     fun settleAmount(otherUserId: String, amount: Double, note: String) {
         viewModelScope.launch {
             val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: return@launch
@@ -112,6 +114,7 @@ class SettlementViewModel @Inject constructor(
                 toUserId = toUser,
                 amount = amount,
                 note = note,
+                groupId = null, // This causes the "unknown" group issue
                 type = "partial",
                 status = "completed",
                 createdAt = System.currentTimeMillis()
@@ -126,6 +129,119 @@ class SettlementViewModel @Inject constructor(
                 }
                 else -> Unit
             }
+        }
+    }
+
+    /**
+     * Settle debts by specific groups
+     * Creates a settlement for each selected group with the appropriate amount
+     * Settles offset groups when selected amount exceeds offset amount
+     */
+    fun settleAmountByGroups(
+        userId: String,
+        selectedGroupIds: List<String>,
+        userBalanceDetail: UserBalanceDetail,
+        note: String
+    ) {
+        viewModelScope.launch {
+            val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: return@launch
+
+            // Settle the selected groups
+            selectedGroupIds.forEach { groupId ->
+                val breakdown = userBalanceDetail.breakdowns.find { it.groupId == groupId }
+                if (breakdown != null) {
+                    val amount = abs(breakdown.amount)
+
+                    val (fromUser, toUser) = if (breakdown.amount < 0) {
+                        currentUserId to userId
+                    } else {
+                        userId to currentUserId
+                    }
+
+                    val settlement = Settlement(
+                        fromUserId = fromUser,
+                        toUserId = toUser,
+                        amount = amount,
+                        note = note,
+                        groupId = groupId,
+                        type = "partial",
+                        status = "completed",
+                        createdAt = System.currentTimeMillis()
+                    )
+
+                    when (addSettlementUseCase(settlement)) {
+                        is ResultWrapper.Success -> {
+                            Log.d(TAG, "Settlement: from=$fromUser to=$toUser amount=$amount groupId=$groupId")
+                        }
+                        is ResultWrapper.Error -> {
+                            Log.e(TAG, "Settlement for group $groupId failed")
+                        }
+                        else -> Unit
+                    }
+                }
+            }
+
+            // Calculate selected amount and offset
+            val allBreakdowns = userBalanceDetail.breakdowns
+            val selectedBreakdownsSign = selectedGroupIds.mapNotNull { id ->
+                allBreakdowns.find { it.groupId == id }?.amount
+            }.firstOrNull()
+
+            if (selectedBreakdownsSign != null) {
+                // Calculate selected total
+                val selectedTotal = selectedGroupIds.mapNotNull { id ->
+                    allBreakdowns.find { it.groupId == id }?.amount
+                }.sumOf { abs(it) }
+
+                // Find offset groups (opposite sign)
+                val offsetGroups = if (selectedBreakdownsSign < 0) {
+                    allBreakdowns.filter { it.amount > 0 }
+                } else {
+                    allBreakdowns.filter { it.amount < 0 }
+                }
+
+                val offsetTotal = offsetGroups.sumOf { abs(it.amount) }
+
+                // Settle offsets if selected >= offset
+                if (selectedTotal >= offsetTotal && offsetTotal > 0) {
+                    Log.d(TAG, "Selected ($selectedTotal) >= Offset ($offsetTotal) - settling offsets")
+
+                    offsetGroups.forEach { breakdown ->
+                        val amount = abs(breakdown.amount)
+
+                        val (fromUser, toUser) = if (breakdown.amount < 0) {
+                            currentUserId to userId
+                        } else {
+                            userId to currentUserId
+                        }
+
+                        val settlement = Settlement(
+                            fromUserId = fromUser,
+                            toUserId = toUser,
+                            amount = amount,
+                            note = "Auto-offset: $note",
+                            groupId = breakdown.groupId,
+                            type = "partial",
+                            status = "completed",
+                            createdAt = System.currentTimeMillis()
+                        )
+
+                        when (addSettlementUseCase(settlement)) {
+                            is ResultWrapper.Success -> {
+                                Log.d(TAG, "Offset settlement: from=$fromUser to=$toUser amount=$amount groupId=${breakdown.groupId}")
+                            }
+                            is ResultWrapper.Error -> {
+                                Log.e(TAG, "Offset settlement for group ${breakdown.groupId} failed")
+                            }
+                            else -> Unit
+                        }
+                    }
+                } else {
+                    Log.d(TAG, "Selected ($selectedTotal) < Offset ($offsetTotal) - NOT settling offsets")
+                }
+            }
+
+            loadUserBalances()
         }
     }
 }
