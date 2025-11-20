@@ -1,7 +1,7 @@
 package com.code4galaxy.splitvise.domain.usecase.groupdetails
 
 
-import com.code4galaxy.splitvise.domain.Expense
+import com.code4galaxy.splitvise.domain.model.Expense
 import com.code4galaxy.splitvise.presentation.viewmodel.MemberBalanceUiModel
 import java.text.SimpleDateFormat
 import java.util.*
