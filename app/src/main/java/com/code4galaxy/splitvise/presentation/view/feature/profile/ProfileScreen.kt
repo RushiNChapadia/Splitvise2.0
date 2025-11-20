@@ -683,12 +683,7 @@ fun ProfileScreen(
         ).userPreferencesManager()
     }
 
-    val biometricHelper = remember {
-        BiometricHelper(
-            context = context,
-            activity = context as FragmentActivity
-        )
-    }
+
 
     val coroutineScope = rememberCoroutineScope()
     val currency by userPreferencesManager.getCurrency().collectAsState(initial = "USD")
@@ -1009,22 +1004,6 @@ fun ProfileScreen(
 
                                 // Enable now
                                 Button(
-//                                    onClick = { if (biometricHelper.canAuthenticate()) {
-//                                        biometricHelper.authenticate(
-//                                            onSuccess = {
-//                                                coroutineScope.launch {
-//                                                    userPreferencesManager.setBiometricEnabled(true)
-//                                                }
-//                                                showSecuritySheet = false
-//                                                Toast.makeText(context, "Fingerprint enabled", Toast.LENGTH_SHORT).show()
-//                                            },
-//                                            onError = {
-//                                                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
-//                                            }
-//                                        )
-//                                    } else {
-//                                        Toast.makeText(context, "Fingerprint not supported", Toast.LENGTH_SHORT).show()
-//                                    } },
                                     onClick ={ showSecuritySheet = false},
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.primary,
