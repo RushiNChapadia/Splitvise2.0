@@ -1,6 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.state
 
-import com.code4galaxy.splitvise.domain.Expense
+import com.code4galaxy.splitvise.domain.model.Expense
 
 data class GroupDetailsUiState(
     val isLoading: Boolean = true,

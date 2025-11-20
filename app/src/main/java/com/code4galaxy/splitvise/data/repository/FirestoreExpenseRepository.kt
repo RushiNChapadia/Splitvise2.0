@@ -2,11 +2,10 @@ package com.code4galaxy.splitvise.data.repository
 
 import com.code4galaxy.splitvise.data.datamodel.Activities
 import com.code4galaxy.splitvise.data.datamodel.ExpenseDto
-import com.code4galaxy.splitvise.data.datamodel.ParticipantShareDto
 import com.code4galaxy.splitvise.data.mapper.toDomain
 import com.code4galaxy.splitvise.data.mapper.toDto
-import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.domain.ResultWrapper
+import com.code4galaxy.splitvise.domain.model.Expense
 import com.code4galaxy.splitvise.domain.repository.ExpenseRepository
 import com.code4galaxy.splitvise.domain.usecase.UserPreferencesManager
 import com.google.firebase.firestore.FirebaseFirestore
@@ -25,15 +24,20 @@ class FirestoreExpenseRepository @Inject constructor(
     private val userPrefs: UserPreferencesManager
 ) : ExpenseRepository {
 
+    // ----- Helpers -----
+
     private fun expensesCollection(groupId: String) =
-        firestore.collection("groups").document(groupId).collection("expenses")
+        firestore.collection("groups")
+            .document(groupId)
+            .collection("expenses")
+
+    // ----- Observe expenses for a group -----
 
     override fun observeExpenses(groupId: String): Flow<ResultWrapper<List<Expense>>> =
         callbackFlow {
             trySend(ResultWrapper.Loading)
 
             val registration: ListenerRegistration = expensesCollection(groupId)
-                // Fetch most recent first
                 .orderBy("date", Query.Direction.DESCENDING)
                 .addSnapshotListener { snapshot, error ->
                     if (error != null) {
@@ -42,7 +46,7 @@ class FirestoreExpenseRepository @Inject constructor(
                     }
 
                     if (snapshot != null) {
-                        val list = snapshot.documents.mapNotNull { doc ->
+                        val list: List<Expense> = snapshot.documents.mapNotNull { doc ->
                             try {
                                 val dto = doc.toObject(ExpenseDto::class.java)
                                 dto?.expenseId = doc.id
@@ -60,31 +64,34 @@ class FirestoreExpenseRepository @Inject constructor(
             awaitClose { registration.remove() }
         }
 
-    override suspend fun addExpense(groupId: String, expense: Expense): ResultWrapper<Unit> {
+    // ----- Add expense -----
+
+    override suspend fun addExpense(
+        groupId: String,
+        expense: Expense
+    ): ResultWrapper<Unit> {
         return try {
+            // Convert domain -> DTO (shares already computed in ViewModel)
             val dto = expense.toDto()
             val docRef = expensesCollection(groupId).document()
-            dto.expenseId = docRef.id
-            if (dto.date == null) dto.date = System.currentTimeMillis()
-            // ensure shares list built from UID-based splitAmong
-            dto.shares = expense.splitAmong.map { userId ->
-                ParticipantShareDto(
-                    userId = userId,
-                    amountOwed = expense.amount / expense.splitAmong.size,
-                    status = if (userId == expense.paidBy) "SETTLED" else "PENDING"
-                )
 
+            dto.expenseId = docRef.id
+            if (dto.date == null) {
+                dto.date = System.currentTimeMillis()
             }
-//            activityRepository.addActivity(userId = )
+
+            // Just store the DTO with its shares
             docRef.set(dto).await()
 
-            val docSnapshot = firestore.collection("groups")
+            // Get group name for activity log
+            val groupSnapshot = firestore.collection("groups")
                 .document(groupId)
                 .get()
                 .await()
 
-            val groupName = docSnapshot.getString("groupName")
-            // Add activity after expense creation
+            val groupName = groupSnapshot.getString("groupName")
+
+            // Fire and forget activity
             addActivityForExpense(groupName, dto)
 
             ResultWrapper.Success(Unit)
@@ -93,40 +100,42 @@ class FirestoreExpenseRepository @Inject constructor(
         }
     }
 
-    suspend fun addActivityForExpense(
+    // ----- Activity logging -----
+
+    private suspend fun addActivityForExpense(
         groupName: String?,
         expenseDto: ExpenseDto
     ) {
-        ResultWrapper.Loading
-        userPrefs.getCurrency().first() {
-            try {
-// Get both currency and userId from userPrefs
-                val currency = userPrefs.getCurrency().first()
-                val currentUserId = userPrefs.getUserId().first() ?: "NONE"
+        try {
+            val currency = userPrefs.getCurrency().first()
+            val currentUserId = userPrefs.getUserId().first() ?: "NONE"
 
-                val activity = Activities(
-                    type = "ADD_EXPENSE",
-                    message = "You added expense in '${expenseDto.title}' of $currency ${expenseDto.amount}",
-                    userId = currentUserId,
-                    groupId = groupName?: "",
-                    createdAt = System.currentTimeMillis()
-                )
+            val activity = Activities(
+                type = "ADD_EXPENSE",
+                message = "You added expense '${expenseDto.title}' of $currency ${expenseDto.amount}",
+                userId = currentUserId,
+                groupId = groupName ?: "",
+                createdAt = System.currentTimeMillis()
+            )
 
-                activityRepo.addActivity(currentUserId, activity)
-                return@first true
-            } catch (e: Exception) {
-                ResultWrapper.Error(e)
-                return@first true
-            }
+            activityRepo.addActivity(currentUserId, activity)
+        } catch (_: Exception) {
+            // Swallow – activity failures shouldn't break addExpense
         }
     }
+
+    // ----- (Optional) member balances – currently unused -----
 
     private suspend fun updateMemberBalances(groupId: String, expense: Expense) {
         val groupRef = firestore.collection("groups").document(groupId)
         val membersCollection = groupRef.collection("members")
 
         val payer = expense.paidBy
-        val amountPerPerson = expense.amount / expense.splitAmong.size
+        val amountPerPerson = if (expense.splitAmong.isNotEmpty()) {
+            expense.amount / expense.splitAmong.size
+        } else {
+            0.0
+        }
 
         expense.splitAmong.forEach { memberName ->
             val memberQuery = membersCollection
@@ -139,9 +148,10 @@ class FirestoreExpenseRepository @Inject constructor(
                 val currentOwe = doc.getDouble("friends.totalOwe") ?: 0.0
                 val currentOwed = doc.getDouble("friends.totalOwed") ?: 0.0
 
-                val (newOwe, newOwed) = when {
-                    memberName != payer -> (currentOwe + amountPerPerson) to currentOwed
-                    else -> currentOwe to (currentOwed + (amountPerPerson * (expense.splitAmong.size - 1)))
+                val (newOwe, newOwed) = if (memberName != payer) {
+                    (currentOwe + amountPerPerson) to currentOwed
+                } else {
+                    currentOwe to (currentOwed + amountPerPerson * (expense.splitAmong.size - 1))
                 }
 
                 doc.reference.update(
@@ -154,8 +164,12 @@ class FirestoreExpenseRepository @Inject constructor(
         }
     }
 
+    // ----- Delete expense -----
 
-    override suspend fun deleteExpense(groupId: String, expenseId: String): ResultWrapper<Unit> {
+    override suspend fun deleteExpense(
+        groupId: String,
+        expenseId: String
+    ): ResultWrapper<Unit> {
         return try {
             expensesCollection(groupId).document(expenseId).delete().await()
             ResultWrapper.Success(Unit)
@@ -164,17 +178,31 @@ class FirestoreExpenseRepository @Inject constructor(
         }
     }
 
+    // ----- Simple list of expenses for a group (no ResultWrapper) -----
 
     override fun getExpensesByGroup(groupId: String): Flow<List<Expense>> = callbackFlow {
         val listener = firestore.collection("groups")
             .document(groupId)
             .collection("expenses")
             .addSnapshotListener { snapshot, _ ->
-                val expenses = snapshot?.documents?.mapNotNull { it.toObject(Expense::class.java) } ?: emptyList()
+                val expenses: List<Expense> =
+                    snapshot?.documents?.mapNotNull { doc ->
+                        try {
+                            val dto = doc.toObject(ExpenseDto::class.java)
+                            dto?.expenseId = doc.id
+                            dto?.toDomain()
+                        } catch (e: Exception) {
+                            null
+                        }
+                    } ?: emptyList()
+
                 trySend(expenses)
             }
+
         awaitClose { listener.remove() }
     }
+
+    // ----- All expenses for a user across groups -----
 
     override suspend fun getAllUserExpenses(userId: String): ResultWrapper<List<Expense>> {
         return try {
@@ -186,7 +214,7 @@ class FirestoreExpenseRepository @Inject constructor(
 
             val allExpenses = mutableListOf<Expense>()
 
-            // For each group, get all expenses
+            // For each group, fetch its expenses, map DTO -> domain
             groupsSnapshot.documents.forEach { groupDoc ->
                 val groupId = groupDoc.id
                 val expensesSnapshot = expensesCollection(groupId).get().await()

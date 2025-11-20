@@ -1,9 +1,9 @@
 package com.code4galaxy.splitvise.domain.usecase.expense
 
 import android.util.Log
-import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.model.BalanceBreakdown
+import com.code4galaxy.splitvise.domain.model.Expense
 import com.code4galaxy.splitvise.domain.model.Settlement
 import com.code4galaxy.splitvise.domain.model.UserBalanceDetail
 import com.code4galaxy.splitvise.domain.repository.ExpenseRepository
@@ -86,13 +86,15 @@ class GetUserBalancesUseCase @Inject constructor(
             val payer = expense.paidBy.trim()
             expense.shares.forEach { share ->
                 val userId = share.userId.trim()
-                val amount = share.amountOwed
+                val amount = share.amountOwed ?: 0.0   // <-- change here
 
                 if (payer == currentUserId && userId != currentUserId) {
                     balances[userId] = (balances[userId] ?: 0.0) + amount
+                    Log.d("SettlementCalc", "They owe me: $userId owes $amount")
                 }
                 if (userId == currentUserId && payer != currentUserId) {
                     balances[payer] = (balances[payer] ?: 0.0) - amount
+                    Log.d("SettlementCalc", "I owe them: I owe $payer $amount")
                 }
             }
         }
@@ -103,15 +105,20 @@ class GetUserBalancesUseCase @Inject constructor(
             val to = settlement.toUserId
             val amt = settlement.amount
 
+            Log.d("SettlementCalc", "Settlement: from=$from to=$to amount=$amt")
+
             when {
                 from == currentUserId && to != currentUserId -> {
+                    Log.d("SettlementCalc", "I paid $to: $amt")
                     balances[to] = (balances[to] ?: 0.0) + amt
                 }
                 to == currentUserId && from != currentUserId -> {
+                    Log.d("SettlementCalc", "They paid me $from: $amt")
                     balances[from] = (balances[from] ?: 0.0) - amt
                 }
             }
         }
+        Log.d("SettlementCalc", "After settlements: $balances")
         return balances.filter { abs(it.value) >= 0.01 }
     }
 
@@ -131,7 +138,7 @@ class GetUserBalancesUseCase @Inject constructor(
 
             expense.shares.forEach { share ->
                 val userId = share.userId.trim()
-                val amount = share.amountOwed
+                val amount = share.amountOwed ?: 0.0
 
                 if (payer == currentUserId && userId != currentUserId) {
                     // They owe you in this group
