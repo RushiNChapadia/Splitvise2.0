@@ -225,4 +225,9 @@
     <string name="select_avatar">Seleccionar avatar</string>
     <string name="show_password">Mostrar contraseña</string>
     <string name="hide_password">Ocultar contraseña</string>
+    <string name="select_groups_to_settle">Selecciona los grupos que quieres liquidar</string>
+    <string name="settle_all_groups">Liquidar todos los grupos</string>
+    <string name="total_settlement">Liquidación total</string>
+    <string name="pay_user_amount">Pagar a %1$s %2$s</string>
+    <string name="record_payment_from_user">Registrar %2$s de %1$s</string>
 </resources>

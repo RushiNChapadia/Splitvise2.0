@@ -1,9 +1,11 @@
 package com.code4galaxy.splitvise.presentation.view.feature.expense
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,11 +24,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.presentation.view.theme.OweRed
 import com.code4galaxy.splitvise.presentation.view.theme.OwedGreen
@@ -36,7 +39,7 @@ import kotlin.math.abs
 @Composable
 fun SettleUpScreen(
     onNavigateToPayment: (String, Double, String) -> Unit = { _, _, _ -> },
-    settlementViewModel: SettlementViewModel // Remove default hiltViewModel()
+    settlementViewModel: SettlementViewModel
 ) {
     val balances by settlementViewModel.balances.collectAsState()
     val userNames by settlementViewModel.userNames.collectAsState()
@@ -70,15 +73,17 @@ fun SettleUpScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
+                        Image(
+                            painter = painterResource(R.drawable.settled_up),
+                            contentDescription = stringResource(R.string.all_settled_up)
+                        )
+                        Spacer(
+                            modifier = Modifier.padding(dimensionResource(R.dimen.dimen_16_dp))
+                        )
                         Text(
                             text = stringResource(R.string.all_settled_up),
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "🎉",
-                            fontSize = 48.sp,
-                            modifier = Modifier.padding(top = 16.dp)
                         )
                     }
                 }
