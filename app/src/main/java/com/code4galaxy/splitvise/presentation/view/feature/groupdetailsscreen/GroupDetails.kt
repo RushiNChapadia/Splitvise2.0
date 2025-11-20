@@ -57,7 +57,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import android.app.Activity
-import android.util.Log
 import com.code4galaxy.splitvise.domain.model.Expense
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,9 +95,7 @@ fun GroupDetailsScreen(
             insetsController.isAppearanceLightStatusBars = previousAppearance
         }
     }
-//    LaunchedEffect(expense.id) {
-//        Log.d("SharesDebug", "Expense ${expense.title} shares = ${expense.shares}")
-//    }
+
 
 
     Scaffold(
