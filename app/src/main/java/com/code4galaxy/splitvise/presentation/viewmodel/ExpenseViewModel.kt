@@ -225,12 +225,43 @@ class ExpenseViewModel @Inject constructor(
             val current = _formState.value
             var hasError = false
 
+            // ---- TITLE VALIDATION ----
+            val title = current.title.trim()
+
+            when {
+                title.isBlank() -> {
+                    hasError = true
+                    _formState.update { it.copy(titleError = "Title is required") }
+                    _events.send(ExpenseUiEvent.ShowMessage("Please enter a title"))
+                }
+
+                title.length > 25 -> {
+                    hasError = true
+                    _formState.update { it.copy(titleError = "Max 25 characters allowed") }
+                    _events.send(ExpenseUiEvent.ShowMessage("Title cannot exceed 25 characters"))
+                }
+
+                // NEW: block titles that are just numbers
+                title.all { it.isDigit() } -> {
+                    hasError = true
+                    _formState.update { it.copy(titleError = "Title cannot be only numbers") }
+                    _events.send(ExpenseUiEvent.ShowMessage("Title must contain letters"))
+                }
+                else -> {
+                    _formState.update { it.copy(titleError = null) }
+                }
+            }
+
             // ---- amount ----
             val amountDouble = current.amount.toDoubleOrNull()
             if (amountDouble == null || amountDouble <= 0.0) {
                 hasError = true
                 _formState.update { it.copy(amountError = "Enter a valid amount") }
                 _events.send(ExpenseUiEvent.ShowMessage("Enter a valid amount"))
+            } else if (amountDouble > 100_000.0) {          // NEW
+                hasError = true
+                _formState.update { it.copy(amountError = "Amount cannot exceed 100,000") }
+                _events.send(ExpenseUiEvent.ShowMessage("Amount cannot exceed 100,000"))
             } else {
                 _formState.update { it.copy(amountError = null) }
             }
@@ -259,6 +290,22 @@ class ExpenseViewModel @Inject constructor(
                 _events.send(ExpenseUiEvent.ShowMessage("Select at least one participant"))
             }
 
+            // NEW: for BY_PERCENTAGE, total must be exactly 100%
+            if (splitMethod == ExpenseSplitMethod.BY_PERCENTAGE) {
+                val totalPercent = selectedIds.sumOf { id ->
+                    percentageMap[id]?.toIntOrNull() ?: 0
+                }
+
+                if (totalPercent != 100) {
+                    hasError = true
+                    _events.send(
+                        ExpenseUiEvent.ShowMessage(
+                            "Percentages must add up to 100% before saving"
+                        )
+                    )
+                }
+            }
+
             // stop if something is wrong
             if (hasError || amountDouble == null || paidByUserId == null) return@launch
 
@@ -268,6 +315,28 @@ class ExpenseViewModel @Inject constructor(
             // ---- build shares based on splitMethod ----
             val shares: List<ParticipantShare> = when (splitMethod) {
                 ExpenseSplitMethod.BY_PERCENTAGE -> {
+
+                    val selectedIds: List<String> =
+                        if (current.selectedPeopleIds.isEmpty()) {
+                            members.value.map { it.userId }
+                        } else {
+                            current.selectedPeopleIds
+                        }
+
+                    val invalidUser = selectedIds.firstOrNull { id ->
+                        val v = percentageMap[id]?.toIntOrNull()
+                        v != null && v > 100
+                    }
+
+                    if (invalidUser != null) {
+                        hasError = true
+                        _events.send(
+                            ExpenseUiEvent.ShowMessage(
+                                "Percentage for each person cannot exceed 100%"
+                            )
+                        )
+                    }
+
                     buildSharesByPercentage(
                         amount = amount,
                         participantIds = selectedIds,
@@ -407,6 +476,7 @@ class ExpenseViewModel @Inject constructor(
 
     // Split by integer shares / ratios; shareMap has "uid" -> "2", "1" etc.
     // Split by integer shares / ratios; shareMap has "uid" -> "2", "1" etc.
+// Split by integer shares / ratios; shareMap has "uid" -> "2", "1" etc.
     private fun buildSharesByRatios(
         amount: Double,
         participantIds: List<String>,
@@ -414,14 +484,13 @@ class ExpenseViewModel @Inject constructor(
         paidByUserId: String
     ): Pair<List<ParticipantShare>, Boolean> {
 
-        // 1) Build a clean "shares" map.
-        //    Default = 1 share if the field is empty or invalid.
-        val intShares: Map<String, Int> = participantIds.associateWith { id ->
-            val raw = shareMap[id]?.toIntOrNull()
-            if (raw == null || raw <= 0) 1 else raw
+        // 1) Read shares per user (0 means "no share")
+        val sharesPerUser: Map<String, Int> = participantIds.associateWith { id ->
+            shareMap[id]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
         }
 
-        val totalShares = intShares.values.sum()
+        // 2) Total shares across all participants
+        val totalShares = sharesPerUser.values.sum()
 
         if (totalShares <= 0) {
             viewModelScope.launch {
@@ -434,36 +503,32 @@ class ExpenseViewModel @Inject constructor(
             return emptyList<ParticipantShare>() to false
         }
 
-        // 2) Raw positive share for each user (their portion of the bill)
-        val rawShares: Map<String, Double> = intShares.mapValues { (_, shares) ->
-            (amount * shares / totalShares).round2()
+        // 3) Raw positive share that each participant *should pay*
+        val rawShares: Map<String, Double> = participantIds.associateWith { id ->
+            val s = sharesPerUser[id] ?: 0
+            if (s == 0) 0.0 else amount * s / totalShares
         }
 
-        // 3) Payer's own share (what they should pay themselves)
+        // 4) Payer’s own share (what they should pay themselves)
         val payerRaw = rawShares[paidByUserId] ?: 0.0
 
-        // 4) Net representation so that sum of all shares == 0
-        //    - others:  +raw     (they owe this much)
-        //    - payer: -(amount - payerRaw)  (they are owed this much)
-        val othersTotal = rawShares
-            .filterKeys { it != paidByUserId }
-            .values
-            .sum()
-            .round2()
-
-        val payerNet = -othersTotal
+        // 5) Net representation:
+        //    - Others:  +raw (they owe this much)
+        //    - Payer: -(amount - payerRaw)  (they are owed this much)
+        val payerNet = -(amount - payerRaw)
 
         val list = participantIds.map { id ->
             val raw = rawShares[id] ?: 0.0
             val net = if (id == paidByUserId) payerNet else raw
             ParticipantShare(
                 userId = id,
-                amountOwed = net   // +ve = they owe, -ve = they are owed
+                amountOwed = net   // positive = owes, negative = is owed
             )
         }
 
         return list to true
     }
+
 }
 
 

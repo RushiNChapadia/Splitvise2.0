@@ -435,6 +435,16 @@ fun AddExpenseScreen(
                 else members.filter { formState.selectedPeopleIds.contains(it.userId) }
             }
 
+            // current amount as Double (for previews)
+            val amountDouble = formState.amount.toDoubleOrNull() ?: 0.0
+
+            // total shares (only used for BY_SHARES)
+            val totalShares = if (splitMethod == SplitMethod.BY_SHARES) {
+                activeParticipants.sumOf { participant ->
+                    shareMap[participant.userId]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+                }.coerceAtLeast(0)
+            } else 0
+
             activeParticipants.forEach { user ->
                 val isSelected = formState.selectedPeopleIds.isEmpty() ||
                         formState.selectedPeopleIds.contains(user.userId)
@@ -477,64 +487,113 @@ fun AddExpenseScreen(
 
                         SplitMethod.BY_PERCENTAGE -> {
                             val value = percentageMap[user.userId] ?: ""
-                            OutlinedTextField(
-                                value = value,
-                                onValueChange = { input ->
-                                    if (input.length <= 3 && input.all { it.isDigit() }) {
-                                        percentageMap =
-                                            percentageMap.toMutableMap().apply {
-                                                this[user.userId] = input
+
+                            // compute this user's share based on percentage
+                            val userPercent = value.toDoubleOrNull() ?: 0.0
+                            val userShareAmount =
+                                if (amountDouble > 0 && userPercent > 0) {
+                                    amountDouble * (userPercent / 100.0)
+                                } else 0.0
+
+                            Column(
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                OutlinedTextField(
+                                    value = value,
+                                    onValueChange = { input ->
+                                        // digits only, length ≤ 3, value ≤ 100
+                                        if (input.length <= 3 && input.all { it.isDigit() }) {
+                                            val intVal = input.toIntOrNull()
+                                            if (intVal == null || intVal in 0..100) {
+                                                percentageMap = percentageMap.toMutableMap().apply {
+                                                    this[user.userId] = input
+                                                }
                                             }
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .width(120.dp)
+                                        .heightIn(min = 44.dp),
+                                    singleLine = true,
+                                    textStyle = MaterialTheme.typography.bodyMedium,
+                                    shape = RoundedCornerShape(12.dp),
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    ),
+                                    trailingIcon = {
+                                        Text(
+                                            "%",
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontSize = 12.sp
+                                        )
                                     }
-                                },
-                                modifier = Modifier
-                                    .width(120.dp)
-                                    .heightIn(min = 44.dp),
-                                singleLine = true,
-                                textStyle = MaterialTheme.typography.bodyMedium,
-                                shape = RoundedCornerShape(12.dp),
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Number
-                                ),
-                                trailingIcon = {
+                                )
+
+                                if (amountDouble > 0 && userPercent > 0) {
+                                    Spacer(Modifier.height(4.dp))
                                     Text(
-                                        "%",
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        fontSize = 12.sp
+                                        text = "≈ $${String.format("%.2f", userShareAmount)}",
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                            )
+                            }
                         }
 
                         SplitMethod.BY_SHARES -> {
                             val value = shareMap[user.userId] ?: ""
-                            OutlinedTextField(
-                                value = value,
-                                onValueChange = { input ->
-                                    if (input.length <= 3 && input.all { it.isDigit() }) {
-                                        shareMap = shareMap.toMutableMap().apply {
-                                            this[user.userId] = input
+
+                            val sharesForUser = value.toIntOrNull()?.coerceAtLeast(0) ?: 0
+
+                            // compute this user's share based on their shares
+                            val userShareAmount =
+                                if (amountDouble > 0 && totalShares > 0 && sharesForUser > 0) {
+                                    amountDouble * sharesForUser / totalShares
+                                } else 0.0
+
+                            Column(
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                OutlinedTextField(
+                                    value = value,
+                                    onValueChange = { input ->
+                                        // digits only, length ≤ 2 (0..99)
+                                        if (input.length <= 2 && input.all { it.isDigit() }) {
+                                            shareMap = shareMap.toMutableMap().apply {
+                                                this[user.userId] = input
+                                            }
                                         }
+                                    },
+                                    modifier = Modifier
+                                        .width(120.dp)
+                                        .heightIn(min = 44.dp),
+                                    singleLine = true,
+                                    textStyle = MaterialTheme.typography.bodyMedium,
+                                    shape = RoundedCornerShape(12.dp),
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    ),
+                                    placeholder = { Text("1") },
+                                    trailingIcon = {
+                                        Text(
+                                            "x",
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontSize = 12.sp
+                                        )
                                     }
-                                },
-                                modifier = Modifier
-                                    .width(120.dp)
-                                    .heightIn(min = 44.dp),
-                                singleLine = true,
-                                textStyle = MaterialTheme.typography.bodyMedium,
-                                shape = RoundedCornerShape(12.dp),
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Number
-                                ),
-                                placeholder = { Text("1") },
-                                trailingIcon = {
+                                )
+
+                                if (amountDouble > 0 && totalShares > 0 && sharesForUser > 0) {
+                                    Spacer(Modifier.height(4.dp))
                                     Text(
-                                        "x",
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        fontSize = 12.sp
+                                        text = "≈ $${String.format("%.2f", userShareAmount)}",
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                            )
+                            }
                         }
                     }
                 }
