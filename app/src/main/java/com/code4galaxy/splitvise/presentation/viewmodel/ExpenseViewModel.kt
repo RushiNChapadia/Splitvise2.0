@@ -11,7 +11,6 @@ import com.code4galaxy.splitvise.domain.repository.GroupRepository
 import com.code4galaxy.splitvise.domain.usecase.expense.AddExpenseUseCase
 import com.code4galaxy.splitvise.domain.usecase.expense.GetExpensesFlowUseCase
 import com.code4galaxy.splitvise.domain.usecase.groupdetails.GetGroupDetailsUseCase
-import com.code4galaxy.splitvise.presentation.view.feature.expense.SplitMethod
 import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.view.state.AddExpenseFormState
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiEvent
@@ -38,11 +37,6 @@ class ExpenseViewModel @Inject constructor(
     private val auth: FirebaseAuth
 ) : ViewModel() {
 
-//    companion object {
-//        const val SPLIT_EQUALLY = "EQUALLY"
-//        const val SPLIT_PERCENTAGE = "PERCENTAGE"
-//        const val SPLIT_SHARES = "SHARES"
-//    }
 
     enum class ExpenseSplitMethod {
         EQUALLY,
@@ -73,7 +67,7 @@ class ExpenseViewModel @Inject constructor(
 
     fun submitIntent(intent: ExpenseIntent) = intents.trySend(intent)
 
-    // ---------------- INTENT HANDLING (only load used now) ----------------
+
 
     private fun processIntents() {
         viewModelScope.launch {
@@ -128,7 +122,7 @@ class ExpenseViewModel @Inject constructor(
         }
     }
 
-    // ---------------- FORM MUTATIONS ----------------
+
 
     fun onTitleChange(newTitle: String) {
         _formState.update { it.copy(title = newTitle, titleError = null) }
@@ -158,7 +152,7 @@ class ExpenseViewModel @Inject constructor(
         _formState.update { it.copy(selectedPeopleIds = ids) }
     }
 
-    // ---------------- LOAD MEMBERS / GROUP NAME ----------------
+
 
     fun loadMembers(groupId: String?) {
         viewModelScope.launch {
@@ -192,29 +186,13 @@ class ExpenseViewModel @Inject constructor(
         }
     }
 
-    // Helper for UI: groups expenses by month using domain use case
+
     fun groupExpensesByMonth(): Map<String, List<Expense>> {
         return getGroupDetailsUseCase.groupExpensesByMonth(_state.value.expenses)
     }
 
-    // ---------------- SUBMIT EXPENSE WITH SPLIT LOGIC ----------------
-
-    /**
-     * splitMode      = one of SPLIT_EQUALLY / SPLIT_PERCENTAGE / SPLIT_SHARES
-     * percentageMap  = userId -> "50" (used only when splitMode = PERCENTAGE)
-     * shareMap       = userId -> "2"  (used only when splitMode = SHARES)
-     */
 
 
-// ^ make sure this import is present
-
-// ...
-// Put this near the top of ExpenseViewModel.kt
-
-
-    // ----------------------------------------------------------------------
-// REPLACE your old submitExpense(...) with this one
-// ----------------------------------------------------------------------
     fun submitExpense(
         groupId: String,
         splitMethod: ExpenseSplitMethod,
@@ -225,7 +203,7 @@ class ExpenseViewModel @Inject constructor(
             val current = _formState.value
             var hasError = false
 
-            // ---- TITLE VALIDATION ----
+
             val title = current.title.trim()
 
             when {
@@ -252,7 +230,7 @@ class ExpenseViewModel @Inject constructor(
                 }
             }
 
-            // ---- amount ----
+
             val amountDouble = current.amount.toDoubleOrNull()
             if (amountDouble == null || amountDouble <= 0.0) {
                 hasError = true
@@ -266,7 +244,7 @@ class ExpenseViewModel @Inject constructor(
                 _formState.update { it.copy(amountError = null) }
             }
 
-            // ---- paidBy (MANDATORY) ----
+
             val paidByUserId: String? =
                 current.selectedPaidByUserId?.takeIf { it.isNotBlank() }
                     ?: auth.currentUser?.uid
@@ -276,7 +254,7 @@ class ExpenseViewModel @Inject constructor(
                 _events.send(ExpenseUiEvent.ShowMessage("Please select who paid"))
             }
 
-            // ---- participants ----
+
             val selectedIds: List<String> =
                 if (current.selectedPeopleIds.isEmpty()) {
                     // default: all members
@@ -290,7 +268,7 @@ class ExpenseViewModel @Inject constructor(
                 _events.send(ExpenseUiEvent.ShowMessage("Select at least one participant"))
             }
 
-            // NEW: for BY_PERCENTAGE, total must be exactly 100%
+            // for BY_PERCENTAGE, total must be exactly 100%
             if (splitMethod == ExpenseSplitMethod.BY_PERCENTAGE) {
                 val totalPercent = selectedIds.sumOf { id ->
                     percentageMap[id]?.toIntOrNull() ?: 0
@@ -306,13 +284,13 @@ class ExpenseViewModel @Inject constructor(
                 }
             }
 
-            // stop if something is wrong
+
             if (hasError || amountDouble == null || paidByUserId == null) return@launch
 
             val amount = amountDouble
             val payer = paidByUserId
 
-            // ---- build shares based on splitMethod ----
+
             val shares: List<ParticipantShare> = when (splitMethod) {
                 ExpenseSplitMethod.BY_PERCENTAGE -> {
 
@@ -366,7 +344,7 @@ class ExpenseViewModel @Inject constructor(
                 }
             }
 
-            // ---- create Expense and send to use case ----
+
             val expense = Expense(
                 id = "",
                 title = current.title.trim(),
@@ -398,13 +376,13 @@ class ExpenseViewModel @Inject constructor(
     }
 
 
-    // ---------------- SHARE HELPERS ----------------
+
 
     // Round to 2 decimals (for money)
     private fun Double.round2(): Double =
         kotlin.math.round(this * 100.0) / 100.0
 
-    // ---------- Split EQUALLY ----------
+
     // Split equally between all selected participants
     private fun buildSharesEqually(
         amount: Double,
@@ -433,7 +411,7 @@ class ExpenseViewModel @Inject constructor(
         }
     }
 
-    // Split by percentage; percentageMap has entries like "uid" -> "25"
+    // Split by percentage
     private fun buildSharesByPercentage(
         amount: Double,
         participantIds: List<String>,
@@ -457,7 +435,7 @@ class ExpenseViewModel @Inject constructor(
 
             if (id == paidByUserId) {
                 // payer gets negative of what everyone else owes
-                // (we'll fill this after loop)
+
                 shares.add(ParticipantShare(id, 0.0))
             } else {
                 sumOthers += roundedShare
@@ -465,7 +443,7 @@ class ExpenseViewModel @Inject constructor(
             }
         }
 
-        // Fix payer row to keep sum == 0
+
         val payerIndex = shares.indexOfFirst { it.userId == paidByUserId }
         if (payerIndex >= 0) {
             shares[payerIndex] = shares[payerIndex].copy(amountOwed = -sumOthers)
@@ -474,9 +452,7 @@ class ExpenseViewModel @Inject constructor(
         return shares
     }
 
-    // Split by integer shares / ratios; shareMap has "uid" -> "2", "1" etc.
-    // Split by integer shares / ratios; shareMap has "uid" -> "2", "1" etc.
-// Split by integer shares / ratios; shareMap has "uid" -> "2", "1" etc.
+
     private fun buildSharesByRatios(
         amount: Double,
         participantIds: List<String>,
@@ -484,12 +460,12 @@ class ExpenseViewModel @Inject constructor(
         paidByUserId: String
     ): Pair<List<ParticipantShare>, Boolean> {
 
-        // 1) Read shares per user (0 means "no share")
+
         val sharesPerUser: Map<String, Int> = participantIds.associateWith { id ->
             shareMap[id]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
         }
 
-        // 2) Total shares across all participants
+
         val totalShares = sharesPerUser.values.sum()
 
         if (totalShares <= 0) {

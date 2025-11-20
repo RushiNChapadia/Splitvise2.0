@@ -6,7 +6,6 @@ import com.code4galaxy.splitvise.domain.model.Expense
 import com.code4galaxy.splitvise.domain.model.ParticipantShare
 
 
-// -------- ParticipantShare mappers --------
 
 fun ParticipantShareDto.toDomain(): ParticipantShare =
     ParticipantShare(
@@ -20,7 +19,7 @@ fun ParticipantShare.toDto(): ParticipantShareDto =
         amountOwed = amountOwed
     )
 
-// -------- Expense mappers --------
+
 
 fun ExpenseDto.toDomain(): Expense =
     Expense(

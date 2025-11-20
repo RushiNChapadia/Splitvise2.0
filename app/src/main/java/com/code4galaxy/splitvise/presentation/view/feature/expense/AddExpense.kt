@@ -79,10 +79,10 @@ fun AddExpenseScreen(
         defaultFormatter.format(Date(formState.selectedDateMillis))
     }
 
-    // ==== Split-method local state ====
+
     var splitMethod by remember { mutableStateOf(SplitMethod.EQUALLY) }
 
-    // Per-user percentage and share values, keyed by userId
+
     var percentageMap by remember(members) {
         mutableStateOf(members.associate { it.userId to "" })
     }
@@ -129,7 +129,7 @@ fun AddExpenseScreen(
                 .padding(horizontal = 20.dp, vertical = 20.dp)
         ) {
 
-            // ---------------- Expense Title ----------------
+
             Text(
                 "Expense Title",
                 color = MaterialTheme.colorScheme.onBackground,
@@ -185,7 +185,7 @@ fun AddExpenseScreen(
 
             Spacer(Modifier.height(16.dp))
 
-            // ---------------- Amount & Paid By ----------------
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -330,7 +330,6 @@ fun AddExpenseScreen(
 
             Spacer(Modifier.height(16.dp))
 
-            // ---------------- Date ----------------
             Text(
                 "Date",
                 color = MaterialTheme.colorScheme.onBackground,
@@ -388,7 +387,7 @@ fun AddExpenseScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            // ---------------- Split Method ----------------
+
             Text(
                 text = "Split Method",
                 color = MaterialTheme.colorScheme.onBackground,
@@ -429,16 +428,16 @@ fun AddExpenseScreen(
 
             Spacer(Modifier.height(18.dp))
 
-            // ---------------- Participants List ----------------
+
             val activeParticipants = remember(members, formState.selectedPeopleIds) {
                 if (formState.selectedPeopleIds.isEmpty()) members
                 else members.filter { formState.selectedPeopleIds.contains(it.userId) }
             }
 
-            // current amount as Double (for previews)
+
             val amountDouble = formState.amount.toDoubleOrNull() ?: 0.0
 
-            // total shares (only used for BY_SHARES)
+
             val totalShares = if (splitMethod == SplitMethod.BY_SHARES) {
                 activeParticipants.sumOf { participant ->
                     shareMap[participant.userId]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
@@ -488,7 +487,7 @@ fun AddExpenseScreen(
                         SplitMethod.BY_PERCENTAGE -> {
                             val value = percentageMap[user.userId] ?: ""
 
-                            // compute this user's share based on percentage
+
                             val userPercent = value.toDoubleOrNull() ?: 0.0
                             val userShareAmount =
                                 if (amountDouble > 0 && userPercent > 0) {
@@ -546,7 +545,7 @@ fun AddExpenseScreen(
 
                             val sharesForUser = value.toIntOrNull()?.coerceAtLeast(0) ?: 0
 
-                            // compute this user's share based on their shares
+
                             val userShareAmount =
                                 if (amountDouble > 0 && totalShares > 0 && sharesForUser > 0) {
                                     amountDouble * sharesForUser / totalShares
@@ -559,7 +558,7 @@ fun AddExpenseScreen(
                                 OutlinedTextField(
                                     value = value,
                                     onValueChange = { input ->
-                                        // digits only, length ≤ 2 (0..99)
+
                                         if (input.length <= 2 && input.all { it.isDigit() }) {
                                             shareMap = shareMap.toMutableMap().apply {
                                                 this[user.userId] = input
@@ -654,13 +653,7 @@ fun AddExpenseScreen(
 
             Spacer(Modifier.height(16.dp))
 
-            // ---------------- Save Button ----------------
-            // ---------------- Save Button ----------------
 
-// before
-// Button(onClick = { viewModel.submitExpense(groupId) }, ...)
-
-// after
             Button(
                 onClick = {
                     val vmSplitMethod = when (splitMethod) {

@@ -3,7 +3,7 @@ package com.code4galaxy.splitvise.presentation.view.intent
 
 import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseInputUiModel
 
-// Intents (user actions)
+
 sealed class ExpenseIntent {
     data class LoadExpenses(val groupId: String) : ExpenseIntent()
     data class AddExpense(val expenseInput: ExpenseInputUiModel) : ExpenseIntent()
