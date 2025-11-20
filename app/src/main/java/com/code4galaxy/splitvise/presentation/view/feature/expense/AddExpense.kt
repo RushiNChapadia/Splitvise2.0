@@ -2,12 +2,9 @@ package com.code4galaxy.splitvise.presentation.view.feature.expense
 
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -48,6 +45,8 @@ fun AddExpenseScreen(
     val members by viewModel.members.collectAsState()
     val formState by viewModel.formState.collectAsState()
 
+    val scrollState = rememberScrollState()
+
     // Load members
     LaunchedEffect(groupId) {
         viewModel.loadMembers(groupId)
@@ -59,7 +58,6 @@ fun AddExpenseScreen(
             when (event) {
                 is ExpenseUiEvent.ShowMessage ->
                     Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
-
                 is ExpenseUiEvent.ExpenseAdded -> onSaved()
             }
         }
@@ -79,6 +77,17 @@ fun AddExpenseScreen(
 
     val dateText = remember(formState.selectedDateMillis) {
         defaultFormatter.format(Date(formState.selectedDateMillis))
+    }
+
+
+    var splitMethod by remember { mutableStateOf(SplitMethod.EQUALLY) }
+
+
+    var percentageMap by remember(members) {
+        mutableStateOf(members.associate { it.userId to "" })
+    }
+    var shareMap by remember(members) {
+        mutableStateOf(members.associate { it.userId to "" })
     }
 
     Scaffold(
@@ -115,17 +124,17 @@ fun AddExpenseScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(innerPadding)
-                .padding(horizontal = 24.dp, vertical = 24.dp)
+                .padding(horizontal = 20.dp, vertical = 20.dp)
         ) {
 
-            // Expense Title
+
             Text(
                 "Expense Title",
                 color = MaterialTheme.colorScheme.onBackground,
                 fontWeight = FontWeight.Light,
-                fontSize = 18.sp
+                fontSize = 16.sp
             )
 
             OutlinedTextField(
@@ -155,7 +164,7 @@ fun AddExpenseScreen(
                         tint = MaterialTheme.colorScheme.primary
                     )
                 },
-                shape = RoundedCornerShape(50.dp),
+                shape = RoundedCornerShape(40.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp),
@@ -170,13 +179,13 @@ fun AddExpenseScreen(
                 Text(
                     text = formState.titleError!!,
                     color = MaterialTheme.colorScheme.error,
-                    fontSize = 12.sp
+                    fontSize = 11.sp
                 )
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(16.dp))
 
-            // Amount & Paid By
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -188,7 +197,7 @@ fun AddExpenseScreen(
                         "Amount",
                         color = MaterialTheme.colorScheme.onBackground,
                         fontWeight = FontWeight.Light,
-                        fontSize = 18.sp
+                        fontSize = 16.sp
                     )
 
                     OutlinedTextField(
@@ -209,7 +218,7 @@ fun AddExpenseScreen(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         },
-                        shape = RoundedCornerShape(50.dp),
+                        shape = RoundedCornerShape(40.dp),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier
@@ -226,7 +235,7 @@ fun AddExpenseScreen(
                         Text(
                             text = formState.amountError!!,
                             color = MaterialTheme.colorScheme.error,
-                            fontSize = 12.sp
+                            fontSize = 11.sp
                         )
                     }
                 }
@@ -237,7 +246,7 @@ fun AddExpenseScreen(
                         "Paid By",
                         color = MaterialTheme.colorScheme.onBackground,
                         fontWeight = FontWeight.Light,
-                        fontSize = 18.sp
+                        fontSize = 16.sp
                     )
 
                     val expandedDropDown = remember { mutableStateOf(false) }
@@ -288,7 +297,7 @@ fun AddExpenseScreen(
                                 focusedTrailingIconColor = arrowColor,
                                 unfocusedTrailingIconColor = arrowColor
                             ),
-                            shape = RoundedCornerShape(50.dp),
+                            shape = RoundedCornerShape(40.dp),
                         )
 
                         ExposedDropdownMenu(
@@ -319,14 +328,13 @@ fun AddExpenseScreen(
                 }
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(16.dp))
 
-            // Date
             Text(
                 "Date",
                 color = MaterialTheme.colorScheme.onBackground,
                 fontWeight = FontWeight.Light,
-                fontSize = 18.sp
+                fontSize = 16.sp
             )
 
             OutlinedTextField(
@@ -343,7 +351,7 @@ fun AddExpenseScreen(
                         }
                     )
                 },
-                shape = RoundedCornerShape(50.dp),
+                shape = RoundedCornerShape(40.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp),
@@ -354,21 +362,21 @@ fun AddExpenseScreen(
                 )
             )
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(20.dp))
 
-            // Split Among
+            // ---------------- Participants label + select all ----------------
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    "Split Among",
+                    "Participants",
                     color = MaterialTheme.colorScheme.onBackground,
-                    fontSize = 18.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Light
                 )
                 Text(
-                    "Select All",
+                    "Select",
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Light,
                     modifier = Modifier.clickable {
@@ -377,55 +385,303 @@ fun AddExpenseScreen(
                 )
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
 
-            if (members.isEmpty()) {
-                Text(
-                    text = "No members available. Add friends or group members first.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 14.sp,
-                    modifier = Modifier.padding(vertical = 16.dp)
-                )
-            } else {
-                LazyRow(
+
+            Text(
+                text = "Split Method",
+                color = MaterialTheme.colorScheme.onBackground,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Light
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        MaterialTheme.colorScheme.surfaceVariant,
+                        RoundedCornerShape(40.dp)
+                    )
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                SplitMethodChip(
+                    text = "Equally",
+                    isSelected = splitMethod == SplitMethod.EQUALLY,
+                    modifier = Modifier.weight(1f)
+                ) { splitMethod = SplitMethod.EQUALLY }
+
+                SplitMethodChip(
+                    text = "By Percentage",
+                    isSelected = splitMethod == SplitMethod.BY_PERCENTAGE,
+                    modifier = Modifier.weight(1f)
+                ) { splitMethod = SplitMethod.BY_PERCENTAGE }
+
+                SplitMethodChip(
+                    text = "By Shares",
+                    isSelected = splitMethod == SplitMethod.BY_SHARES,
+                    modifier = Modifier.weight(1f)
+                ) { splitMethod = SplitMethod.BY_SHARES }
+            }
+
+            Spacer(Modifier.height(18.dp))
+
+
+            val activeParticipants = remember(members, formState.selectedPeopleIds) {
+                if (formState.selectedPeopleIds.isEmpty()) members
+                else members.filter { formState.selectedPeopleIds.contains(it.userId) }
+            }
+
+
+            val amountDouble = formState.amount.toDoubleOrNull() ?: 0.0
+
+
+            val totalShares = if (splitMethod == SplitMethod.BY_SHARES) {
+                activeParticipants.sumOf { participant ->
+                    shareMap[participant.userId]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+                }.coerceAtLeast(0)
+            } else 0
+
+            activeParticipants.forEach { user ->
+                val isSelected = formState.selectedPeopleIds.isEmpty() ||
+                        formState.selectedPeopleIds.contains(user.userId)
+
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        .padding(vertical = 6.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(
+                            if (isSelected)
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
+                            else
+                                Color.Transparent
+                        )
+                        .clickable { viewModel.onTogglePerson(user.userId) }
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    items(members, key = { it.userId }) { user ->
-                        val isSelected = formState.selectedPeopleIds.contains(user.userId)
-                        UserAvatar(
-                            user = user,
-                            isSelected = isSelected,
-                            onClick = { viewModel.onTogglePerson(user.userId) }
-                        )
+
+                    UserAvatar(
+                        user = user,
+                        isSelected = isSelected,
+                        onClick = { viewModel.onTogglePerson(user.userId) }
+                    )
+
+                    Spacer(Modifier.weight(1f))
+
+                    when (splitMethod) {
+                        SplitMethod.EQUALLY -> {
+                            Text(
+                                text = if (isSelected) "Included" else "Excluded",
+                                color = if (isSelected)
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                else
+                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                fontSize = 13.sp
+                            )
+                        }
+
+                        SplitMethod.BY_PERCENTAGE -> {
+                            val value = percentageMap[user.userId] ?: ""
+
+
+                            val userPercent = value.toDoubleOrNull() ?: 0.0
+                            val userShareAmount =
+                                if (amountDouble > 0 && userPercent > 0) {
+                                    amountDouble * (userPercent / 100.0)
+                                } else 0.0
+
+                            Column(
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                OutlinedTextField(
+                                    value = value,
+                                    onValueChange = { input ->
+                                        // digits only, length ≤ 3, value ≤ 100
+                                        if (input.length <= 3 && input.all { it.isDigit() }) {
+                                            val intVal = input.toIntOrNull()
+                                            if (intVal == null || intVal in 0..100) {
+                                                percentageMap = percentageMap.toMutableMap().apply {
+                                                    this[user.userId] = input
+                                                }
+                                            }
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .width(120.dp)
+                                        .heightIn(min = 44.dp),
+                                    singleLine = true,
+                                    textStyle = MaterialTheme.typography.bodyMedium,
+                                    shape = RoundedCornerShape(12.dp),
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    ),
+                                    trailingIcon = {
+                                        Text(
+                                            "%",
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontSize = 12.sp
+                                        )
+                                    }
+                                )
+
+                                if (amountDouble > 0 && userPercent > 0) {
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        text = "≈ $${String.format("%.2f", userShareAmount)}",
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+
+                        SplitMethod.BY_SHARES -> {
+                            val value = shareMap[user.userId] ?: ""
+
+                            val sharesForUser = value.toIntOrNull()?.coerceAtLeast(0) ?: 0
+
+
+                            val userShareAmount =
+                                if (amountDouble > 0 && totalShares > 0 && sharesForUser > 0) {
+                                    amountDouble * sharesForUser / totalShares
+                                } else 0.0
+
+                            Column(
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                OutlinedTextField(
+                                    value = value,
+                                    onValueChange = { input ->
+
+                                        if (input.length <= 2 && input.all { it.isDigit() }) {
+                                            shareMap = shareMap.toMutableMap().apply {
+                                                this[user.userId] = input
+                                            }
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .width(120.dp)
+                                        .heightIn(min = 44.dp),
+                                    singleLine = true,
+                                    textStyle = MaterialTheme.typography.bodyMedium,
+                                    shape = RoundedCornerShape(12.dp),
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    ),
+                                    placeholder = { Text("1") },
+                                    trailingIcon = {
+                                        Text(
+                                            "x",
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontSize = 12.sp
+                                        )
+                                    }
+                                )
+
+                                if (amountDouble > 0 && totalShares > 0 && sharesForUser > 0) {
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        text = "≈ $${String.format("%.2f", userShareAmount)}",
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
 
-            Spacer(Modifier.height(36.dp))
+            Spacer(Modifier.height(10.dp))
 
-            // Save Button
+            if (splitMethod == SplitMethod.BY_PERCENTAGE) {
+                val active = if (formState.selectedPeopleIds.isEmpty())
+                    members
+                else
+                    members.filter { formState.selectedPeopleIds.contains(it.userId) }
+
+                val totalPercent = active.sumOf {
+                    percentageMap[it.userId]?.toIntOrNull() ?: 0
+                }
+                val remaining = 100 - totalPercent
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Total",
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = "${totalPercent}%",
+                        color = if (totalPercent == 100)
+                            MaterialTheme.colorScheme.primary
+                        else
+                            MaterialTheme.colorScheme.error
+                    )
+                }
+
+                Spacer(Modifier.height(4.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Remaining",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = "${remaining}%",
+                        color = if (remaining == 0)
+                            MaterialTheme.colorScheme.primary
+                        else
+                            MaterialTheme.colorScheme.error
+                    )
+                }
+
+                Spacer(Modifier.height(12.dp))
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+
             Button(
-                onClick = { viewModel.submitExpense(groupId) },
+                onClick = {
+                    val vmSplitMethod = when (splitMethod) {
+                        SplitMethod.EQUALLY -> ExpenseViewModel.ExpenseSplitMethod.EQUALLY
+                        SplitMethod.BY_PERCENTAGE -> ExpenseViewModel.ExpenseSplitMethod.BY_PERCENTAGE
+                        SplitMethod.BY_SHARES -> ExpenseViewModel.ExpenseSplitMethod.BY_SHARES
+                    }
+
+                    viewModel.submitExpense(
+                        groupId = groupId,
+                        splitMethod = vmSplitMethod,
+                        percentageMap = if (splitMethod == SplitMethod.BY_PERCENTAGE) percentageMap else emptyMap(),
+                        shareMap = if (splitMethod == SplitMethod.BY_SHARES) shareMap else emptyMap()
+                    )
+                },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(55.dp),
-                shape = RoundedCornerShape(50.dp),
+                    .height(52.dp),
+                shape = RoundedCornerShape(40.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
-                Text(
-                    "Save Expense",
-                    fontWeight = FontWeight.Bold
-                )
+                Text("Save Expense", fontWeight = FontWeight.Bold)
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(16.dp))
         }
     }
 
@@ -463,6 +719,48 @@ fun AddExpenseScreen(
     }
 }
 
+
+enum class SplitMethod {
+    EQUALLY,
+    BY_PERCENTAGE,
+    BY_SHARES
+}
+
+@Composable
+private fun SplitMethodChip(
+    text: String,
+    isSelected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier
+            .height(34.dp)
+            .padding(horizontal = 2.dp)
+            .clip(RoundedCornerShape(50.dp))
+            .clickable { onClick() },
+        color = if (isSelected)
+            MaterialTheme.colorScheme.onPrimary
+        else
+            Color.Transparent
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = text,
+                color = if (isSelected)
+                    MaterialTheme.colorScheme.primary
+                else
+                    MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium
+            )
+        }
+    }
+}
+
 @Composable
 private fun UserAvatar(
     user: UserDto,
@@ -477,25 +775,22 @@ private fun UserAvatar(
     } else 0
     val hasAvatar = avatarRes != 0
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.padding(horizontal = 4.dp)
+    ) {
 
-        val selectedBorder = MaterialTheme.colorScheme.primary
         val unselectedBackground = MaterialTheme.colorScheme.surfaceVariant
         val unselectedIconTint = MaterialTheme.colorScheme.onSurfaceVariant
 
         Box(
             modifier = Modifier
-                .size(60.dp)
+                .size(52.dp)
                 .clip(CircleShape)
                 .background(
                     color = if (isSelected)
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
                     else unselectedBackground
-                )
-                .border(
-                    width = 2.dp,
-                    color = if (isSelected) selectedBorder else Color.Transparent,
-                    shape = CircleShape
                 )
                 .clickable { onClick() },
             contentAlignment = Alignment.Center
@@ -518,36 +813,17 @@ private fun UserAvatar(
                         MaterialTheme.colorScheme.primary
                     else unselectedIconTint,
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(32.dp)
                         .clip(CircleShape)
                 )
             }
-
-            if (isSelected) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .offset(x = (-4).dp, y = (-4).dp)
-                        .size(22.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.outline_check_small_24),
-                        contentDescription = "Selected",
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
-            }
         }
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
 
         Text(
-            text = user.name.ifBlank { "User" },
-            fontSize = 13.sp,
+            text = user.name.ifBlank { user.email.substringBefore("@") },
+            fontSize = 11.sp,
             color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.Light
         )

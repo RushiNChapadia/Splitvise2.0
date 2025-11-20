@@ -237,4 +237,9 @@
     <string name="select_avatar">Select Avatar</string>
     <string name="show_password">Show password</string>
     <string name="hide_password">Hide password</string>
+    <string name="select_groups_to_settle">Select which groups you want to settle</string>
+    <string name="settle_all_groups">Settle all groups</string>
+    <string name="total_settlement">Total settlement</string>
+    <string name="pay_user_amount">Pay %1$s %2$s</string>
+    <string name="record_payment_from_user">Record %2$s from %1$s</string>
 </resources>

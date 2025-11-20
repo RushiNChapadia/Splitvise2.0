@@ -1,7 +1,7 @@
 package com.code4galaxy.splitvise.domain.usecase.expense
 
-import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.domain.ResultWrapper
+import com.code4galaxy.splitvise.domain.model.Expense
 import com.code4galaxy.splitvise.domain.repository.ExpenseRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
