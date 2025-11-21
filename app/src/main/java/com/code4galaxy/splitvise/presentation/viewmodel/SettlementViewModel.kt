@@ -18,17 +18,12 @@ import javax.inject.Inject
 import kotlin.math.abs
 
 
-private val TAG = SettlementViewModel::class.simpleName
 @HiltViewModel
 class SettlementViewModel @Inject constructor(
     private val addSettlementUseCase: AddSettlementUseCase,
     private val getUserBalancesUseCase: GetUserBalancesUseCase,
     private val userRepository: UserRepository
 ) : ViewModel() {
-
-    init {
-        Log.d(TAG, "Creation: SMH")
-    }
 
     private val _state = MutableStateFlow<List<Settlement>>(emptyList())
     val state: StateFlow<List<Settlement>> = _state
@@ -56,10 +51,13 @@ class SettlementViewModel @Inject constructor(
                     _balances.value = result.data
                     // Fetch names for all users in balances
                     fetchUserNames(result.data.keys.toList())
+                    Log.d("SettlementViewModel", "loadUserBalances: ${result.data}")
                 }
+
                 is ResultWrapper.Error -> {
                     Log.e("SettlementViewModel", "Error: ${result.throwable.message}")
                 }
+
                 else -> Unit
             }
 
@@ -67,11 +65,8 @@ class SettlementViewModel @Inject constructor(
             when (val detailsResult = getUserBalancesUseCase.invokeWithDetails(userId)) {
                 is ResultWrapper.Success -> {
                     _balanceDetails.value = detailsResult.data
-                    Log.d(TAG, "loadUserBalances: ${detailsResult.data}")
                 }
-                is ResultWrapper.Error -> {
-                    Log.e("SettlementViewModel", "Error loading details: ${detailsResult.throwable.message}")
-                }
+
                 else -> Unit
             }
 
@@ -86,6 +81,7 @@ class SettlementViewModel @Inject constructor(
                 is ResultWrapper.Success -> {
                     names[userId] = result.data.name ?: userId
                 }
+
                 else -> {
                     names[userId] = userId // Fallback to ID
                 }
@@ -114,7 +110,7 @@ class SettlementViewModel @Inject constructor(
                 toUserId = toUser,
                 amount = amount,
                 note = note,
-                groupId = null, // This causes the "unknown" group issue
+                groupId = null,
                 type = "partial",
                 status = "completed",
                 createdAt = System.currentTimeMillis()
@@ -124,9 +120,11 @@ class SettlementViewModel @Inject constructor(
                 is ResultWrapper.Success -> {
                     loadUserBalances() // Refresh
                 }
+
                 is ResultWrapper.Error -> {
                     Log.e("SettlementViewModel", "Settlement failed")
                 }
+
                 else -> Unit
             }
         }
@@ -146,10 +144,15 @@ class SettlementViewModel @Inject constructor(
         viewModelScope.launch {
             val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: return@launch
 
+            // Store group names for summary
+            val settledGroupNames = mutableListOf<String>()
+            val allSettlements = mutableListOf<Settlement>()
+
             // Settle the selected groups
             selectedGroupIds.forEach { groupId ->
                 val breakdown = userBalanceDetail.breakdowns.find { it.groupId == groupId }
                 if (breakdown != null) {
+                    settledGroupNames.add(breakdown.groupName)
                     val amount = abs(breakdown.amount)
 
                     val (fromUser, toUser) = if (breakdown.amount < 0) {
@@ -169,12 +172,12 @@ class SettlementViewModel @Inject constructor(
                         createdAt = System.currentTimeMillis()
                     )
 
+                    allSettlements.add(settlement)
+
+                    // Save individual settlement
                     when (addSettlementUseCase(settlement)) {
-                        is ResultWrapper.Success -> {
-                            Log.d(TAG, "Settlement: from=$fromUser to=$toUser amount=$amount groupId=$groupId")
-                        }
                         is ResultWrapper.Error -> {
-                            Log.e(TAG, "Settlement for group $groupId failed")
+                            Log.e("SettlementViewModel", "Failed to settle group: ${breakdown.groupName}")
                         }
                         else -> Unit
                     }
@@ -188,12 +191,10 @@ class SettlementViewModel @Inject constructor(
             }.firstOrNull()
 
             if (selectedBreakdownsSign != null) {
-                // Calculate selected total
                 val selectedTotal = selectedGroupIds.mapNotNull { id ->
                     allBreakdowns.find { it.groupId == id }?.amount
                 }.sumOf { abs(it) }
 
-                // Find offset groups (opposite sign)
                 val offsetGroups = if (selectedBreakdownsSign < 0) {
                     allBreakdowns.filter { it.amount > 0 }
                 } else {
@@ -204,9 +205,8 @@ class SettlementViewModel @Inject constructor(
 
                 // Settle offsets if selected >= offset
                 if (selectedTotal >= offsetTotal && offsetTotal > 0) {
-                    Log.d(TAG, "Selected ($selectedTotal) >= Offset ($offsetTotal) - settling offsets")
-
                     offsetGroups.forEach { breakdown ->
+                        settledGroupNames.add(breakdown.groupName)
                         val amount = abs(breakdown.amount)
 
                         val (fromUser, toUser) = if (breakdown.amount < 0) {
@@ -226,18 +226,42 @@ class SettlementViewModel @Inject constructor(
                             createdAt = System.currentTimeMillis()
                         )
 
+                        allSettlements.add(settlement)
+
+                        // Save individual offset settlement
                         when (addSettlementUseCase(settlement)) {
-                            is ResultWrapper.Success -> {
-                                Log.d(TAG, "Offset settlement: from=$fromUser to=$toUser amount=$amount groupId=${breakdown.groupId}")
-                            }
                             is ResultWrapper.Error -> {
-                                Log.e(TAG, "Offset settlement for group ${breakdown.groupId} failed")
+                                Log.e("SettlementViewModel", "Failed to settle offset: ${breakdown.groupName}")
                             }
                             else -> Unit
                         }
                     }
-                } else {
-                    Log.d(TAG, "Selected ($selectedTotal) < Offset ($offsetTotal) - NOT settling offsets")
+                }
+            }
+            // Create final summary settlement
+            if (allSettlements.isNotEmpty()) {
+                val totalAmount = allSettlements.sumOf { it.amount }
+                val firstSettlement = allSettlements.first()
+
+                val finalSettlement = Settlement(
+                    fromUserId = firstSettlement.fromUserId,
+                    toUserId = firstSettlement.toUserId,
+                    amount = totalAmount,
+                    note = note,
+                    groupId = null,
+                    groups = settledGroupNames.distinct(),
+                    type = "final",
+                    status = "completed",
+                    createdAt = System.currentTimeMillis()
+                )
+
+                when (addSettlementUseCase(finalSettlement)) {
+                    is ResultWrapper.Error -> {
+                        Log.e("SettlementViewModel", "Failed to save final settlement summary")
+                    }
+                    else -> {
+                        Log.d("SettlementViewModel", "Final settlement saved with groups: $settledGroupNames")
+                    }
                 }
             }
 
