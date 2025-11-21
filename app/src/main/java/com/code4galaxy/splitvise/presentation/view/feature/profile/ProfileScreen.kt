@@ -641,6 +641,8 @@ import com.code4galaxy.splitvise.presentation.viewmodel.UserViewModel
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch
 import android.widget.Toast
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.platform.LocalConfiguration
 import com.code4galaxy.splitvise.data.local.SecurePrefs
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -675,6 +677,7 @@ fun ProfileScreen(
 
     val context = LocalContext.current
     val securePrefs = SecurePrefs(context)
+    var biometricEnabled by remember { mutableStateOf(securePrefs.isBiometricEnabled()) }
     val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
     val versionName = packageInfo.versionName ?: "1.0.0"
 
@@ -953,6 +956,7 @@ fun ProfileScreen(
 
 
                     if (showSecuritySheet) {
+                        val screenHeight = LocalConfiguration.current.screenHeightDp.dp
                         ModalBottomSheet(
                             onDismissRequest = { showSecuritySheet = false },
                             dragHandle = null,
@@ -963,6 +967,7 @@ fun ProfileScreen(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .heightIn(max = screenHeight * 0.82f)
                                     .padding(24.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
@@ -1007,6 +1012,7 @@ fun ProfileScreen(
                                 // Enable now
                                 Button(
                                     onClick ={  securePrefs.setBiometricEnabled(true)
+                                        biometricEnabled = true
                                         Toast.makeText(context, "Biometric login enabled!", Toast.LENGTH_SHORT).show()
                                         showSecuritySheet = false},
                                     colors = ButtonDefaults.buttonColors(
@@ -1040,7 +1046,24 @@ fun ProfileScreen(
 
 
 
-                    SettingRow(Icons.Default.Security, stringResource(R.string.security),  onClick = { showSecuritySheet = true })
+//                    SettingRow(Icons.Default.Security, stringResource(R.string.security),  onClick = { showSecuritySheet = true })
+
+                    SettingRow(
+                        icon = Icons.Default.Security,
+                        text = if (biometricEnabled) "Disable Biometric Login" else "Enable Biometric Login",
+                        onClick = {
+                            if (biometricEnabled) {
+                                // Disable biometric immediately
+                                securePrefs.setBiometricEnabled(false)
+                                biometricEnabled = false
+                                Toast.makeText(context, "Biometric login disabled", Toast.LENGTH_SHORT).show()
+                            } else {
+                                // Open bottom sheet to enable biometric
+                                showSecuritySheet = true
+                            }
+                        }
+                    )
+
 
                     SettingRow(
                         icon = Icons.AutoMirrored.Filled.Chat,
