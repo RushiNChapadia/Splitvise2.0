@@ -1,6 +1,7 @@
 package com.code4galaxy.splitvise.presentation.view.feature.activity
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,12 +16,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
@@ -88,7 +91,15 @@ fun ActivityScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(imageVector = Icons.Outlined.NoteAlt, contentDescription = "Note Icon")
+                    Image(
+                        painter = painterResource(R.drawable.empty_mailbox_8066044_cropped),
+                        contentDescription = null,
+                        modifier = Modifier.size(200.dp),
+                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
+                    )
+
+
+
                     Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_12_dp)))
                     Text(
                         text = stringResource(R.string.no_activities_yet),
@@ -100,8 +111,7 @@ fun ActivityScreen(
             }
         }
         else -> LazyColumn(modifier = Modifier.background(MaterialTheme.colorScheme.background)) {
-            val grouped: Map<String, List<Activities>> = state.activities
-                .sortedByDescending { it.createdAt }
+            val grouped: Map<String, List<Activities>> = state.activities.sortedByDescending { it.createdAt }
                 .groupBy { getDateGroup(it.createdAt) }
 
             grouped.forEach { (dateLabel, items) ->
@@ -117,15 +127,38 @@ fun ActivityScreen(
                             amountColor = Color(0xFFD93025),
                             iconBgColor = Color(0xFFD75348)
                         )
-                        "SETTLE_UP" -> ActivityItem(
-                            icon = R.drawable.outline_contract_24,
-                            title = activity.message,
-                            subtitle = "",
-                            amount = "",
-                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
-                            amountColor = Color(0xFF00A86B),
-                            iconBgColor = Color(0xFF00A86B)
-                        )
+                        "SETTLEMENT_ADDED" -> {
+                            val isUserPayer = activity.paidByUserId == activity.userId
+
+                            val message = if (isUserPayer) {
+                                stringResource(
+                                    R.string.settlement_you_paid,
+                                    activity.paidTo,
+                                    activity.currency,
+                                    activity.amount.toString()
+                                )
+                            } else {
+                                stringResource(
+                                    R.string.settlement_paid_you,
+                                    activity.paidBy,
+                                    activity.currency,
+                                    activity.amount.toString()
+                                )
+                            }
+
+                            ActivityItem(
+                                icon = R.drawable.outline_contract_24,
+                                title = message,
+                                subtitle = "",
+                                amount = "",
+                                time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(
+                                    Date(activity.createdAt)
+                                ),
+                                amountColor = Color(0xFF00A86B),
+                                iconBgColor = Color(0xFF00A86B)
+                            )
+                        }
+
                         "FRIEND_ADDED" -> ActivityItem(
                             icon = R.drawable.outline_person_add_24,
                             title = activity.message,
@@ -260,21 +293,21 @@ fun getDateGroup(timestamp: Long): String {
 }
 
 
-@Preview(showSystemUi = true, showBackground = true)
-@Composable
-private fun ActivityItemCardPrev() {
-    // Sample data: A list of activities
-    val sampleActivities = listOf(
-        ActivityItem(
-            icon = R.drawable.group_deleted,
-            title = "Group deleted",
-            subtitle = "",
-            amount = "",
-            time = "4:30 PM",
-            amountColor = Color.Gray,
-            iconBgColor = Color(0xFF6C63FF)
-        )
-    )
-
-    sampleActivities.forEach { item -> ActivityItemCard(item) }
-}
+//@Preview(showSystemUi = true, showBackground = true)
+//@Composable
+//private fun ActivityItemCardPrev() {
+//    // Sample data: A list of activities
+//    val sampleActivities = listOf(
+//        ActivityItem(
+//            icon = R.drawable.group_deleted,
+//            title = "Group deleted",
+//            subtitle = "",
+//            amount = "",
+//            time = "4:30 PM",
+//            amountColor = Color.Gray,
+//            iconBgColor = Color(0xFF6C63FF)
+//        )
+//    )
+//
+//    sampleActivities.forEach { item -> ActivityItemCard(item) }
+//}

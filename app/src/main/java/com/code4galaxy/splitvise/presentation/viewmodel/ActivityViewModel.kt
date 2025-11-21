@@ -25,7 +25,6 @@ class ActivityViewModel @Inject constructor(
      fun handleIntent(intent: ActivityIntent) {
           when (intent) {
                is ActivityIntent.LoadActivities -> observeUserActivities(intent.userId)
-               is ActivityIntent.AddExpense -> addExpense(intent.userId, intent.expense)
           }
      }
 
@@ -45,19 +44,6 @@ class ActivityViewModel @Inject constructor(
                          )
                     }
                }
-          }
-     }
-
-     private fun addExpense(userId: String, expense: ExpenseDto) {
-          viewModelScope.launch {
-               val activity = Activities(
-                    type = "ADD_EXPENSE",
-                    message = "You added '${expense.title}' of ₹${expense.amount}",
-                    userId = expense.paidBy ?: userId,
-                    groupId = expense.groupId?:"",
-                    createdAt = System.currentTimeMillis()
-               )
-               repository.addActivity(userId, activity)
           }
      }
 }

@@ -222,4 +222,8 @@
     <string name="user">Usuario</string>
     <string name="bot">Bot</string>
     <string name="skip">Omitir</string>
+    <string name="select_avatar">Seleccionar avatar</string>
+    <string name="settlement_you_paid">Pagaste a %1$s %2$s %3$s</string>
+    <string name="settlement_paid_you">%1$s te pagó %2$s %3$s</string>
+
 </resources>

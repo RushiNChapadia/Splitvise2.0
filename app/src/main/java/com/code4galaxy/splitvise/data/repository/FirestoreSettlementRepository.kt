@@ -56,25 +56,57 @@ class FirestoreSettlementRepository @Inject constructor(
             .await()
         val toUserName = toUserDoc.getString("name")
 
-        // For the payer
+        // Activity for payer  // you paid
         val payerActivity = Activities(
             type = "SETTLEMENT_ADDED",
-            message = "You paid to ${toUserName ?: "someone"} of $currency ${dto.amount}",
-            userId = dto.fromUserId ?: "userId",
-            groupId = dto.groupId ?: "groupId",
+            paidBy = fromUserName?:"fromUserName",
+            paidByUserId = dto.fromUserId ?: "paidByUserId",
+            paidTo = toUserName?:"toUserName",
+            paidToUserId = dto.toUserId ?: "paidToUserId",
+            amount = dto.amount ?: 0.0,
+            message = dto.note?:"",
+            currency = currency,
+            userId = dto.fromUserId ?: "",
+            groupId = dto.groupId ?: "",
             createdAt = System.currentTimeMillis()
         )
         activityRepo.addActivity(dto.fromUserId ?: "userId", payerActivity)
 
-        // For the receiver
+        // Activity for receiver
         val receiverActivity = Activities(
             type = "SETTLEMENT_ADDED",
-            message = "${fromUserName ?: "Someone"} paid you $currency ${dto.amount}",
-            userId = dto.toUserId ?: "userId",
-            groupId = dto.groupId ?: "groupId",
+            paidBy = fromUserName?:"fromUserName",
+            paidByUserId = dto.fromUserId ?: "paidByUserId",
+            paidTo = toUserName?:"toUserName",
+            paidToUserId = dto.toUserId ?: "paidToUserId",
+            amount = dto.amount ?: 0.0,
+            message = dto.note?:"",
+            currency = currency,
+            userId = dto.toUserId ?: "",
+            groupId = dto.groupId ?: "",
             createdAt = System.currentTimeMillis()
         )
         activityRepo.addActivity(dto.toUserId ?: "userId", receiverActivity)
+
+        // For the payer
+//        val payerActivity = Activities(
+//            type = "SETTLEMENT_ADDED",
+//            message = "You paid to ${toUserName ?: "someone"} of $currency ${dto.amount}",
+//            userId = dto.fromUserId ?: "userId",
+//            groupId = dto.groupId ?: "groupId",
+//            createdAt = System.currentTimeMillis()
+//        )
+//        activityRepo.addActivity(dto.fromUserId ?: "userId", payerActivity)
+//
+//        // For the receiver
+//        val receiverActivity = Activities(
+//            type = "SETTLEMENT_ADDED",
+//            message = "${fromUserName ?: "Someone"} paid you $currency ${dto.amount}",
+//            userId = dto.toUserId ?: "userId",
+//            groupId = dto.groupId ?: "groupId",
+//            createdAt = System.currentTimeMillis()
+//        )
+//        activityRepo.addActivity(dto.toUserId ?: "userId", receiverActivity)
     }
 
     override suspend fun getAllSettlements(): ResultWrapper<List<Settlement>> {
