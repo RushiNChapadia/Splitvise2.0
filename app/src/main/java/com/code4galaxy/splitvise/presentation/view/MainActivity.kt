@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -10,13 +11,17 @@ import androidx.compose.runtime.getValue
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.code4galaxy.splitvise.di.dataStore
 import com.code4galaxy.splitvise.domain.usecase.UserPreferencesManager
 import com.code4galaxy.splitvise.presentation.SetStatusBarColor
+import com.code4galaxy.splitvise.presentation.view.feature.language.LocaleUtils
 import com.code4galaxy.splitvise.presentation.view.navigation.SplitBuddyNavHost
 import com.code4galaxy.splitvise.presentation.view.theme.SplitViseTheme
 import com.code4galaxy.splitvise.presentation.viewmodel.ThemeViewModel
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -31,6 +36,14 @@ class MainActivity : FragmentActivity() {
           val localeContext = LocaleUtils.setLocale(newBase, prefFlow)
           super.attachBaseContext(localeContext)
       }*/
+
+    override fun attachBaseContext(newBase: Context) {
+        val lang = runBlocking {
+            newBase.dataStore.data.first()[UserPreferencesManager.KEY_LANGUAGE] ?: "en"
+        }
+        val newContext = LocaleUtils.setLocale(newBase, lang)
+        super.attachBaseContext(newContext)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
