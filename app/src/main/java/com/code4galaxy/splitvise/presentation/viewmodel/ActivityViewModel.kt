@@ -22,10 +22,9 @@ class ActivityViewModel @Inject constructor(
      private val _state = MutableStateFlow(ActivityState())
      val state: StateFlow<ActivityState> = _state
 
-     fun handleIntent(intent: ActivityIntent, currentUserId: String) {
+     fun handleIntent(intent: ActivityIntent) {
           when (intent) {
                is ActivityIntent.LoadActivities -> observeUserActivities(intent.userId)
-               is ActivityIntent.AddExpense -> addExpense(intent.userId, intent.expense)
           }
      }
 
@@ -45,38 +44,6 @@ class ActivityViewModel @Inject constructor(
                          )
                     }
                }
-          }
-     }
-
-     fun observeGroupActivities(groupId: String) {
-          viewModelScope.launch {
-               repository.observeGroupActivities(groupId).collect { result ->
-                    when (result) {
-                         is ResultWrapper.Loading -> _state.value = _state.value.copy(isLoading = true)
-                         is ResultWrapper.Success -> _state.value = _state.value.copy(
-                              isLoading = false,
-                              activities = result.data,
-                              error = null
-                         )
-                         is ResultWrapper.Error -> _state.value = _state.value.copy(
-                              isLoading = false,
-                              error = result.throwable.message
-                         )
-                    }
-               }
-          }
-     }
-
-     private fun addExpense(userId: String, expense: ExpenseDto) {
-          viewModelScope.launch {
-               val activity = Activities(
-                    type = "ADD_EXPENSE",
-                    message = "You added '${expense.title}' of ₹${expense.amount}",
-                    userId = expense.paidBy ?: userId,
-                    groupId = expense.groupId?:"",
-                    createdAt = System.currentTimeMillis()
-               )
-               repository.addActivity(userId, activity)
           }
      }
 }

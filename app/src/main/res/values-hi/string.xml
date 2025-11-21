@@ -218,6 +218,9 @@
     <string name="user">उपयोगकर्ता</string>
     <string name="bot">बॉट</string>
     <string name="skip">छोड़ें</string>
+    <string name="select_avatar">अवतार चुनें</string>
+    <string name="settlement_you_paid">आपने %1$s को %2$s %3$s भुगतान किया</string>
+    <string name="settlement_paid_you">%1$s ने आपको %2$s %3$s भुगतान किया</string>
 
     <string name="select_avatar">अवतार चुनें</string>
     <string name="show_password">पासवर्ड दिखाएँ</string>

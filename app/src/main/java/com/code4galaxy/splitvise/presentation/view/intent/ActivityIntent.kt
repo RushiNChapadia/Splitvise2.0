@@ -5,6 +5,5 @@ import com.code4galaxy.splitvise.data.datamodel.ExpenseDto
 
 sealed class ActivityIntent {
     data class LoadActivities(val userId: String) : ActivityIntent()
-    data class AddExpense(val userId: String, val expense: ExpenseDto) : ActivityIntent()
 }
 
