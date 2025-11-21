@@ -10,6 +10,7 @@ data class FriendDto(
     var owedAmount: Double = 0.0,
     var userId: String = "",
     var createdAt: Long? = null,
-    var userRef: String = ""
+    var userRef: String = "",
+    var deleted: Boolean = false
 )
 

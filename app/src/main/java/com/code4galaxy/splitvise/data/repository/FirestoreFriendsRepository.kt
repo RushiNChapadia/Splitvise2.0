@@ -42,13 +42,21 @@ class FirestoreFriendsRepository @Inject constructor(
             }
 
             val existingFriendQuery = friendsCollection()
-                .whereEqualTo("userRef", currentUserId)
-                .whereEqualTo("userId", idFriendFromUserTable)
+                .whereEqualTo("userRef", idFriendFromUserTable)
+                .whereEqualTo("userId", currentUserId)
                 .get()
                 .await()
 
+            var existingIdFriend = ""
             if (!existingFriendQuery.isEmpty) {
-                return ResultWrapper.Error(Exception("This friend already exists"))
+                val doc = existingFriendQuery.documents.first()
+                val isDeleted = doc.getBoolean("deleted") ?: false
+
+                if (!isDeleted) {
+                   return ResultWrapper.Error(Exception("This friend already exists"))
+                } else {
+                    existingIdFriend = doc.id
+                }
             }
 
             val currentUserSnapshot = firestore.collection("users")
@@ -65,6 +73,7 @@ class FirestoreFriendsRepository @Inject constructor(
                 userRef = idFriendFromUserTable
                 userId = currentUserId
                 createdAt = System.currentTimeMillis()
+                deleted = false
             }
 
             val currentUserLikeFriend = FriendDto(
@@ -73,27 +82,45 @@ class FirestoreFriendsRepository @Inject constructor(
                 userId = idFriendFromUserTable,
                 name = currentUserName,
                 email = currentUserEmail,
-                createdAt = System.currentTimeMillis()
+                createdAt = System.currentTimeMillis(),
+                deleted = false
             )
 
             val reverseQuery = friendsCollection()
-                .whereEqualTo("userRef", idFriendFromUserTable)
-                .whereEqualTo("userId", currentUserId)
+                .whereEqualTo("userRef", currentUserId)
+                .whereEqualTo("userId", idFriendFromUserTable)
                 .get()
                 .await()
 
+            var existingIdReverseFriend = ""
             if (!reverseQuery.isEmpty) {
-                return ResultWrapper.Error(Exception("Reverse friend already exists"))
+                val doc = reverseQuery.documents.first()
+                val isDeleted = doc.getBoolean("deleted") ?: false
+
+//                if (!isDeleted) {
+//                    return ResultWrapper.Error(Exception("Reverse friend already exists"))
+//                } else {
+                    existingIdReverseFriend = doc.id
+//                }
             }
 
 
             firestore.runTransaction { transaction ->
 
-                val idFriend = dtoFriend.id
-                    ?: throw Exception("Friend creation failed")
+                val idFriend  = if (existingIdFriend!="") {
+                    existingIdFriend
+                }else{
+                    dtoFriend.id
+                        ?: throw Exception("Friend creation failed")
+                }
 
-                val idCurrentUserLikeFriend = currentUserLikeFriend.id
-                    ?: throw Exception("Reverse friend creation failed")
+
+                val idCurrentUserLikeFriend  = if (existingIdReverseFriend!="") {
+                    existingIdReverseFriend
+                }else{
+                    dtoFriend.id
+                        ?: throw Exception("Reverse friend creation failed")
+                }
 
                 val refAB = friendsCollection().document(idFriend)
                 transaction.set(refAB, dtoFriend)
@@ -105,7 +132,13 @@ class FirestoreFriendsRepository @Inject constructor(
                 transaction.update(userFriendRef, "friends", FieldValue.arrayUnion(dtoFriend))
 
                 val userCurrentRef = firestore.collection("users").document(idFriendFromUserTable)
-                transaction.update(userCurrentRef, "friends", FieldValue.arrayUnion(currentUserLikeFriend))
+                if (existingIdReverseFriend!="") {
+                    transaction.update(
+                        userCurrentRef,
+                        "friends",
+                        FieldValue.arrayUnion(currentUserLikeFriend)
+                    )
+                }
             }.await()
 
             activityRepo.addActivity(
@@ -139,14 +172,114 @@ class FirestoreFriendsRepository @Inject constructor(
         return try {
             val snapshot = friendsCollection()
                 .whereEqualTo("userId", userId)
+                .whereEqualTo("deleted", false)
                 .get()
                 .await()
+
 
             val friends = snapshot.documents.mapNotNull { doc ->
                 doc.toObject(FriendDto::class.java)?.toFriend()
             }
 
             ResultWrapper.Success(friends)
+        } catch (e: Exception) {
+            ResultWrapper.Error(e)
+        }
+    }
+
+    override suspend fun deleteFriend(
+        userId: String,
+        friendId: String
+    ): ResultWrapper<Unit> {
+
+        return try {
+
+            val directQuery = friendsCollection()
+                .whereEqualTo("userRef", friendId)
+                .whereEqualTo("userId", userId)
+                .whereEqualTo("deleted", false)
+                .get()
+                .await()
+
+            val reverseQuery = friendsCollection()
+                .whereEqualTo("userRef", userId)
+                .whereEqualTo("userId", friendId)
+                .whereEqualTo("deleted", false)
+                .get()
+                .await()
+
+            if (directQuery.isEmpty && reverseQuery.isEmpty) {
+                return ResultWrapper.Error(Exception("Friend relationship not found"))
+            }
+
+            firestore.runTransaction { transaction ->
+
+                var directFriendObj: FriendDto? = null
+                var reverseFriendObj: FriendDto? = null
+
+                if (!directQuery.isEmpty) {
+                    val doc = directQuery.documents.first()
+                    directFriendObj = doc.toObject(FriendDto::class.java)
+
+                    transaction.update(doc.reference, mapOf(
+                        "deleted" to true,
+                        "updatedAt" to System.currentTimeMillis()
+                    ))
+                }
+
+                if (!reverseQuery.isEmpty) {
+                    val doc = reverseQuery.documents.first()
+                    reverseFriendObj = doc.toObject(FriendDto::class.java)
+
+                    transaction.update(doc.reference, mapOf(
+                        "deleted" to true,
+                        "updatedAt" to System.currentTimeMillis()
+                    ))
+                }
+
+                directFriendObj?.let {
+                    val currentUserRef = firestore.collection("users").document(userId)
+                    transaction.update(
+                        currentUserRef,
+                        "friends",
+                        FieldValue.arrayRemove(it)
+                    )
+                }
+
+                reverseFriendObj?.let {
+                    val friendRef = firestore.collection("users").document(friendId)
+                    transaction.update(
+                        friendRef,
+                        "friends",
+                        FieldValue.arrayRemove(it)
+                    )
+                }
+
+            }.await()
+
+
+            activityRepo.addActivity(
+                userId,
+                Activities(
+                    type = "FRIEND_DELETED",
+                    message = "You removed this friend",
+                    userId = userId,
+                    createdAt = System.currentTimeMillis()
+                )
+            )
+
+            activityRepo.addActivity(
+                friendId,
+                Activities(
+                    type = "FRIEND_DELETED",
+                    message = "You were removed from friends",
+                    userId = friendId,
+                    createdAt = System.currentTimeMillis()
+                )
+            )
+
+            ResultWrapper.Success(Unit)
+
         } catch (e: Exception) {
             ResultWrapper.Error(e)
         }
