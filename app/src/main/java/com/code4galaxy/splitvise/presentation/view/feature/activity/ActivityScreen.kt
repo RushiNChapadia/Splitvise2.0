@@ -53,79 +53,6 @@ fun SectionTitle(title: String) {
 }
 
 @Composable
-fun ActivityItemCard(item: ActivityItem) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = dimensionResource(R.dimen.dimen_16_dp), vertical = dimensionResource(R.dimen.dimen_6_dp)),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.dimen_2_dp)),
-        shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_16_dp))
-    ) {
-        Row(
-            modifier = Modifier.padding(dimensionResource(R.dimen.dimen_12_dp))
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(dimensionResource(R.dimen.dimen_48_dp))
-                    .clip(CircleShape)
-                    .background(item.iconBgColor.copy(alpha = 0.2f))
-                    .align(Alignment.CenterVertically),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(id = item.icon),
-                    contentDescription = null,
-                    tint = item.iconBgColor,
-                    modifier = Modifier.size(dimensionResource(R.dimen.dimen_24_dp))
-                )
-            }
-
-            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.dimen_12_dp)))
-
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .align(Alignment.CenterVertically)
-            ) {
-                Text(
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    text = item.title,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 16.sp
-                )
-                if (item.subtitle.isNotEmpty()) {
-                    Text(
-                        text = item.subtitle,
-                        fontSize = 14.sp,
-                        color = Color.Gray
-                    )
-                }
-            }
-
-            Column(
-                horizontalAlignment = Alignment.End,
-                modifier = Modifier.align(Alignment.Top)
-            ) {
-                Text(
-                    text = item.time,
-                    fontSize = 12.sp,
-                    color = Color.Gray
-                )
-                if (item.amount.isNotEmpty()) {
-                    Text(
-                        text = item.amount,
-                        color = item.amountColor,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-
-        }
-    }
-}
-@Composable
 fun ActivityScreen(
     viewModel: ActivityViewModel = hiltViewModel(),
     onOpenGroup: (String) -> Unit,
@@ -135,11 +62,7 @@ fun ActivityScreen(
     val currentUserId = remember { FirebaseAuth.getInstance().currentUser?.uid ?: "" }
 
     LaunchedEffect(groupId) {
-        if (groupId != null) {
-            viewModel.observeGroupActivities(groupId)
-        } else if (currentUserId.isNotEmpty()) {
-            viewModel.handleIntent(ActivityIntent.LoadActivities(currentUserId), currentUserId)
-        }
+        viewModel.handleIntent(ActivityIntent.LoadActivities(currentUserId))
     }
 
     when {
@@ -247,6 +170,79 @@ fun ActivityScreen(
     }
 }
 
+@Composable
+fun ActivityItemCard(item: ActivityItem) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = dimensionResource(R.dimen.dimen_16_dp), vertical = dimensionResource(R.dimen.dimen_6_dp)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.dimen_2_dp)),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_16_dp))
+    ) {
+        Row(
+            modifier = Modifier.padding(dimensionResource(R.dimen.dimen_12_dp))
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(dimensionResource(R.dimen.dimen_48_dp))
+                    .clip(CircleShape)
+                    .background(item.iconBgColor.copy(alpha = 0.2f))
+                    .align(Alignment.CenterVertically),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = item.icon),
+                    contentDescription = null,
+                    tint = item.iconBgColor,
+                    modifier = Modifier.size(dimensionResource(R.dimen.dimen_24_dp))
+                )
+            }
+
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.dimen_12_dp)))
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .align(Alignment.CenterVertically)
+            ) {
+                Text(
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    text = item.title,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 16.sp
+                )
+                if (item.subtitle.isNotEmpty()) {
+                    Text(
+                        text = item.subtitle,
+                        fontSize = 14.sp,
+                        color = Color.Gray
+                    )
+                }
+            }
+
+            Column(
+                horizontalAlignment = Alignment.End,
+                modifier = Modifier.align(Alignment.Top)
+            ) {
+                Text(
+                    text = item.time,
+                    fontSize = 12.sp,
+                    color = Color.Gray
+                )
+                if (item.amount.isNotEmpty()) {
+                    Text(
+                        text = item.amount,
+                        color = item.amountColor,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
+        }
+    }
+}
 
 fun getDateGroup(timestamp: Long): String {
     val now = System.currentTimeMillis()
