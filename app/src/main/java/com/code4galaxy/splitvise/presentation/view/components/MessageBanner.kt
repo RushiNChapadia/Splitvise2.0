@@ -13,9 +13,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.code4galaxy.splitvise.R
 
 @Composable
 fun MessageBanner(
@@ -28,22 +29,25 @@ fun MessageBanner(
 ) {
     Box(
         modifier = modifier
-            .height(55.dp)
+            .height(dimensionResource(id = R.dimen.dimen_55_dp))
             .fillMaxWidth()
             .background(
                 color = backgroundColor,
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(dimensionResource(id = R.dimen.dimen_14_dp))
             ),
         contentAlignment = Alignment.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = iconTint,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(dimensionResource(id = R.dimen.dimen_24_dp))
             )
-            Spacer(modifier = Modifier.width(8.dp))
+
+            Spacer(modifier = Modifier.width(dimensionResource(id = R.dimen.dimen_8_dp)))
+
             Text(
                 text = message,
                 fontSize = 14.sp,

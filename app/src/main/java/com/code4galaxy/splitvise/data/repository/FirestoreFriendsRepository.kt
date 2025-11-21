@@ -34,12 +34,16 @@ class FirestoreFriendsRepository @Inject constructor(
             }
 
             val userDoc = userQuery.documents.first()
-            val userId = userDoc.id
+            val idFriendFromUserTable = userDoc.id
+            val currentUserId = friend.userId
 
-            //check if user already exist
+            if (currentUserId == idFriendFromUserTable) {
+                return ResultWrapper.Error(Exception("You cannot add yourself as a friend"))
+            }
+
             val existingFriendQuery = friendsCollection()
-                .whereEqualTo("userRef", userId)
-                .whereEqualTo("userId", friend.userId)
+                .whereEqualTo("userRef", currentUserId)
+                .whereEqualTo("userId", idFriendFromUserTable)
                 .get()
                 .await()
 
@@ -47,34 +51,83 @@ class FirestoreFriendsRepository @Inject constructor(
                 return ResultWrapper.Error(Exception("This friend already exists"))
             }
 
+            val currentUserSnapshot = firestore.collection("users")
+                .document(currentUserId)
+                .get()
+                .await()
 
-            val dto = friend.toDto()
-            val ref = friendsCollection().document()
+            val currentUserName = currentUserSnapshot.getString("name") ?: ""
+            val currentUserEmail = currentUserSnapshot.getString("email") ?: ""
 
-            dto.id = ref.id
-            dto.userRef = userId
 
-            //check if you try add themself like friend
-            if (dto.userId ==  dto.userRef) {
-                return ResultWrapper.Error(Exception("You cannot add yourself as a friend"))
+            val dtoFriend = friend.toDto().apply {
+                id = friendsCollection().document().id
+                userRef = idFriendFromUserTable
+                userId = currentUserId
+                createdAt = System.currentTimeMillis()
             }
 
-            if (dto.createdAt == null) dto.createdAt = friend.createdAt
-
-            ref.set(dto).await()
-
-            val userRef = firestore.collection("users").document(friend.userId)
-            userRef.update("friends", FieldValue.arrayUnion(dto)).await()
-
-            // Add activity for adding friend
-            val activity = Activities(
-                type = "FRIEND_ADDED",
-                message = "You added ${friend.name} as a friend",
-                userId = friend.userId,
+            val currentUserLikeFriend = FriendDto(
+                id = friendsCollection().document().id,
+                userRef = currentUserId,
+                userId = idFriendFromUserTable,
+                name = currentUserName,
+                email = currentUserEmail,
                 createdAt = System.currentTimeMillis()
             )
 
-            activityRepo.addActivity(friend.userId, activity)
+            val reverseQuery = friendsCollection()
+                .whereEqualTo("userRef", idFriendFromUserTable)
+                .whereEqualTo("userId", currentUserId)
+                .get()
+                .await()
+
+            if (!reverseQuery.isEmpty) {
+                return ResultWrapper.Error(Exception("Reverse friend already exists"))
+            }
+
+
+            firestore.runTransaction { transaction ->
+
+                val idFriend = dtoFriend.id
+                    ?: throw Exception("Friend creation failed")
+
+                val idCurrentUserLikeFriend = currentUserLikeFriend.id
+                    ?: throw Exception("Reverse friend creation failed")
+
+                val refAB = friendsCollection().document(idFriend)
+                transaction.set(refAB, dtoFriend)
+
+                val refBA = friendsCollection().document(idCurrentUserLikeFriend)
+                transaction.set(refBA, currentUserLikeFriend)
+
+                val userFriendRef = firestore.collection("users").document(currentUserId)
+                transaction.update(userFriendRef, "friends", FieldValue.arrayUnion(dtoFriend))
+
+                val userCurrentRef = firestore.collection("users").document(idFriendFromUserTable)
+                transaction.update(userCurrentRef, "friends", FieldValue.arrayUnion(currentUserLikeFriend))
+            }.await()
+
+            activityRepo.addActivity(
+                currentUserId,
+                Activities(
+                    type = "FRIEND_ADDED",
+                    message = "You added ${friend.name} as a friend",
+                    userId = currentUserId,
+                    createdAt = System.currentTimeMillis()
+                )
+            )
+
+            activityRepo.addActivity(
+                idFriendFromUserTable,
+                Activities(
+                    type = "FRIEND_ADDED",
+                    message = "$currentUserName added you as a friend",
+                    userId = idFriendFromUserTable,
+                    createdAt = System.currentTimeMillis()
+                )
+            )
+
             ResultWrapper.Success(Unit)
 
         } catch (e: Exception) {
