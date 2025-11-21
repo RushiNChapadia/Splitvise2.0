@@ -99,6 +99,8 @@ fun HelpSupportScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .safeContentPadding()
+                    .imePadding()
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .padding(horizontal = 12.dp, vertical = 8.dp)
                     .padding(bottom = 10.dp),
@@ -156,7 +158,8 @@ fun HelpSupportScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
+                .imePadding()
+                .safeContentPadding()
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
             contentPadding = PaddingValues(vertical = 24.dp)
