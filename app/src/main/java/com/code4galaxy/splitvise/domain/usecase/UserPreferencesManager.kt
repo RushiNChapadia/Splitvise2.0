@@ -22,6 +22,7 @@ class UserPreferencesManager @Inject constructor(
         val KEY_LANGUAGE = stringPreferencesKey("language") // e.g. en, hi, fr
         val KEY_CURRENCY = stringPreferencesKey("currency") // e.g. USD, INR
         val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("is_onboarding_completed")
+        val KEY_BIOMETRIC_ENABLED = booleanPreferencesKey("biometric_enabled")
     }
 
     suspend fun saveUserSession(userId: String) {
@@ -72,4 +73,16 @@ class UserPreferencesManager @Inject constructor(
 
     fun isOnboardingCompleted(): Flow<Boolean> =
         dataStore.data.map { prefs -> prefs[KEY_ONBOARDING_COMPLETED] ?: false }
+
+    suspend fun setBiometricEnabled(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[KEY_BIOMETRIC_ENABLED] = enabled
+        }
+    }
+
+    //TODO: need to connect the UI with logic
+    fun isBiometricEnabled(): Flow<Boolean> =
+        dataStore.data.map { prefs ->
+            prefs[KEY_BIOMETRIC_ENABLED] ?: false
+        }
 }

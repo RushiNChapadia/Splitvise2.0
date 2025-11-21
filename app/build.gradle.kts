@@ -98,6 +98,6 @@ dependencies {
     implementation("androidx.compose.runtime:runtime")
     implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.ui:ui-tooling-preview")
-
+    implementation("androidx.biometric:biometric:1.2.0-alpha05")
 
 }

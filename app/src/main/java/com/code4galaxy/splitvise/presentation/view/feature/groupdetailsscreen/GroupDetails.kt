@@ -49,7 +49,6 @@ import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.UserDto
-import com.code4galaxy.splitvise.domain.Expense
 import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiState
 import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseViewModel
@@ -58,6 +57,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import android.app.Activity
+import com.code4galaxy.splitvise.domain.model.Expense
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -95,6 +95,8 @@ fun GroupDetailsScreen(
             insetsController.isAppearanceLightStatusBars = previousAppearance
         }
     }
+
+
 
     Scaffold(
         topBar = {

@@ -24,7 +24,7 @@
     <string name="signup_confirm_password_label">पासवर्ड की पुष्टि करें</string>
     <string name="signup_confirm_password_placeholder">अपना पासवर्ड पुष्टि करें</string>
     <string name="signup_button_text">खाता बनाएं</string>
-    <string name="signup_already_have_account">पहले से खाता है?</string>
+    <string name="signup_already_have_account">क्या आपके पास पहले से खाता है? लॉगिन करें</string>
     <string name="signup_login_link">लॉगिन</string>
     <string name="signup_terms_prefix">साइन अप करके आप हमारी शर्तों और नीतियों से सहमत होते हैं </string>
     <string name="signup_terms_link">शर्तें और नियम</string>
@@ -221,4 +221,14 @@
     <string name="select_avatar">अवतार चुनें</string>
     <string name="settlement_you_paid">आपने %1$s को %2$s %3$s भुगतान किया</string>
     <string name="settlement_paid_you">%1$s ने आपको %2$s %3$s भुगतान किया</string>
+
+    <string name="select_avatar">अवतार चुनें</string>
+    <string name="show_password">पासवर्ड दिखाएँ</string>
+    <string name="hide_password">पासवर्ड छिपाएँ</string>
+
+    <string name="select_groups_to_settle">उन समूहों को चुनें जिनका आप निपटान करना चाहते हैं</string>
+    <string name="settle_all_groups">सभी समूहों का निपटान करें</string>
+    <string name="total_settlement">कुल निपटान</string>
+    <string name="pay_user_amount">%1$s को %2$s का भुगतान करें</string>
+    <string name="record_payment_from_user">%1$s से %2$s दर्ज करें</string>
 </resources>

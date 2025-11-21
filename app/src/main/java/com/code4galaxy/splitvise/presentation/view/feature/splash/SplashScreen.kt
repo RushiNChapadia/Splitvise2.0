@@ -31,6 +31,21 @@ import com.code4galaxy.splitvise.presentation.view.theme.PrimaryGreen100
 import com.code4galaxy.splitvise.presentation.viewmodel.SplashViewModel
 import kotlinx.coroutines.delay
 
+/**
+ * A composable function that displays the splash screen of the application.
+ *
+ * This screen shows the app logo and name. It observes the user's login status and
+ * onboarding completion status from the [SplashViewModel] to decide the next navigation target.
+ * After a short delay, it navigates to the appropriate screen:
+ * - Onboarding screen if the user has not completed it.
+ * - Main application screen if the user is logged in and has completed onboarding.
+ * - Authentication screen if the user is not logged in but has completed onboarding.
+ *
+ * @param onNavigateToMain A lambda function to be invoked to navigate to the main part of the app.
+ * @param onNavigateToAuth A lambda function to be invoked to navigate to the authentication flow.
+ * @param onNavigateToOnboarding A lambda function to be invoked to navigate to the onboarding flow.
+ * @param viewModel An instance of [SplashViewModel] used to check user status, injected by Hilt.
+ */
 @Composable
 fun SplashScreen(
     onNavigateToMain: () -> Unit,
@@ -43,7 +58,7 @@ fun SplashScreen(
 
     LaunchedEffect(isUserLoggedIn) {
         if (isUserLoggedIn != null) {
-            delay(1500)
+            delay(1000)
             if (isOnboardingCompleted == false) {
                 onNavigateToOnboarding()
             } else {

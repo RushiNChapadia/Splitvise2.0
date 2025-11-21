@@ -23,7 +23,7 @@
     <string name="signup_confirm_password_label">Confirmar contraseña</string>
     <string name="signup_confirm_password_placeholder">Confirma tu contraseña</string>
     <string name="signup_button_text">Crear cuenta</string>
-    <string name="signup_already_have_account">¿Ya tienes una cuenta?</string>
+    <string name="signup_already_have_account">¿Ya tienes una cuenta? Iniciar sesión</string>
     <string name="signup_login_link">Iniciar sesión</string>
     <string name="signup_terms_prefix">Al registrarte, aceptas nuestros </string>
     <string name="signup_terms_link">Términos y Condiciones</string>
@@ -226,4 +226,11 @@
     <string name="settlement_you_paid">Pagaste a %1$s %2$s %3$s</string>
     <string name="settlement_paid_you">%1$s te pagó %2$s %3$s</string>
 
+    <string name="show_password">Mostrar contraseña</string>
+    <string name="hide_password">Ocultar contraseña</string>
+    <string name="select_groups_to_settle">Selecciona los grupos que quieres liquidar</string>
+    <string name="settle_all_groups">Liquidar todos los grupos</string>
+    <string name="total_settlement">Liquidación total</string>
+    <string name="pay_user_amount">Pagar a %1$s %2$s</string>
+    <string name="record_payment_from_user">Registrar %2$s de %1$s</string>
 </resources>

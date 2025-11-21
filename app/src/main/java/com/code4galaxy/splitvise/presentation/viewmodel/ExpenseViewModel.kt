@@ -3,9 +3,9 @@ package com.code4galaxy.splitvise.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.code4galaxy.splitvise.data.datamodel.UserDto
-import com.code4galaxy.splitvise.domain.Expense
-import com.code4galaxy.splitvise.domain.ParticipantShare
 import com.code4galaxy.splitvise.domain.ResultWrapper
+import com.code4galaxy.splitvise.domain.model.Expense
+import com.code4galaxy.splitvise.domain.model.ParticipantShare
 import com.code4galaxy.splitvise.domain.repository.FriendsRepository
 import com.code4galaxy.splitvise.domain.repository.GroupRepository
 import com.code4galaxy.splitvise.domain.usecase.expense.AddExpenseUseCase
@@ -37,21 +37,24 @@ class ExpenseViewModel @Inject constructor(
     private val auth: FirebaseAuth
 ) : ViewModel() {
 
-    // List screen state
+
+    enum class ExpenseSplitMethod {
+        EQUALLY,
+        BY_PERCENTAGE,
+        BY_SHARES
+    }
+
     private val _state = MutableStateFlow(ExpenseUiState())
     val state: StateFlow<ExpenseUiState> = _state.asStateFlow()
 
-    // Members for AddExpense screen
     private val _members = MutableStateFlow<List<UserDto>>(emptyList())
     val members: StateFlow<List<UserDto>> = _members.asStateFlow()
 
     private val _groupName = MutableStateFlow("")
     val groupName: StateFlow<String> = _groupName
 
-    // Add Expense form state
     private val _formState = MutableStateFlow(AddExpenseFormState())
     val formState: StateFlow<AddExpenseFormState> = _formState.asStateFlow()
-
 
     private val _events = Channel<ExpenseUiEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
@@ -64,26 +67,25 @@ class ExpenseViewModel @Inject constructor(
 
     fun submitIntent(intent: ExpenseIntent) = intents.trySend(intent)
 
+
+
     private fun processIntents() {
         viewModelScope.launch {
             for (intent in intents) {
                 when (intent) {
-                    is ExpenseIntent.LoadExpenses -> handleLoadExpenses(intent.groupId)
-
-
-                    // Validation & input building are done via formState + submitExpense().
-                    is ExpenseIntent.AddExpense -> {
-                        // no-op here; AddExpenseScreen calls submitExpense(groupId) directly
+                    is ExpenseIntent.LoadExpenses -> {
+                        handleLoadExpenses(intent.groupId)
                     }
-
+                    is ExpenseIntent.AddExpense -> {
+                        // old path not used by AddExpenseScreen anymore
+                    }
                     is ExpenseIntent.DeleteExpense -> {
-                        // implement if you add delete support
+                        // implement if you add delete
                     }
                 }
             }
         }
     }
-
 
     private fun handleLoadExpenses(groupId: String) {
         viewModelScope.launch {
@@ -121,159 +123,6 @@ class ExpenseViewModel @Inject constructor(
     }
 
 
-    fun submitExpense(groupId: String) {
-        viewModelScope.launch {
-            val currentUserId = auth.currentUser?.uid
-            if (currentUserId == null) {
-                _events.send(ExpenseUiEvent.ShowMessage("User not logged in"))
-                return@launch
-            }
-
-            val form = _formState.value
-
-            // validation
-            if (form.title.isBlank()) {
-                _formState.update { it.copy(titleError = "Please enter a title") }
-                _events.send(ExpenseUiEvent.ShowMessage("Please enter a title"))
-                return@launch
-            }
-
-            val totalAmount = form.amount.toDoubleOrNull()
-            if (totalAmount == null || totalAmount <= 0) {
-                _formState.update { it.copy(amountError = "Enter a valid amount") }
-                _events.send(ExpenseUiEvent.ShowMessage("Enter a valid amount"))
-                return@launch
-            }
-
-            if (form.selectedPeopleIds.isEmpty()) {
-                _events.send(ExpenseUiEvent.ShowMessage("Please select at least one member"))
-                return@launch
-            }
-
-            val paidBy = form.selectedPaidByUserId
-            if (paidBy.isNullOrBlank()) {
-                _events.send(ExpenseUiEvent.ShowMessage("Select who paid"))
-                return@launch
-            }
-
-            // You cannot create an expense only for yourself
-            if (form.selectedPeopleIds.size == 1 &&
-                form.selectedPeopleIds.contains(currentUserId) &&
-                paidBy == currentUserId
-            ) {
-                _events.send(
-                    ExpenseUiEvent.ShowMessage(
-                        "You cannot create an expense only for yourself"
-                    )
-                )
-                return@launch
-            }
-
-            // --- Build shares + Expense ---
-            try {
-                val splitAmount = totalAmount / form.selectedPeopleIds.size
-
-                val shares = form.selectedPeopleIds.map { userId ->
-                    ParticipantShare(
-                        userId = userId,
-                        amountOwed = splitAmount,
-                        status = if (userId == paidBy) "SETTLED" else "PENDING"
-                    )
-                }
-
-                val expense = Expense(
-                    title = form.title.trim(),
-                    amount = totalAmount,
-                    paidBy = paidBy,
-                    splitAmong = form.selectedPeopleIds,
-                    groupId = groupId,
-                    shares = shares,
-                    date = form.selectedDateMillis
-                )
-
-                _state.update { it.copy(isLoading = true, error = null) }
-
-                when (val res = addExpenseUseCase(groupId, expense)) {
-                    is ResultWrapper.Success -> {
-                        _state.update { it.copy(isLoading = false) }
-                        _events.send(ExpenseUiEvent.ExpenseAdded)
-                        _events.send(ExpenseUiEvent.ShowMessage("Expense added successfully"))
-                        // Reset form if you want
-                        _formState.value = AddExpenseFormState()
-                    }
-
-                    is ResultWrapper.Error -> {
-                        _state.update { it.copy(isLoading = false, error = res.throwable.message) }
-                        _events.send(
-                            ExpenseUiEvent.ShowMessage(
-                                "Error: ${res.throwable.message}"
-                            )
-                        )
-                    }
-
-                    else -> Unit
-                }
-            } catch (e: Exception) {
-                _state.update { it.copy(isLoading = false, error = e.message) }
-                _events.send(ExpenseUiEvent.ShowMessage("Invalid input"))
-            }
-        }
-    }
-
-    // MEMBERS LOADING
-
-    fun loadMembers(groupId: String?) {
-        viewModelScope.launch {
-            val userId = auth.currentUser?.uid ?: return@launch
-
-            val membersList: List<UserDto> = if (!groupId.isNullOrEmpty()) {
-                // From group
-                groupRepository.getGroupMembersv1(groupId)
-            } else {
-                // From friends (fallback)
-                when (val result = friendRepository.getFriends(userId)) {
-                    is ResultWrapper.Success -> result.data.map {
-                        UserDto(userId = it.userId, name = it.name, email = it.email)
-                    }
-                    else -> emptyList()
-                }
-            }
-
-            // Make sure "You" label appears for current user if present
-            val adjusted = membersList.map { user ->
-                if (user.userId == userId) user.copy(name = "You") else user
-            }
-
-            _members.value = adjusted
-
-
-            _formState.update {
-                it.copy(
-                    selectedPaidByUserId = userId,
-                    selectedPeopleIds = if (adjusted.isNotEmpty()) listOf(userId) else emptyList()
-                )
-            }
-        }
-    }
-
-    fun loadGroupName(groupId: String) {
-        viewModelScope.launch {
-            val result = groupRepository.getGroupById(groupId)
-            if (result is ResultWrapper.Success && result.data != null) {
-                _groupName.value = result.data.groupName
-            } else {
-                _groupName.value = "Group"
-            }
-        }
-    }
-
-
-
-    fun groupExpensesByMonth(): Map<String, List<Expense>> {
-        return getGroupDetailsUseCase.groupExpensesByMonth(_state.value.expenses)
-    }
-
-    // Form field updaters
 
     fun onTitleChange(newTitle: String) {
         _formState.update { it.copy(title = newTitle, titleError = null) }
@@ -299,7 +148,363 @@ class ExpenseViewModel @Inject constructor(
         }
     }
 
-    fun selectAllPeople(userIds: List<String>) {
-        _formState.update { it.copy(selectedPeopleIds = userIds) }
+    fun selectAllPeople(ids: List<String>) {
+        _formState.update { it.copy(selectedPeopleIds = ids) }
     }
+
+
+
+    fun loadMembers(groupId: String?) {
+        viewModelScope.launch {
+            val userId = auth.currentUser?.uid ?: return@launch
+
+            val membersList: List<UserDto> = if (!groupId.isNullOrEmpty()) {
+                groupRepository.getGroupMembersv1(groupId)
+            } else {
+                when (val result = friendRepository.getFriends(userId)) {
+                    is ResultWrapper.Success -> result.data.map {
+                        UserDto(userId = it.userId, name = it.name, email = it.email)
+                    }
+                    else -> emptyList()
+                }
+            }
+
+            _members.value = membersList.map { user ->
+                if (user.userId == userId) user.copy(name = "You") else user
+            }
+        }
+    }
+
+    fun loadGroupName(groupId: String) {
+        viewModelScope.launch {
+            val result = groupRepository.getGroupById(groupId)
+            if (result is ResultWrapper.Success && result.data != null) {
+                _groupName.value = result.data.groupName
+            } else {
+                _groupName.value = "Group"
+            }
+        }
+    }
+
+
+    fun groupExpensesByMonth(): Map<String, List<Expense>> {
+        return getGroupDetailsUseCase.groupExpensesByMonth(_state.value.expenses)
+    }
+
+
+
+    fun submitExpense(
+        groupId: String,
+        splitMethod: ExpenseSplitMethod,
+        percentageMap: Map<String, String>,
+        shareMap: Map<String, String>
+    ) {
+        viewModelScope.launch {
+            val current = _formState.value
+            var hasError = false
+
+
+            val title = current.title.trim()
+
+            when {
+                title.isBlank() -> {
+                    hasError = true
+                    _formState.update { it.copy(titleError = "Title is required") }
+                    _events.send(ExpenseUiEvent.ShowMessage("Please enter a title"))
+                }
+
+                title.length > 25 -> {
+                    hasError = true
+                    _formState.update { it.copy(titleError = "Max 25 characters allowed") }
+                    _events.send(ExpenseUiEvent.ShowMessage("Title cannot exceed 25 characters"))
+                }
+
+                // NEW: block titles that are just numbers
+                title.all { it.isDigit() } -> {
+                    hasError = true
+                    _formState.update { it.copy(titleError = "Title cannot be only numbers") }
+                    _events.send(ExpenseUiEvent.ShowMessage("Title must contain letters"))
+                }
+                else -> {
+                    _formState.update { it.copy(titleError = null) }
+                }
+            }
+
+
+            val amountDouble = current.amount.toDoubleOrNull()
+            if (amountDouble == null || amountDouble <= 0.0) {
+                hasError = true
+                _formState.update { it.copy(amountError = "Enter a valid amount") }
+                _events.send(ExpenseUiEvent.ShowMessage("Enter a valid amount"))
+            } else if (amountDouble > 100_000.0) {          // NEW
+                hasError = true
+                _formState.update { it.copy(amountError = "Amount cannot exceed 100,000") }
+                _events.send(ExpenseUiEvent.ShowMessage("Amount cannot exceed 100,000"))
+            } else {
+                _formState.update { it.copy(amountError = null) }
+            }
+
+
+            val paidByUserId: String? =
+                current.selectedPaidByUserId?.takeIf { it.isNotBlank() }
+                    ?: auth.currentUser?.uid
+
+            if (paidByUserId.isNullOrBlank()) {
+                hasError = true
+                _events.send(ExpenseUiEvent.ShowMessage("Please select who paid"))
+            }
+
+
+            val selectedIds: List<String> =
+                if (current.selectedPeopleIds.isEmpty()) {
+                    // default: all members
+                    members.value.map { it.userId }
+                } else {
+                    current.selectedPeopleIds
+                }
+
+            if (selectedIds.isEmpty()) {
+                hasError = true
+                _events.send(ExpenseUiEvent.ShowMessage("Select at least one participant"))
+            }
+
+            // for BY_PERCENTAGE, total must be exactly 100%
+            if (splitMethod == ExpenseSplitMethod.BY_PERCENTAGE) {
+                val totalPercent = selectedIds.sumOf { id ->
+                    percentageMap[id]?.toIntOrNull() ?: 0
+                }
+
+                if (totalPercent != 100) {
+                    hasError = true
+                    _events.send(
+                        ExpenseUiEvent.ShowMessage(
+                            "Percentages must add up to 100% before saving"
+                        )
+                    )
+                }
+            }
+
+
+            if (hasError || amountDouble == null || paidByUserId == null) return@launch
+
+            val amount = amountDouble
+            val payer = paidByUserId
+
+
+            val shares: List<ParticipantShare> = when (splitMethod) {
+                ExpenseSplitMethod.BY_PERCENTAGE -> {
+
+                    val selectedIds: List<String> =
+                        if (current.selectedPeopleIds.isEmpty()) {
+                            members.value.map { it.userId }
+                        } else {
+                            current.selectedPeopleIds
+                        }
+
+                    val invalidUser = selectedIds.firstOrNull { id ->
+                        val v = percentageMap[id]?.toIntOrNull()
+                        v != null && v > 100
+                    }
+
+                    if (invalidUser != null) {
+                        hasError = true
+                        _events.send(
+                            ExpenseUiEvent.ShowMessage(
+                                "Percentage for each person cannot exceed 100%"
+                            )
+                        )
+                    }
+
+                    buildSharesByPercentage(
+                        amount = amount,
+                        participantIds = selectedIds,
+                        percentageMap = percentageMap,
+                        paidByUserId = payer
+                    )
+                }
+
+                ExpenseSplitMethod.BY_SHARES -> {
+                    val (list, ok) = buildSharesByRatios(
+                        amount = amount,
+                        participantIds = selectedIds,
+                        shareMap = shareMap,
+                        paidByUserId = payer
+                    )
+                    if (!ok) return@launch
+                    list
+                }
+
+
+                ExpenseSplitMethod.EQUALLY -> {
+                    buildSharesEqually(
+                        amount = amount,
+                        participantIds = selectedIds,
+                        paidByUserId = payer
+                    )
+                }
+            }
+
+
+            val expense = Expense(
+                id = "",
+                title = current.title.trim(),
+                amount = amount,
+                paidBy = payer,
+                splitAmong = selectedIds,
+                groupId = groupId,
+                date = current.selectedDateMillis,
+                shares = shares
+            )
+
+            when (val result = addExpenseUseCase(groupId, expense)) {
+                is ResultWrapper.Success -> {
+                    _events.send(ExpenseUiEvent.ExpenseAdded)
+                    _formState.value = AddExpenseFormState() // reset form
+                }
+
+                is ResultWrapper.Error -> {
+                    _events.send(
+                        ExpenseUiEvent.ShowMessage(
+                            result.throwable?.message ?: "Failed to add expense"
+                        )
+                    )
+                }
+
+                else -> Unit
+            }
+        }
+    }
+
+
+
+
+    // Round to 2 decimals (for money)
+    private fun Double.round2(): Double =
+        kotlin.math.round(this * 100.0) / 100.0
+
+
+    // Split equally between all selected participants
+    private fun buildSharesEqually(
+        amount: Double,
+        participantIds: List<String>,
+        paidByUserId: String
+    ): List<ParticipantShare> {
+        if (participantIds.isEmpty()) return emptyList()
+
+        val perHeadRaw = amount / participantIds.size
+        val perHead = (perHeadRaw * 100).toInt() / 100.0 // round to 2 decimals
+
+        // Others owe +perHead, payer effectively "covers" everyone else
+        val totalOthers = perHead * (participantIds.size - 1)
+
+        return participantIds.map { id ->
+            val owed = if (id == paidByUserId) {
+                // amount the group owes the payer (negative)
+                -totalOthers
+            } else {
+                perHead
+            }
+            ParticipantShare(
+                userId = id,
+                amountOwed = owed
+            )
+        }
+    }
+
+    // Split by percentage
+    private fun buildSharesByPercentage(
+        amount: Double,
+        participantIds: List<String>,
+        percentageMap: Map<String, String>,
+        paidByUserId: String
+    ): List<ParticipantShare> {
+        if (participantIds.isEmpty()) return emptyList()
+
+        val percents = participantIds.associateWith { id ->
+            percentageMap[id]?.toDoubleOrNull() ?: 0.0
+        }
+
+        val totalPercent = percents.values.sum().coerceAtLeast(1.0)
+        val shares = mutableListOf<ParticipantShare>()
+        var sumOthers = 0.0
+
+        participantIds.forEach { id ->
+            val p = percents[id] ?: 0.0
+            val rawShare = amount * (p / totalPercent)
+            val roundedShare = (rawShare * 100).toInt() / 100.0
+
+            if (id == paidByUserId) {
+                // payer gets negative of what everyone else owes
+
+                shares.add(ParticipantShare(id, 0.0))
+            } else {
+                sumOthers += roundedShare
+                shares.add(ParticipantShare(id, roundedShare))
+            }
+        }
+
+
+        val payerIndex = shares.indexOfFirst { it.userId == paidByUserId }
+        if (payerIndex >= 0) {
+            shares[payerIndex] = shares[payerIndex].copy(amountOwed = -sumOthers)
+        }
+
+        return shares
+    }
+
+
+    private fun buildSharesByRatios(
+        amount: Double,
+        participantIds: List<String>,
+        shareMap: Map<String, String>,
+        paidByUserId: String
+    ): Pair<List<ParticipantShare>, Boolean> {
+
+
+        val sharesPerUser: Map<String, Int> = participantIds.associateWith { id ->
+            shareMap[id]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+        }
+
+
+        val totalShares = sharesPerUser.values.sum()
+
+        if (totalShares <= 0) {
+            viewModelScope.launch {
+                _events.send(
+                    ExpenseUiEvent.ShowMessage(
+                        "Enter at least 1 share for someone"
+                    )
+                )
+            }
+            return emptyList<ParticipantShare>() to false
+        }
+
+        // 3) Raw positive share that each participant *should pay*
+        val rawShares: Map<String, Double> = participantIds.associateWith { id ->
+            val s = sharesPerUser[id] ?: 0
+            if (s == 0) 0.0 else amount * s / totalShares
+        }
+
+        // 4) Payer’s own share (what they should pay themselves)
+        val payerRaw = rawShares[paidByUserId] ?: 0.0
+
+        // 5) Net representation:
+        //    - Others:  +raw (they owe this much)
+        //    - Payer: -(amount - payerRaw)  (they are owed this much)
+        val payerNet = -(amount - payerRaw)
+
+        val list = participantIds.map { id ->
+            val raw = rawShares[id] ?: 0.0
+            val net = if (id == paidByUserId) payerNet else raw
+            ParticipantShare(
+                userId = id,
+                amountOwed = net   // positive = owes, negative = is owed
+            )
+        }
+
+        return list to true
+    }
+
 }
+
+

@@ -44,6 +44,12 @@ sealed class MainScreen(val route: String) {
         fun createRoute(friendId: String) = "settle_up/$friendId"
     }
 
+    // Add Payment screen
+    object Payment : MainScreen("payment/{userId}/{userName}/{balance}") {
+        fun createRoute(userId: String, userName: String, balance: String) =
+            "payment/$userId/$userName/$balance"
+    }
+
     object About : MainScreen("about")
     object CreateGroup : MainScreen("create_group")
     object Notifications : MainScreen("notifications")

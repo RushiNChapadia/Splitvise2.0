@@ -23,7 +23,7 @@
     <string name="signup_confirm_password_label">Confirm password</string>
     <string name="signup_confirm_password_placeholder">Confirm your password</string>
     <string name="signup_button_text">Create account</string>
-    <string name="signup_already_have_account">Already have an account?</string>
+    <string name="signup_already_have_account">Already have an account? Login</string>
     <string name="signup_login_link">Login</string>
     <string name="signup_terms_prefix">By signing up you agree to our </string>
     <string name="signup_terms_link">Terms &amp; Conditions</string>
@@ -237,4 +237,11 @@
     <string name="select_avatar">Select Avatar</string>
     <string name="settlement_you_paid">You paid to %1$s of %2$s %3$s</string>
     <string name="settlement_paid_you">%1$s paid you %2$s %3$s</string>
+    <string name="show_password">Show password</string>
+    <string name="hide_password">Hide password</string>
+    <string name="select_groups_to_settle">Select which groups you want to settle</string>
+    <string name="settle_all_groups">Settle all groups</string>
+    <string name="total_settlement">Total settlement</string>
+    <string name="pay_user_amount">Pay %1$s %2$s</string>
+    <string name="record_payment_from_user">Record %2$s from %1$s</string>
 </resources>
