@@ -3,6 +3,7 @@ package com.code4galaxy.splitvise.presentation.view.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -38,8 +39,10 @@ import java.nio.charset.StandardCharsets
 
 @Composable
 fun SplitBuddyNavHost(
+    activity: FragmentActivity,
     modifier: Modifier = Modifier,
     startDestination: String = RootRoute.Splash.route
+
 ) {
     val navController = rememberNavController()
     NavHost(
@@ -50,6 +53,7 @@ fun SplitBuddyNavHost(
         // Splash
         composable(RootRoute.Splash.route) {
             SplashScreen(
+                activity = activity,
                 onNavigateToMain = {
                     navController.navigate(RootRoute.Main.route) {
                         popUpTo(RootRoute.Splash.route) { inclusive = true }
