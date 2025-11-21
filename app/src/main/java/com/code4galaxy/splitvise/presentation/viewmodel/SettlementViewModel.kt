@@ -190,6 +190,8 @@ class SettlementViewModel @Inject constructor(
                 allBreakdowns.find { it.groupId == id }?.amount
             }.firstOrNull()
 
+            var offsetAmount = 0.0
+
             if (selectedBreakdownsSign != null) {
                 val selectedTotal = selectedGroupIds.mapNotNull { id ->
                     allBreakdowns.find { it.groupId == id }?.amount
@@ -201,10 +203,10 @@ class SettlementViewModel @Inject constructor(
                     allBreakdowns.filter { it.amount < 0 }
                 }
 
-                val offsetTotal = offsetGroups.sumOf { abs(it.amount) }
+                offsetAmount = offsetGroups.sumOf { abs(it.amount) }
 
                 // Settle offsets if selected >= offset
-                if (selectedTotal >= offsetTotal && offsetTotal > 0) {
+                if (selectedTotal >= offsetAmount && offsetAmount > 0) {
                     offsetGroups.forEach { breakdown ->
                         settledGroupNames.add(breakdown.groupName)
                         val amount = abs(breakdown.amount)
@@ -238,19 +240,32 @@ class SettlementViewModel @Inject constructor(
                     }
                 }
             }
-            // Create final summary settlement
+
+            // Create final summary settlement with ACTUAL payment amount (after offset)
             if (allSettlements.isNotEmpty()) {
-                val totalAmount = allSettlements.sumOf { it.amount }
+                // Calculate the selected total
+                val settleableSelected = selectedGroupIds.mapNotNull { id ->
+                    allBreakdowns.find { it.groupId == id }?.amount
+                }.sumOf { abs(it) }
+
+                // Calculate actual payment amount (same logic as PaymentScreen)
+                val willApplyOffset = settleableSelected >= offsetAmount && offsetAmount > 0 && selectedGroupIds.isNotEmpty()
+                val actualPaymentAmount = if (willApplyOffset) {
+                    settleableSelected - offsetAmount
+                } else {
+                    settleableSelected
+                }
+
                 val firstSettlement = allSettlements.first()
 
                 val finalSettlement = Settlement(
                     fromUserId = firstSettlement.fromUserId,
                     toUserId = firstSettlement.toUserId,
-                    amount = totalAmount,
+                    amount = actualPaymentAmount, // Use actual payment amount, not total of all settlements
                     note = note,
-                    groupId = null,
-                    groups = settledGroupNames.distinct(),
-                    type = "final",
+                    groupId = null, // No specific group for summary
+                    groups = settledGroupNames.distinct(), // All settled group names
+                    type = "final", // Mark as final summary
                     status = "completed",
                     createdAt = System.currentTimeMillis()
                 )
@@ -260,7 +275,7 @@ class SettlementViewModel @Inject constructor(
                         Log.e("SettlementViewModel", "Failed to save final settlement summary")
                     }
                     else -> {
-                        Log.d("SettlementViewModel", "Final settlement saved with groups: $settledGroupNames")
+                        Log.d("SettlementViewModel", "Final settlement saved: $$actualPaymentAmount for groups: $settledGroupNames")
                     }
                 }
             }
