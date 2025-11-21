@@ -86,10 +86,14 @@ class FirestoreFriendsRepository @Inject constructor(
                 return ResultWrapper.Error(Exception("Reverse friend already exists"))
             }
 
+
             firestore.runTransaction { transaction ->
 
-                val idFriend = dtoFriend.id ?: return@runTransaction ResultWrapper.Error(Exception("dtoAB.id is null"))
-                val idCurrentUserLikeFriend = currentUserLikeFriend.id ?: return@runTransaction ResultWrapper.Error(Exception("dtoBA.id is null"))
+                val idFriend = dtoFriend.id
+                    ?: throw Exception("Friend creation failed")
+
+                val idCurrentUserLikeFriend = currentUserLikeFriend.id
+                    ?: throw Exception("Reverse friend creation failed")
 
                 val refAB = friendsCollection().document(idFriend)
                 transaction.set(refAB, dtoFriend)
