@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.presentation.view.feature.splash
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,11 +26,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
+import com.code4galaxy.splitvise.presentation.util.findActivity
 import com.code4galaxy.splitvise.presentation.view.theme.PrimaryGreen100
 import com.code4galaxy.splitvise.presentation.viewmodel.SplashViewModel
 import kotlinx.coroutines.delay
+import androidx.biometric.BiometricPrompt
+
 
 /**
  * A composable function that displays the splash screen of the application.
@@ -48,6 +53,7 @@ import kotlinx.coroutines.delay
  */
 @Composable
 fun SplashScreen(
+    activity: FragmentActivity,
     onNavigateToMain: () -> Unit,
     onNavigateToAuth: () -> Unit,
     onNavigateToOnboarding: () -> Unit,
@@ -55,21 +61,103 @@ fun SplashScreen(
 ) {
     val isUserLoggedIn by viewModel.isUserLoggedIn.collectAsState()
     val isOnboardingCompleted by viewModel.isOnboardingCompleted.collectAsState(false)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val activity = context.findActivity()
+    val securePrefs = com.code4galaxy.splitvise.data.local.SecurePrefs(context)
+    val biometricHelper = com.code4galaxy.splitvise.presentation.util.BiometricHelper(context)
+
+
+//    LaunchedEffect(isUserLoggedIn) {
+//        if (isUserLoggedIn != null) {
+//            delay(1000)
+//            if (isOnboardingCompleted == false) {
+//                onNavigateToOnboarding()
+//            } else {
+//                if (isUserLoggedIn == true) {
+//                    onNavigateToMain()
+//                } else {
+//                    onNavigateToAuth()
+//                }
+//            }
+//        }
+//    }
 
     LaunchedEffect(isUserLoggedIn) {
+
         if (isUserLoggedIn != null) {
+
             delay(1000)
-            if (isOnboardingCompleted == false) {
-                onNavigateToOnboarding()
-            } else {
-                if (isUserLoggedIn == true) {
-                    onNavigateToMain()
-                } else {
-                    onNavigateToAuth()
+
+            // 🔹 1. Onboarding check
+            isOnboardingCompleted?.let {
+                if (!it) {
+                    onNavigateToOnboarding()
+                    return@LaunchedEffect
                 }
             }
+
+            // 🔹 2. User not logged in → go to auth
+            if (isUserLoggedIn == false) {
+                onNavigateToAuth()
+                return@LaunchedEffect
+            }
+
+            // 🔹 3. User IS logged in → biometric logic begins
+            Log.d("BIO", "biometricEnabled = ${securePrefs.isBiometricEnabled()}")
+            Log.d("BIO", "canAuthenticate = ${biometricHelper.canAuthenticate()}")
+            Log.d("BIO", "activity = $activity")
+
+            // 🔥 Biometric enabled?
+            if (securePrefs.isBiometricEnabled()) {
+
+                // 🔥 Device supports biometric + activity is valid?
+                if (biometricHelper.canAuthenticate() && activity != null) {
+
+                    Log.d("BIO", "Showing biometric prompt...")
+
+                    biometricHelper.showBiometricPrompt(
+                        activity = activity!!,
+                        onSuccess = {
+                            onNavigateToMain()
+                        },
+                        onFailure = {
+                            // Stay on Splash if auth fails
+                            Log.d("BIO", "Biometric failed")
+                        },
+                        onError = { errorCode, errMsg ->
+
+                            Log.d("BIO", "Biometric error: $errMsg ($errorCode)")
+
+                            // 🔥 If user cancelled or closed the dialog, go to Main
+                            if (errorCode == BiometricPrompt.ERROR_USER_CANCELED ||
+                                errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON ||
+                                errorCode == BiometricPrompt.ERROR_CANCELED
+                            ) {
+                                onNavigateToMain()
+                                return@showBiometricPrompt
+                            }
+                        }
+
+
+                    )
+
+                    // 🔥 VERY IMPORTANT: Stop automatic navigation
+                    return@LaunchedEffect
+                } else {
+                    // Device doesn't support → go to main normally
+                    onNavigateToMain()
+                    return@LaunchedEffect
+                }
+            }
+
+            // 🔹 Biometric NOT enabled → go directly
+            onNavigateToMain()
+            return@LaunchedEffect
         }
     }
+
+
+
 
     Box(
         modifier = Modifier
@@ -116,8 +204,3 @@ fun SplashScreen(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun SplashPreview() {
-    SplashScreen(onNavigateToMain = {}, onNavigateToAuth = {}, onNavigateToOnboarding = {})
-}

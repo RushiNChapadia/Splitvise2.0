@@ -641,6 +641,7 @@ import com.code4galaxy.splitvise.presentation.viewmodel.UserViewModel
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch
 import android.widget.Toast
+import com.code4galaxy.splitvise.data.local.SecurePrefs
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -673,6 +674,7 @@ fun ProfileScreen(
     }
 
     val context = LocalContext.current
+    val securePrefs = SecurePrefs(context)
     val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
     val versionName = packageInfo.versionName ?: "1.0.0"
 
@@ -1004,7 +1006,9 @@ fun ProfileScreen(
 
                                 // Enable now
                                 Button(
-                                    onClick ={ showSecuritySheet = false},
+                                    onClick ={  securePrefs.setBiometricEnabled(true)
+                                        Toast.makeText(context, "Biometric login enabled!", Toast.LENGTH_SHORT).show()
+                                        showSecuritySheet = false},
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.primary,
                                         contentColor = MaterialTheme.colorScheme.onPrimary
