@@ -212,6 +212,8 @@ class FirestoreFriendsRepository @Inject constructor(
                 return ResultWrapper.Error(Exception("Friend relationship not found"))
             }
 
+            var friendName = "Unknown"
+            var userName   = "Unknown"
             firestore.runTransaction { transaction ->
 
                 var directFriendObj: FriendDto? = null
@@ -220,7 +222,7 @@ class FirestoreFriendsRepository @Inject constructor(
                 if (!directQuery.isEmpty) {
                     val doc = directQuery.documents.first()
                     directFriendObj = doc.toObject(FriendDto::class.java)
-
+                    friendName = directFriendObj?.name?.takeIf { it.isNotBlank() } ?: "Unknown"
                     transaction.update(doc.reference, mapOf(
                         "deleted" to true,
                         "updatedAt" to System.currentTimeMillis()
@@ -248,6 +250,7 @@ class FirestoreFriendsRepository @Inject constructor(
 
                 reverseFriendObj?.let {
                     val friendRef = firestore.collection("users").document(friendId)
+                    userName = directFriendObj?.name?.takeIf { it.isNotBlank() } ?: "Unknown"
                     transaction.update(
                         friendRef,
                         "friends",
@@ -257,12 +260,11 @@ class FirestoreFriendsRepository @Inject constructor(
 
             }.await()
 
-
             activityRepo.addActivity(
                 userId,
                 Activities(
                     type = "FRIEND_DELETED",
-                    message = "You removed this friend",
+                    message = "You removed friend $friendName",
                     userId = userId,
                     createdAt = System.currentTimeMillis()
                 )
@@ -272,7 +274,7 @@ class FirestoreFriendsRepository @Inject constructor(
                 friendId,
                 Activities(
                     type = "FRIEND_DELETED",
-                    message = "You were removed from friends",
+                    message = "You were removed from ${userName}'s friends",
                     userId = friendId,
                     createdAt = System.currentTimeMillis()
                 )
