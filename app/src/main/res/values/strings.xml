@@ -235,6 +235,8 @@
     <string name="bot">Bot</string>
     <string name="skip">Skip</string>
     <string name="select_avatar">Select Avatar</string>
+    <string name="settlement_you_paid">You paid to %1$s of %2$s %3$s</string>
+    <string name="settlement_paid_you">%1$s paid you %2$s %3$s</string>
     <string name="show_password">Show password</string>
     <string name="hide_password">Hide password</string>
     <string name="select_groups_to_settle">Select which groups you want to settle</string>

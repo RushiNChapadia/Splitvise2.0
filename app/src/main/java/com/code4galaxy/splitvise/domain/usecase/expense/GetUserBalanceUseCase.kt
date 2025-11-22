@@ -28,7 +28,8 @@ class GetUserBalancesUseCase @Inject constructor(
             }
 
             val expenses = expensesResult.data
-            val settlements = settlementsResult.data
+            // Filter out "final" type settlements
+            val settlements = settlementsResult.data.filter { it.type != "final" }
 
             // Calculate net balances
             val balances = calculateNetBalances(userId, expenses, settlements)
@@ -49,7 +50,8 @@ class GetUserBalancesUseCase @Inject constructor(
             }
 
             val expenses = expensesResult.data
-            val settlements = settlementsResult.data
+            // Filter out "final" type settlements
+            val settlements = settlementsResult.data.filter { it.type != "final" }
 
             // Fetch group names
             val groupIds = expenses.map { it.groupId }.distinct()

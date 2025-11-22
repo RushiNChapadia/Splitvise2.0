@@ -7,6 +7,7 @@ data class SettlementDto(
     var amount: Double? = null,
     var note: String? = null,
     var groupId: String? = null,
+    var groups: List<String>? = null,
     var type: String? = "friend",
     var status: String? = "completed",
     var createdAt: Long? = null

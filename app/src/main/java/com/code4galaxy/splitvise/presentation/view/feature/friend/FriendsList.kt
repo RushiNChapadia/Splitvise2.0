@@ -74,7 +74,8 @@ fun FriendsScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search by name or email") },
+                    placeholder = { Text("Search by name or email",
+                        fontSize = 14.sp) },
                     leadingIcon = {
                         Icon(
                             Icons.Default.Search,

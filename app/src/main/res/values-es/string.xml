@@ -223,6 +223,9 @@
     <string name="bot">Bot</string>
     <string name="skip">Omitir</string>
     <string name="select_avatar">Seleccionar avatar</string>
+    <string name="settlement_you_paid">Pagaste a %1$s %2$s %3$s</string>
+    <string name="settlement_paid_you">%1$s te pagó %2$s %3$s</string>
+
     <string name="show_password">Mostrar contraseña</string>
     <string name="hide_password">Ocultar contraseña</string>
     <string name="select_groups_to_settle">Selecciona los grupos que quieres liquidar</string>

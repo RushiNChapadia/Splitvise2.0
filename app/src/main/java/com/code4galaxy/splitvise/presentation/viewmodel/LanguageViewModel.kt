@@ -22,7 +22,7 @@ class LanguageViewModel @Inject constructor(
 
     val selectedLanguage: StateFlow<String> =
         preferences.getLanguage()
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "en")
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), "en")
 
     val uiState = combine(selectedLanguage, searchQuery) { selected, query ->
         LanguageUiState(selectedLanguage = selected, searchQuery = query)
