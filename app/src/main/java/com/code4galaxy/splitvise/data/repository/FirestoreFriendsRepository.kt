@@ -108,22 +108,30 @@ class FirestoreFriendsRepository @Inject constructor(
                 transaction.update(userCurrentRef, "friends", FieldValue.arrayUnion(currentUserLikeFriend))
             }.await()
 
+            // Activity for yourself
             activityRepo.addActivity(
                 currentUserId,
                 Activities(
                     type = "FRIEND_ADDED",
-                    message = "You added ${friend.name} as a friend",
                     userId = currentUserId,
+                    paidByUserId = currentUserId,
+                    paidBy = friend.name,   // the friend you added
+                    paidToUserId = friend.id,
+                    paidTo = friend.name,   // optional, same as paidBy
                     createdAt = System.currentTimeMillis()
                 )
             )
 
+            // Activity for your friend
             activityRepo.addActivity(
                 idFriendFromUserTable,
                 Activities(
                     type = "FRIEND_ADDED",
-                    message = "$currentUserName added you as a friend",
                     userId = idFriendFromUserTable,
+                    paidByUserId = currentUserId,
+                    paidBy = currentUserName,  // your name
+                    paidToUserId = idFriendFromUserTable,
+                    paidTo = currentUserName,  // optional, same as paidBy
                     createdAt = System.currentTimeMillis()
                 )
             )

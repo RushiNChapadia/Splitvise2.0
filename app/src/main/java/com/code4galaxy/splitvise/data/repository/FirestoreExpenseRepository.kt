@@ -1,5 +1,6 @@
 package com.code4galaxy.splitvise.data.repository
 
+import android.util.Log
 import com.code4galaxy.splitvise.data.datamodel.Activities
 import com.code4galaxy.splitvise.data.datamodel.ExpenseDto
 import com.code4galaxy.splitvise.data.mapper.toDomain
@@ -109,16 +110,38 @@ class FirestoreExpenseRepository @Inject constructor(
         try {
             val currency = userPrefs.getCurrency().first()
             val currentUserId = userPrefs.getUserId().first() ?: "NONE"
+            Log.d("expense","$expenseDto")
 
-            val activity = Activities(
-                type = "ADD_EXPENSE",
-                message = "You added expense '${expenseDto.title}' of $currency ${expenseDto.amount}",
-                userId = currentUserId,
-                groupId = groupName ?: "",
-                createdAt = System.currentTimeMillis()
-            )
+            val paidByUserName = firestore.collection("users")
+                .document(expenseDto.paidBy!!)
+                .get()
+                .await()
+                .getString("name")
 
-            activityRepo.addActivity(currentUserId, activity)
+            expenseDto.shares?.forEach{  it ->
+                if (it.amountOwed?.toInt() != 0){
+                    val activity = Activities(
+                        type = "ADD_EXPENSE",
+//                message = "You added expense '${expenseDto.title}' of $currency ${expenseDto.amount}",
+                        paidByUserId = expenseDto.paidBy?:"",
+                        paidBy =paidByUserName?:"",
+                        amount = expenseDto.amount?:0.0,
+                        userId = it.userId?:"",
+                        groupId = groupName ?: "",
+                        createdAt = System.currentTimeMillis()
+                    )
+                    activityRepo.addActivity(it.userId!!, activity)
+                }
+            }
+//            val activity = Activities(
+//                type = "ADD_EXPENSE",
+////                message = "You added expense '${expenseDto.title}' of $currency ${expenseDto.amount}",
+//                userId = currentUserId,
+//                groupId = groupName ?: "",
+//                createdAt = System.currentTimeMillis()
+//            )
+//
+//            activityRepo.addActivity(currentUserId, activity)
         } catch (_: Exception) {
             // Swallow – activity failures shouldn't break addExpense
         }
