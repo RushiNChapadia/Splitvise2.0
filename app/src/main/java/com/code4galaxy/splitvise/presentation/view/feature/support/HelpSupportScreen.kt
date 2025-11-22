@@ -12,6 +12,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,6 +51,7 @@ fun HelpSupportScreen(
     var userMessage by remember { mutableStateOf("") }
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+    val listState = rememberLazyListState()
 
     val context = LocalContext.current
     val supportPhone = "+1-111-555-7777"
@@ -63,6 +65,17 @@ fun HelpSupportScreen(
         state.error?.let { msg ->
             snackbarHostState.showSnackbar(message = msg)
             viewModel.onEvent(ChatEvent.ClearError)
+        }
+    }
+
+    LaunchedEffect(state.messages.size, state.questions.isNotEmpty()) {
+
+        val headerCount = if (state.questions.isNotEmpty()) 1 else 0
+
+        val footerCount = 1
+        val lastIndex = headerCount + state.messages.size + footerCount - 1
+        if (lastIndex >= 0) {
+            listState.animateScrollToItem(lastIndex)
         }
     }
 
@@ -102,8 +115,7 @@ fun HelpSupportScreen(
                     .safeContentPadding()
                     .imePadding()
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
-                    .padding(bottom = 10.dp),
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedTextField(
@@ -156,6 +168,7 @@ fun HelpSupportScreen(
     ) { padding ->
 
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .imePadding()
