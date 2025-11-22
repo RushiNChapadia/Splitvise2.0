@@ -115,7 +115,7 @@ fun HelpSupportScreen(
                     .safeContentPadding()
                     .imePadding()
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                    .padding(horizontal = dimensionResource(R.dimen.dimen_10_dp), vertical = dimensionResource(R.dimen.dimen_8_dp)),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedTextField(
