@@ -203,6 +203,7 @@ fun LanguageScreen(
                                 "Language saved: ${languageMap[code]}",
                                 Toast.LENGTH_SHORT
                             ).show()
+                            onBack()
                         }
                     }
                 )
