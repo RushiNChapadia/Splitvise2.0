@@ -4,10 +4,10 @@ import com.code4galaxy.splitvise.data.datamodel.Activities
 import com.code4galaxy.splitvise.data.datamodel.FriendDto
 import com.code4galaxy.splitvise.data.mapper.toDto
 import com.code4galaxy.splitvise.data.mapper.toFriend
-import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.domain.ResultWrapper
-import com.google.firebase.firestore.FieldValue
+import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.domain.repository.FriendsRepository
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
@@ -18,13 +18,16 @@ class FirestoreFriendsRepository @Inject constructor(
     private val firestore: FirebaseFirestore,
     private val activityRepo: FirestoreActivityRepository
 ) : FriendsRepository {
+
     private fun friendsCollection() = firestore.collection("friends")
+    private fun usersCollection() = firestore.collection("users")
+
     override suspend fun addFriend(friend: Friend): ResultWrapper<Unit> {
         return try {
-
             val friendEmail = friend.email
+            val currentUserId = friend.userId
 
-            val userQuery = firestore.collection("users")
+            val userQuery = usersCollection()
                 .whereEqualTo("email", friendEmail)
                 .get()
                 .await()
@@ -33,33 +36,55 @@ class FirestoreFriendsRepository @Inject constructor(
                 return ResultWrapper.Error(Exception("User with this email not found"))
             }
 
-            val userDoc = userQuery.documents.first()
-            val idFriendFromUserTable = userDoc.id
-            val currentUserId = friend.userId
+            val friendUserDoc = userQuery.documents.first()
+            val friendUserId = friendUserDoc.id
 
-            if (currentUserId == idFriendFromUserTable) {
+            if (currentUserId == friendUserId) {
                 return ResultWrapper.Error(Exception("You cannot add yourself as a friend"))
             }
 
-            val existingFriendQuery = friendsCollection()
-                .whereEqualTo("userRef", idFriendFromUserTable)
+            // 3. Проверяем прямую связь: currentUserId (владелец) -> friendUserId (userRef)
+            val directQuery = friendsCollection()
+                .whereEqualTo("userRef", friendUserId)
                 .whereEqualTo("userId", currentUserId)
                 .get()
                 .await()
 
-            var existingIdFriend = ""
-            if (!existingFriendQuery.isEmpty) {
-                val doc = existingFriendQuery.documents.first()
+            var existingDirectDto: FriendDto? = null
+            var directDocId: String? = null
+
+            if (!directQuery.isEmpty) {
+                val doc = directQuery.documents.first()
                 val isDeleted = doc.getBoolean("deleted") ?: false
+                val dto = doc.toObject(FriendDto::class.java)
 
                 if (!isDeleted) {
-                   return ResultWrapper.Error(Exception("This friend already exists"))
-                } else {
-                    existingIdFriend = doc.id
+                    return ResultWrapper.Error(Exception("This friend already exists"))
+                } else if (dto != null) {
+                    existingDirectDto = dto
+                    directDocId = doc.id
                 }
             }
 
-            val currentUserSnapshot = firestore.collection("users")
+            val reverseQuery = friendsCollection()
+                .whereEqualTo("userRef", currentUserId)
+                .whereEqualTo("userId", friendUserId)
+                .get()
+                .await()
+
+            var existingReverseDto: FriendDto? = null
+            var reverseDocId: String? = null
+
+            if (!reverseQuery.isEmpty) {
+                val doc = reverseQuery.documents.first()
+                val dto = doc.toObject(FriendDto::class.java)
+                if (dto != null) {
+                    existingReverseDto = dto
+                    reverseDocId = doc.id
+                }
+            }
+
+            val currentUserSnapshot = usersCollection()
                 .document(currentUserId)
                 .get()
                 .await()
@@ -67,110 +92,88 @@ class FirestoreFriendsRepository @Inject constructor(
             val currentUserName = currentUserSnapshot.getString("name") ?: ""
             val currentUserEmail = currentUserSnapshot.getString("email") ?: ""
 
+            val now = System.currentTimeMillis()
 
-            val dtoFriend = friend.toDto().apply {
-                id = friendsCollection().document().id
-                userRef = idFriendFromUserTable
+            val directNewDto = friend.toDto().apply {
+                id = directDocId ?: friendsCollection().document().id
+                userRef = friendUserId
                 userId = currentUserId
-                createdAt = System.currentTimeMillis()
+                createdAt = existingDirectDto?.createdAt ?: now
                 deleted = false
             }
 
-            val currentUserLikeFriend = FriendDto(
-                id = friendsCollection().document().id,
+            val reverseNewDto = FriendDto(
+                id = reverseDocId ?: friendsCollection().document().id,
                 userRef = currentUserId,
-                userId = idFriendFromUserTable,
+                userId = friendUserId,
                 name = currentUserName,
                 email = currentUserEmail,
-                createdAt = System.currentTimeMillis(),
+                createdAt = existingReverseDto?.createdAt ?: now,
                 deleted = false
             )
 
-            val reverseQuery = friendsCollection()
-                .whereEqualTo("userRef", currentUserId)
-                .whereEqualTo("userId", idFriendFromUserTable)
-                .get()
-                .await()
-
-            var existingIdReverseFriend = ""
-            if (!reverseQuery.isEmpty) {
-                val doc = reverseQuery.documents.first()
-                val isDeleted = doc.getBoolean("deleted") ?: false
-
-//                if (!isDeleted) {
-//                    return ResultWrapper.Error(Exception("Reverse friend already exists"))
-//                } else {
-                    existingIdReverseFriend = doc.id
-//                }
-            }
-
-
             firestore.runTransaction { transaction ->
+                val currentUserRef = usersCollection().document(currentUserId)
+                val friendUserRef = usersCollection().document(friendUserId)
 
-                val idFriend  = if (existingIdFriend!="") {
-                    existingIdFriend
-                }else{
-                    dtoFriend.id
-                        ?: throw Exception("Friend creation failed")
-                }
+                val refDirect = friendsCollection().document(directNewDto.id!!)
+                transaction.set(refDirect, directNewDto)
 
+                val refReverse = friendsCollection().document(reverseNewDto.id!!)
+                transaction.set(refReverse, reverseNewDto)
 
-                val idCurrentUserLikeFriend  = if (existingIdReverseFriend!="") {
-                    existingIdReverseFriend
-                }else{
-                    dtoFriend.id
-                        ?: throw Exception("Reverse friend creation failed")
-                }
-
-                val refAB = friendsCollection().document(idFriend)
-                transaction.set(refAB, dtoFriend)
-
-                val refBA = friendsCollection().document(idCurrentUserLikeFriend)
-                transaction.set(refBA, currentUserLikeFriend)
-
-                val userFriendRef = firestore.collection("users").document(currentUserId)
-                transaction.update(userFriendRef, "friends", FieldValue.arrayUnion(dtoFriend))
-
-                val userCurrentRef = firestore.collection("users").document(idFriendFromUserTable)
-                if (existingIdReverseFriend!="") {
+                existingDirectDto?.let {
                     transaction.update(
-                        userCurrentRef,
+                        currentUserRef,
                         "friends",
-                        FieldValue.arrayUnion(currentUserLikeFriend)
+                        FieldValue.arrayRemove(it)
                     )
                 }
+
+                existingReverseDto?.let {
+                    transaction.update(
+                        friendUserRef,
+                        "friends",
+                        FieldValue.arrayRemove(it)
+                    )
+                }
+
+                transaction.update(
+                    currentUserRef,
+                    "friends",
+                    FieldValue.arrayUnion(directNewDto)
+                )
+
+                transaction.update(
+                    friendUserRef,
+                    "friends",
+                    FieldValue.arrayUnion(reverseNewDto)
+                )
+
+                null
             }.await()
 
-            // Activity for yourself
             activityRepo.addActivity(
                 currentUserId,
                 Activities(
                     type = "FRIEND_ADDED",
+                    message = "You added ${friend.name} as a friend",
                     userId = currentUserId,
-                    paidByUserId = currentUserId,
-                    paidBy = friend.name,   // the friend you added
-                    paidToUserId = friend.id,
-                    paidTo = friend.name,   // optional, same as paidBy
-                    createdAt = System.currentTimeMillis()
+                    createdAt = now
                 )
             )
 
-            // Activity for your friend
             activityRepo.addActivity(
-                idFriendFromUserTable,
+                friendUserId,
                 Activities(
                     type = "FRIEND_ADDED",
-                    userId = idFriendFromUserTable,
-                    paidByUserId = currentUserId,
-                    paidBy = currentUserName,  // your name
-                    paidToUserId = idFriendFromUserTable,
-                    paidTo = currentUserName,  // optional, same as paidBy
-                    createdAt = System.currentTimeMillis()
+                    message = "$currentUserName added you as a friend",
+                    userId = friendUserId,
+                    createdAt = now
                 )
             )
 
             ResultWrapper.Success(Unit)
-
         } catch (e: Exception) {
             ResultWrapper.Error(e)
         }
@@ -183,7 +186,6 @@ class FirestoreFriendsRepository @Inject constructor(
                 .whereEqualTo("deleted", false)
                 .get()
                 .await()
-
 
             val friends = snapshot.documents.mapNotNull { doc ->
                 doc.toObject(FriendDto::class.java)?.toFriend()
@@ -199,9 +201,7 @@ class FirestoreFriendsRepository @Inject constructor(
         userId: String,
         friendId: String
     ): ResultWrapper<Unit> {
-
         return try {
-
             val directQuery = friendsCollection()
                 .whereEqualTo("userRef", friendId)
                 .whereEqualTo("userId", userId)
@@ -221,9 +221,10 @@ class FirestoreFriendsRepository @Inject constructor(
             }
 
             var friendName = "Unknown"
-            var userName   = "Unknown"
-            firestore.runTransaction { transaction ->
+            var userName = "Unknown"
+            val now = System.currentTimeMillis()
 
+            firestore.runTransaction { transaction ->
                 var directFriendObj: FriendDto? = null
                 var reverseFriendObj: FriendDto? = null
 
@@ -231,24 +232,32 @@ class FirestoreFriendsRepository @Inject constructor(
                     val doc = directQuery.documents.first()
                     directFriendObj = doc.toObject(FriendDto::class.java)
                     friendName = directFriendObj?.name?.takeIf { it.isNotBlank() } ?: "Unknown"
-                    transaction.update(doc.reference, mapOf(
-                        "deleted" to true,
-                        "updatedAt" to System.currentTimeMillis()
-                    ))
+
+                    transaction.update(
+                        doc.reference,
+                        mapOf(
+                            "deleted" to true,
+                            "updatedAt" to now
+                        )
+                    )
                 }
 
                 if (!reverseQuery.isEmpty) {
                     val doc = reverseQuery.documents.first()
                     reverseFriendObj = doc.toObject(FriendDto::class.java)
+                    userName = reverseFriendObj?.name?.takeIf { it.isNotBlank() } ?: "Unknown"
 
-                    transaction.update(doc.reference, mapOf(
-                        "deleted" to true,
-                        "updatedAt" to System.currentTimeMillis()
-                    ))
+                    transaction.update(
+                        doc.reference,
+                        mapOf(
+                            "deleted" to true,
+                            "updatedAt" to now
+                        )
+                    )
                 }
 
                 directFriendObj?.let {
-                    val currentUserRef = firestore.collection("users").document(userId)
+                    val currentUserRef = usersCollection().document(userId)
                     transaction.update(
                         currentUserRef,
                         "friends",
@@ -257,8 +266,7 @@ class FirestoreFriendsRepository @Inject constructor(
                 }
 
                 reverseFriendObj?.let {
-                    val friendRef = firestore.collection("users").document(friendId)
-                    userName = directFriendObj?.name?.takeIf { it.isNotBlank() } ?: "Unknown"
+                    val friendRef = usersCollection().document(friendId)
                     transaction.update(
                         friendRef,
                         "friends",
@@ -266,6 +274,7 @@ class FirestoreFriendsRepository @Inject constructor(
                     )
                 }
 
+                null
             }.await()
 
             activityRepo.addActivity(
@@ -274,7 +283,7 @@ class FirestoreFriendsRepository @Inject constructor(
                     type = "FRIEND_DELETED",
                     message = "You removed friend $friendName",
                     userId = userId,
-                    createdAt = System.currentTimeMillis()
+                    createdAt = now
                 )
             )
 
@@ -284,15 +293,14 @@ class FirestoreFriendsRepository @Inject constructor(
                     type = "FRIEND_DELETED",
                     message = "You were removed from ${userName}'s friends",
                     userId = friendId,
-                    createdAt = System.currentTimeMillis()
+                    createdAt = now
                 )
             )
 
             ResultWrapper.Success(Unit)
-
         } catch (e: Exception) {
             ResultWrapper.Error(e)
         }
     }
-
 }
+
