@@ -51,7 +51,11 @@ fun SectionTitle(title: String) {
         color = Color.Gray,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
-        modifier = Modifier.padding(start = dimensionResource(R.dimen.dimen_16_dp), top = dimensionResource(R.dimen.dimen_16_dp), bottom = dimensionResource(R.dimen.dimen_8_dp))
+        modifier = Modifier.padding(
+            start = dimensionResource(R.dimen.dimen_16_dp),
+            top = dimensionResource(R.dimen.dimen_16_dp),
+            bottom = dimensionResource(R.dimen.dimen_8_dp)
+        )
     )
 }
 
@@ -77,11 +81,13 @@ fun ActivityScreen(
                 CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         }
+
         state.error != null -> Text(
             "Error: ${state.error}",
             color = Color.Red,
             modifier = Modifier.padding(dimensionResource(R.dimen.dimen_16_dp))
         )
+
         state.activities.isEmpty() -> {
             Box(
                 modifier = Modifier
@@ -109,9 +115,11 @@ fun ActivityScreen(
                 }
             }
         }
+
         else -> LazyColumn(modifier = Modifier.background(MaterialTheme.colorScheme.background)) {
-            val grouped: Map<String, List<Activities>> = state.activities.sortedByDescending { it.createdAt }
-                .groupBy { getDateGroup(it.createdAt) }
+            val grouped: Map<String, List<Activities>> =
+                state.activities.sortedByDescending { it.createdAt }
+                    .groupBy { getDateGroup(it.createdAt) }
 
             grouped.forEach { (dateLabel, items) ->
                 item { SectionTitle(dateLabel) }
@@ -212,16 +220,25 @@ fun ActivityScreen(
                             title = activity.message,
                             subtitle = "",
                             amount = "",
-                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(
+                                Date(
+                                    activity.createdAt
+                                )
+                            ),
                             amountColor = Color.Gray,
                             iconBgColor = Color(0xFF6C63FF)
                         )
+
                         else -> ActivityItem(
                             icon = R.drawable.outline_contract_24,
                             title = activity.message,
                             subtitle = "",
                             amount = "",
-                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(
+                                Date(
+                                    activity.createdAt
+                                )
+                            ),
                             amountColor = Color.Gray,
                             iconBgColor = Color.Blue
                         )

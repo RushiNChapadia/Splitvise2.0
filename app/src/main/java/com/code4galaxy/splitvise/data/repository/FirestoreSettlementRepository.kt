@@ -29,8 +29,10 @@ class FirestoreSettlementRepository @Inject constructor(
             dto.id = ref.id
             dto.createdAt = System.currentTimeMillis()
             ref.set(dto).await()
-
-            addSettlementActivity(dto)
+            // Take only final settlement activity.
+            if (dto.type == "final") {
+                addSettlementActivity(dto)
+            }
 
             ResultWrapper.Success(Unit)
         } catch (e: Exception) {
@@ -64,7 +66,7 @@ class FirestoreSettlementRepository @Inject constructor(
             paidTo = toUserName?:"toUserName",
             paidToUserId = dto.toUserId ?: "paidToUserId",
             amount = dto.amount ?: 0.0,
-            message = dto.note?:"",
+            message = dto.groups.toString()?:"",
             currency = currency,
             userId = dto.fromUserId ?: "",
             groupId = dto.groupId ?: "",
@@ -80,7 +82,7 @@ class FirestoreSettlementRepository @Inject constructor(
             paidTo = toUserName?:"toUserName",
             paidToUserId = dto.toUserId ?: "paidToUserId",
             amount = dto.amount ?: 0.0,
-            message = dto.note?:"",
+            message = dto.groups?.joinToString(", ")?:"",
             currency = currency,
             userId = dto.toUserId ?: "",
             groupId = dto.groupId ?: "",
