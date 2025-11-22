@@ -121,6 +121,7 @@ fun ProfileScreen(
     var biometricEnabled by remember { mutableStateOf(securePrefs.isBiometricEnabled()) }
     val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
     val versionName = packageInfo.versionName ?: "1.0.0"
+    var showDisabledSuccessDialog by remember { mutableStateOf(false) }
 
     val userPreferencesManager = remember {
         EntryPointAccessors.fromApplication(
@@ -206,6 +207,41 @@ fun ProfileScreen(
             }
         )
     }
+
+    if (showDisabledSuccessDialog) {
+        AlertDialog(
+            onDismissRequest = { showDisabledSuccessDialog = false },
+            shape = RoundedCornerShape(20.dp),
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = {
+                Text(
+                    "Biometric Disabled",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            },
+            text = {
+                Text(
+                    "Biometric login has been disabled successfully.",
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { showDisabledSuccessDialog = false }
+                ) {
+                    Text(
+                        "OK",
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        )
+    }
+
 
     // --- UI with Scaffold ---
     Scaffold(
@@ -498,11 +534,7 @@ fun ProfileScreen(
                                 // Disable biometric immediately
                                 securePrefs.setBiometricEnabled(false)
                                 biometricEnabled = false
-                                Toast.makeText(
-                                    context,
-                                    "Biometric login disabled",
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                showDisabledSuccessDialog = true
                             } else {
                                 // Open bottom sheet to enable biometric
                                 showSecuritySheet = true
