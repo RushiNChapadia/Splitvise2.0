@@ -7,6 +7,7 @@ import com.code4galaxy.splitvise.domain.model.Friend
 import com.code4galaxy.splitvise.domain.ResultWrapper
 import com.code4galaxy.splitvise.domain.repository.UserRepository
 import com.code4galaxy.splitvise.domain.usecase.friend.AddFriendUseCase
+import com.code4galaxy.splitvise.domain.usecase.friend.DeleteFriendUseCase
 import com.code4galaxy.splitvise.domain.usecase.friend.GetFriendsUseCase
 import com.code4galaxy.splitvise.presentation.view.feature.friend.EmailSuggestion
 import com.code4galaxy.splitvise.presentation.view.intent.AddFriendIntent
@@ -26,6 +27,7 @@ import javax.inject.Inject
 @HiltViewModel
 class FriendViewModel @Inject constructor(
     private val addFriendUseCase: AddFriendUseCase,
+    private val deleteFriendUseCase: DeleteFriendUseCase,
     private val getFriendsUseCase: GetFriendsUseCase,
     private val userRepository: UserRepository
 ) : ViewModel() {
@@ -59,6 +61,39 @@ class FriendViewModel @Inject constructor(
                         handleLoadFriends(intent.userId)
                     }
                     is AddFriendIntent.SearchEmail -> handleSearchEmail(intent.query)
+                }
+            }
+        }
+    }
+
+    fun deleteFriend(currentUserId: String, friendId: String) {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+
+            when (val res = deleteFriendUseCase(currentUserId, friendId)) {
+                is ResultWrapper.Success -> {
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            friends = it.friends
+                                .filter { f -> f.userRef != friendId }
+                               )
+                    }
+                    _events.send(FriendUiEvent.ShowMessage("Friend deleted"))
+                }
+
+                is ResultWrapper.Error -> {
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            error = res.throwable.message
+                        )
+                    }
+                    _events.send(FriendUiEvent.ShowMessage(res.throwable.message ?: "Error deleting"))
+                }
+
+                else -> {
+                    _state.update { it.copy(isLoading = false) }
                 }
             }
         }

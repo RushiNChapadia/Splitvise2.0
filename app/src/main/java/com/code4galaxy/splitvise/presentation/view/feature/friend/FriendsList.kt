@@ -198,8 +198,17 @@ fun FriendsScreen(
                             .fillMaxSize()
                             .padding(bottom = 90.dp)
                     ) {
-                        items(filteredFriends) { friend ->
-                            FriendCard(friend, viewModel)
+                        items(filteredFriends, key = { it.id }) { friend ->
+                            SwipeToDeleteFriend(
+                                onDelete = {
+                                    viewModel.deleteFriend(
+                                        currentUserId = userId,
+                                        friendId = friend.userRef
+                                    )
+                                }
+                            ) {
+                                FriendCard(friend = friend)
+                            }
                         }
                     }
                 }
@@ -219,6 +228,7 @@ fun FriendsScreen(
         }
     }
 }
+
 
 
 @Composable
@@ -274,3 +284,4 @@ fun FriendCard(
         }
     }
 }
+

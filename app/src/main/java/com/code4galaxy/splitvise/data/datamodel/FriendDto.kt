@@ -11,5 +11,6 @@ data class FriendDto(
     var userId: String = "",
     var createdAt: Long? = null,
     var userRef: String = "",
+    var deleted: Boolean = false
 )
 
