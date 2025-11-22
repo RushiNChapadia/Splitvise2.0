@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.code4galaxy.splitvise.data.datamodel.GroupDto
 import com.code4galaxy.splitvise.presentation.util.GroupAvatars
+import com.code4galaxy.splitvise.presentation.view.feature.animation.LottieLoadingOverlay
 import com.code4galaxy.splitvise.presentation.view.state.GroupScreenState
 import com.code4galaxy.splitvise.presentation.view.state.GroupUiState
 import com.code4galaxy.splitvise.presentation.view.theme.PrimaryGreen100
@@ -86,9 +87,9 @@ fun GroupScreenContent(
         ) {
             when (val groupsState = state.groupsState) {
                 is GroupUiState.Loading -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center),
-                        color = MaterialTheme.colorScheme.primary
+                    LottieLoadingOverlay(
+                        visible = true,
+                        rawRes = R.raw.group_loader
                     )
                 }
                 is GroupUiState.Success -> {

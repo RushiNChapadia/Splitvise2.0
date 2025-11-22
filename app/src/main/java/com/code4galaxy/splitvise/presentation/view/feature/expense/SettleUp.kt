@@ -30,7 +30,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.code4galaxy.splitvise.R
+import com.code4galaxy.splitvise.presentation.view.feature.animation.LottieLoadingOverlay
 import com.code4galaxy.splitvise.presentation.view.theme.OweRed
 import com.code4galaxy.splitvise.presentation.view.theme.OwedGreen
 import com.code4galaxy.splitvise.presentation.viewmodel.SettlementViewModel
@@ -60,7 +62,10 @@ fun SettleUpScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                LottieLoadingOverlay(
+                    visible = true,
+                    rawRes = R.raw.money_loader
+                )
             }
         } else {
             if (balances.isEmpty()) {
