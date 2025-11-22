@@ -86,7 +86,6 @@ fun ActivityScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(dimensionResource(R.dimen.dimen_16_dp))
                     .background(MaterialTheme.colorScheme.surface),
                 contentAlignment = Alignment.Center
             ) {
@@ -119,7 +118,7 @@ fun ActivityScreen(
                 items(items) { activity ->
                     val item = when (activity.type) {
                         "ADD_EXPENSE" -> {
-                            val isPaidByMe = activity.paidByUserId == currentUserId
+                            val isPaidByMe = activity.userId == currentUserId
 
                             val title = if (isPaidByMe) {
                                 stringResource(
