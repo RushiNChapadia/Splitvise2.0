@@ -56,25 +56,4 @@ class FirestoreActivityRepository @Inject constructor(
 
         awaitClose { listener.remove() }
     }
-
-    fun observeGroupActivities(groupId: String): Flow<ResultWrapper<List<Activities>>> = callbackFlow {
-        trySend(ResultWrapper.Loading)
-
-        val listener = activityCollection()
-            .whereEqualTo("groupId", groupId)
-            .addSnapshotListener { snapshot, error ->
-                if (error != null) {
-                    trySend(ResultWrapper.Error(error))
-                    return@addSnapshotListener
-                }
-
-                val activities = snapshot?.documents?.mapNotNull { doc ->
-                    doc.toObject(Activities::class.java)?.copy(activityId = doc.id)
-                } ?: emptyList()
-
-                trySend(ResultWrapper.Success(activities))
-            }
-
-        awaitClose { listener.remove() }
-    }
 }

@@ -86,7 +86,6 @@ fun ActivityScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(dimensionResource(R.dimen.dimen_16_dp))
                     .background(MaterialTheme.colorScheme.surface),
                 contentAlignment = Alignment.Center
             ) {
@@ -118,15 +117,36 @@ fun ActivityScreen(
                 item { SectionTitle(dateLabel) }
                 items(items) { activity ->
                     val item = when (activity.type) {
-                        "ADD_EXPENSE" -> ActivityItem(
-                            icon = R.drawable.ic_wallet,
-                            title = activity.message,
-                            subtitle = "Group: ${activity.groupId}",
-                            amount = "",
-                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
-                            amountColor = Color(0xFFD93025),
-                            iconBgColor = Color(0xFFD75348)
-                        )
+                        "ADD_EXPENSE" -> {
+                            val isPaidByMe = activity.userId == currentUserId
+
+                            val title = if (isPaidByMe) {
+                                stringResource(
+                                    R.string.expense_added_me,
+                                    activity.amount,
+                                    activity.groupId   // show proper group name, not ID
+                                )
+                            } else {
+                                stringResource(
+                                    R.string.expense_added_by_other,
+                                    activity.paidBy,
+                                    activity.amount,
+                                    activity.groupId
+                                )
+                            }
+
+                            ActivityItem(
+                                icon = R.drawable.ic_wallet,
+                                title = title,
+                                subtitle = "",
+                                amount = "",
+                                time = SimpleDateFormat("hh:mm a", Locale.getDefault())
+                                    .format(Date(activity.createdAt)),
+                                amountColor = Color(0xFFD93025),
+                                iconBgColor = Color(0xFFD75348)
+                            )
+                        }
+
                         "SETTLEMENT_ADDED" -> {
                             val isUserPayer = activity.paidByUserId == activity.userId
 
@@ -149,7 +169,7 @@ fun ActivityScreen(
                             ActivityItem(
                                 icon = R.drawable.outline_contract_24,
                                 title = message,
-                                subtitle = "",
+                                subtitle = activity.message,
                                 amount = "",
                                 time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(
                                     Date(activity.createdAt)
@@ -159,15 +179,24 @@ fun ActivityScreen(
                             )
                         }
 
-                        "FRIEND_ADDED" -> ActivityItem(
-                            icon = R.drawable.outline_person_add_24,
-                            title = activity.message,
-                            subtitle = "",
-                            amount = "",
-                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
-                            amountColor = Color.Gray,
-                            iconBgColor = Color(0xFFB74BFF)
-                        )
+                        "FRIEND_ADDED" -> {
+                            val message = if (activity.userId == activity.paidByUserId) {
+                                stringResource(R.string.friend_added_you, activity.paidTo)
+                            } else {
+                                stringResource(R.string.friend_added_me, activity.paidBy)
+                            }
+
+                            ActivityItem(
+                                icon = R.drawable.outline_person_add_24,
+                                title = message,
+                                subtitle = "",
+                                amount = "",
+                                time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                                amountColor = Color.Gray,
+                                iconBgColor = Color(0xFFB74BFF)
+                            )
+                        }
+
                         "GROUP_CREATED" -> ActivityItem(
                             icon = R.drawable.outline_supervised_user_circle_24,
                             title = activity.message,
@@ -177,6 +206,7 @@ fun ActivityScreen(
                             amountColor = Color.Gray,
                             iconBgColor = Color(0xFF6C63FF)
                         )
+                        // Group deleted has been not used
                         "GROUP_DELETED" -> ActivityItem(
                             icon = R.drawable.group_deleted,
                             title = activity.message,
@@ -208,7 +238,10 @@ fun ActivityItemCard(item: ActivityItem) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = dimensionResource(R.dimen.dimen_16_dp), vertical = dimensionResource(R.dimen.dimen_6_dp)),
+            .padding(
+                horizontal = dimensionResource(R.dimen.dimen_16_dp),
+                vertical = dimensionResource(R.dimen.dimen_6_dp)
+            ),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.dimen_2_dp)),
         shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_16_dp))

@@ -233,4 +233,7 @@
     <string name="total_settlement">Liquidación total</string>
     <string name="pay_user_amount">Pagar a %1$s %2$s</string>
     <string name="record_payment_from_user">Registrar %2$s de %1$s</string>
+    <string name="friend_added_you">Has agregado a %1$s como amigo</string>
+    <string name="friend_added_me">%1$s te ha agregado como amigo</string>
+    <string name="expense_added">Has agregado el gasto \'%1$s\' de %2$s %.2f</string>
 </resources>

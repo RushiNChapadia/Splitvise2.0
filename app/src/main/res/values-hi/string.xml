@@ -231,4 +231,8 @@
     <string name="total_settlement">कुल निपटान</string>
     <string name="pay_user_amount">%1$s को %2$s का भुगतान करें</string>
     <string name="record_payment_from_user">%1$s से %2$s दर्ज करें</string>
+    <string name="friend_added_you">आपने %1$s को मित्र के रूप में जोड़ा</string>
+    <string name="friend_added_me">%1$s ने आपको मित्र के रूप में जोड़ा</string>
+    <string name="expense_added">आपने \'%1$s\' का खर्च %2$s %.2f जोड़ा</string>
+
 </resources>

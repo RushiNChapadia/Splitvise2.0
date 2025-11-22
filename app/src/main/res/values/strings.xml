@@ -244,4 +244,10 @@
     <string name="total_settlement">Total settlement</string>
     <string name="pay_user_amount">Pay %1$s %2$s</string>
     <string name="record_payment_from_user">Record %2$s from %1$s</string>
+    <string name="friend_added_you">You added %1$s as a friend</string>
+    <string name="friend_added_me">%1$s added you as a friend</string>
+    <string name="expense_added">You added expense \'%1$s\' of %2$s %3$.2f</string>
+    <string name="expense_added_me">You added an expense of %1$.2f in %2$s</string>
+    <string name="expense_added_by_other">%1$s added an expense of %2$.2f in %3$s</string>
+
 </resources>

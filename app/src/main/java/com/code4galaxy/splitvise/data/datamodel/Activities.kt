@@ -12,7 +12,6 @@ data class Activities(
     val paidTo: String = "",
     val paidToUserId: String = "",
     val location: String = "",
-    // You should add amount and currency too
-    val amount: Double = 0.0,
+    val amount: Double = 0.0,   // You should add amount and currency too
     val currency: String = ""
 )
