@@ -34,6 +34,7 @@ import com.google.firebase.auth.FirebaseAuth
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.presentation.util.AvatarUtil
 import com.code4galaxy.splitvise.presentation.view.components.UserAvatar
+import com.code4galaxy.splitvise.presentation.view.feature.animation.LottieLoadingOverlay
 
 @Composable
 fun FriendsScreen(
@@ -162,7 +163,10 @@ fun FriendsScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator()
+                        LottieLoadingOverlay(
+                            visible = true,
+                            rawRes = R.raw.friends_loader
+                        )
                     }
                 }
 
