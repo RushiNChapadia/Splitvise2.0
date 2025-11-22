@@ -75,8 +75,9 @@ class FriendViewModel @Inject constructor(
                     _state.update {
                         it.copy(
                             isLoading = false,
-                            friends = it.friends.filter { f -> f.id != friendId }
-                        )
+                            friends = it.friends
+                                .filter { f -> f.userRef != friendId }
+                               )
                     }
                     _events.send(FriendUiEvent.ShowMessage("Friend deleted"))
                 }
