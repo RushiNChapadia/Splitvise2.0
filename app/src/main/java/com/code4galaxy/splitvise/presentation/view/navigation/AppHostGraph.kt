@@ -19,6 +19,8 @@ import com.code4galaxy.splitvise.presentation.view.feature.editprofile.EditProfi
 import com.code4galaxy.splitvise.presentation.view.feature.expense.AddExpenseScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.PaymentScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.SettleUpScreen
+import com.code4galaxy.splitvise.presentation.view.feature.expense.SelectParticipantsScreen
+import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseViewModel
 import com.code4galaxy.splitvise.presentation.view.feature.friend.AddFriendScreen
 import com.code4galaxy.splitvise.presentation.view.feature.group.CreateGroupScreen
 import com.code4galaxy.splitvise.presentation.view.feature.home.HomeScreen
@@ -249,7 +251,32 @@ fun SplitBuddyNavHost(
                 arguments = listOf(navArgument("groupId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
-                AddExpenseScreen(groupId = groupId, onSaved = { navController.popBackStack() })
+                AddExpenseScreen(
+                    groupId = groupId,
+                    onSaved = { navController.popBackStack() },
+                    onOpenSplitOptions = {
+                        navController.navigate(MainScreen.SelectParticipants.createRoute(groupId))
+                    }
+                )
+            }
+
+            // Split options / participant selection
+            composable(
+                route = MainScreen.SelectParticipants.route,
+                arguments = listOf(navArgument("groupId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
+                // Scope to AddExpense route so both screens share the same ExpenseViewModel instance
+                val addExpenseEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(MainScreen.AddExpense.createRoute(groupId))
+                }
+                val expenseVm: ExpenseViewModel = hiltViewModel(addExpenseEntry)
+                SelectParticipantsScreen(
+                    groupId = groupId,
+                    onBack = { navController.popBackStack() },
+                    onDone = { navController.popBackStack() },
+                    viewModel = expenseVm
+                )
             }
 
             // Settle Up - List view

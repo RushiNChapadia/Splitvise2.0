@@ -37,7 +37,8 @@ import java.util.*
 @Composable
 fun AddExpenseScreen(
     groupId: String,
-    onSaved: () -> Unit
+    onSaved: () -> Unit,
+    onOpenSplitOptions: () -> Unit
 ) {
     val context = LocalContext.current
     val viewModel: ExpenseViewModel = hiltViewModel()
@@ -80,15 +81,10 @@ fun AddExpenseScreen(
     }
 
 
-    var splitMethod by remember { mutableStateOf(SplitMethod.EQUALLY) }
-
-
-    var percentageMap by remember(members) {
-        mutableStateOf(members.associate { it.userId to "" })
-    }
-    var shareMap by remember(members) {
-        mutableStateOf(members.associate { it.userId to "" })
-    }
+    // Split configuration is managed on the Split Options screen and stored in ViewModel
+    val splitMethod by viewModel.splitMethod.collectAsState()
+    val percentageMap by viewModel.percentageMap.collectAsState()
+    val shareMap by viewModel.shareMap.collectAsState()
 
     Scaffold(
         topBar = {
@@ -363,72 +359,40 @@ fun AddExpenseScreen(
             )
 
             Spacer(Modifier.height(20.dp))
-
-            // ---------------- Participants label + select all ----------------
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    "Participants",
-                    color = MaterialTheme.colorScheme.onBackground,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Light
-                )
-                Text(
-                    "Select",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Light,
-                    modifier = Modifier.clickable {
-                        viewModel.selectAllPeople(members.map { it.userId })
-                    }
-                )
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-
             Text(
-                text = "Split Method",
+                "Participants & split",
                 color = MaterialTheme.colorScheme.onBackground,
-                fontSize = 15.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Light
             )
-
             Spacer(Modifier.height(8.dp))
-
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        MaterialTheme.colorScheme.surfaceVariant,
-                        RoundedCornerShape(40.dp)
-                    )
-                    .padding(4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                    .clickable { onOpenSplitOptions() }
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                SplitMethodChip(
-                    text = "Equally",
-                    isSelected = splitMethod == SplitMethod.EQUALLY,
-                    modifier = Modifier.weight(1f)
-                ) { splitMethod = SplitMethod.EQUALLY }
-
-                SplitMethodChip(
-                    text = "By Percentage",
-                    isSelected = splitMethod == SplitMethod.BY_PERCENTAGE,
-                    modifier = Modifier.weight(1f)
-                ) { splitMethod = SplitMethod.BY_PERCENTAGE }
-
-                SplitMethodChip(
-                    text = "By Shares",
-                    isSelected = splitMethod == SplitMethod.BY_SHARES,
-                    modifier = Modifier.weight(1f)
-                ) { splitMethod = SplitMethod.BY_SHARES }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Open split options", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
+                    val selectedCount = if (formState.selectedPeopleIds.isEmpty()) members.size else formState.selectedPeopleIds.size
+                    val subtitle = when (splitMethod) {
+                        ExpenseViewModel.ExpenseSplitMethod.EQUALLY -> "Equally"
+                        ExpenseViewModel.ExpenseSplitMethod.BY_PERCENTAGE -> "By percentage"
+                        ExpenseViewModel.ExpenseSplitMethod.BY_SHARES -> "By shares"
+                    } + " • $selectedCount people"
+                    Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                }
+                Text("Edit", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
             }
 
-            Spacer(Modifier.height(18.dp))
+
+            // Split options UI moved to separate screen
 
 
+            /* 
             val activeParticipants = remember(members, formState.selectedPeopleIds) {
                 if (formState.selectedPeopleIds.isEmpty()) members
                 else members.filter { formState.selectedPeopleIds.contains(it.userId) }
@@ -649,24 +613,18 @@ fun AddExpenseScreen(
                 }
 
                 Spacer(Modifier.height(12.dp))
-            }
+            */
 
             Spacer(Modifier.height(16.dp))
 
 
             Button(
                 onClick = {
-                    val vmSplitMethod = when (splitMethod) {
-                        SplitMethod.EQUALLY -> ExpenseViewModel.ExpenseSplitMethod.EQUALLY
-                        SplitMethod.BY_PERCENTAGE -> ExpenseViewModel.ExpenseSplitMethod.BY_PERCENTAGE
-                        SplitMethod.BY_SHARES -> ExpenseViewModel.ExpenseSplitMethod.BY_SHARES
-                    }
-
                     viewModel.submitExpense(
                         groupId = groupId,
-                        splitMethod = vmSplitMethod,
-                        percentageMap = if (splitMethod == SplitMethod.BY_PERCENTAGE) percentageMap else emptyMap(),
-                        shareMap = if (splitMethod == SplitMethod.BY_SHARES) shareMap else emptyMap()
+                        splitMethod = splitMethod,
+                        percentageMap = if (splitMethod == ExpenseViewModel.ExpenseSplitMethod.BY_PERCENTAGE) percentageMap else emptyMap(),
+                        shareMap = if (splitMethod == ExpenseViewModel.ExpenseSplitMethod.BY_SHARES) shareMap else emptyMap()
                     )
                 },
                 modifier = Modifier

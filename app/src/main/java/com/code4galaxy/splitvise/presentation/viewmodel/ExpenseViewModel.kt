@@ -56,6 +56,16 @@ class ExpenseViewModel @Inject constructor(
     private val _formState = MutableStateFlow(AddExpenseFormState())
     val formState: StateFlow<AddExpenseFormState> = _formState.asStateFlow()
 
+    // Split configuration persisted across Add Expense flow
+    private val _splitMethod = MutableStateFlow(ExpenseSplitMethod.EQUALLY)
+    val splitMethod: StateFlow<ExpenseSplitMethod> = _splitMethod.asStateFlow()
+
+    private val _percentageMap = MutableStateFlow<Map<String, String>>(emptyMap())
+    val percentageMap: StateFlow<Map<String, String>> = _percentageMap.asStateFlow()
+
+    private val _shareMap = MutableStateFlow<Map<String, String>>(emptyMap())
+    val shareMap: StateFlow<Map<String, String>> = _shareMap.asStateFlow()
+
     private val _events = Channel<ExpenseUiEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
@@ -140,6 +150,26 @@ class ExpenseViewModel @Inject constructor(
         _formState.update { it.copy(selectedPaidByUserId = userId) }
     }
 
+    fun setSplitMethod(method: ExpenseSplitMethod) {
+        _splitMethod.value = method
+    }
+
+    fun updatePercentage(userId: String, value: String) {
+        _percentageMap.update { current ->
+            val next = current.toMutableMap()
+            next[userId] = value
+            next
+        }
+    }
+
+    fun updateShare(userId: String, value: String) {
+        _shareMap.update { current ->
+            val next = current.toMutableMap()
+            next[userId] = value
+            next
+        }
+    }
+
     fun onTogglePerson(userId: String) {
         _formState.update { state ->
             val current = state.selectedPeopleIds.toMutableList()
@@ -171,6 +201,18 @@ class ExpenseViewModel @Inject constructor(
 
             _members.value = membersList.map { user ->
                 if (user.userId == userId) user.copy(name = "You") else user
+            }
+
+            // Ensure split maps have keys for current members (preserve existing values)
+            _percentageMap.update { current ->
+                _members.value.associate { member ->
+                    member.userId to (current[member.userId] ?: "")
+                }
+            }
+            _shareMap.update { current ->
+                _members.value.associate { member ->
+                    member.userId to (current[member.userId] ?: "")
+                }
             }
         }
     }
@@ -245,9 +287,9 @@ class ExpenseViewModel @Inject constructor(
             }
 
 
+            // Require explicit selection of "Paid by" – no silent default to current user
             val paidByUserId: String? =
                 current.selectedPaidByUserId?.takeIf { it.isNotBlank() }
-                    ?: auth.currentUser?.uid
 
             if (paidByUserId.isNullOrBlank()) {
                 hasError = true
