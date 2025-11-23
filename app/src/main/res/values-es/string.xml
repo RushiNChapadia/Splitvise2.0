@@ -238,4 +238,7 @@
     <string name="expense_added">Has añadido el gasto %1$s de %2$s %3$.2f</string>
     <string name="expense_added_me">Has añadido un gasto de %1$.2f en %2$s</string>
     <string name="expense_added_by_other">%1$s agregó un gasto de %2$s en %3$s</string>
+    <string name="friend_removed_me">Has eliminado a %1$s de tus amigos</string>
+    <string name="friend_removed_by_other">%1$s te eliminó de sus amigos</string>
+
 </resources>

@@ -158,6 +158,8 @@ class FirestoreFriendsRepository @Inject constructor(
                 Activities(
                     type = "FRIEND_ADDED",
                     message = "You added ${friend.name} as a friend",
+                    paidByUserId = friend.userId, // your userId is given
+                    paidTo = friend.name, // this is friend's name not your name or the user who has added
                     userId = currentUserId,
                     createdAt = now
                 )
@@ -168,6 +170,8 @@ class FirestoreFriendsRepository @Inject constructor(
                 Activities(
                     type = "FRIEND_ADDED",
                     message = "$currentUserName added you as a friend",
+                    paidByUserId = friend.userId, // your userId is given
+                    paidBy = currentUserName, // the friend who added user's name
                     userId = friendUserId,
                     createdAt = now
                 )
@@ -281,7 +285,9 @@ class FirestoreFriendsRepository @Inject constructor(
                 userId,
                 Activities(
                     type = "FRIEND_DELETED",
-                    message = "You removed friend $friendName",
+                    message = "You removed $friendName from your friends.",
+                    paidByUserId = userId, // your userId is given
+                    paidTo = friendName, // this is friend's name not your name or the user who has added
                     userId = userId,
                     createdAt = now
                 )
@@ -292,6 +298,8 @@ class FirestoreFriendsRepository @Inject constructor(
                 Activities(
                     type = "FRIEND_DELETED",
                     message = "You were removed from ${userName}'s friends",
+                    paidByUserId = userId, // your userId or the user who has removed from friends
+                    paidBy = userName,  // name of user who has removed you
                     userId = friendId,
                     createdAt = now
                 )

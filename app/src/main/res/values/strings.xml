@@ -254,5 +254,7 @@
     <string name="expense_added_me">You added an expense of %1$.2f in %2$s</string>
     <string name="expense_added_by_other">%1$s added an expense of %2$.2f in %3$s</string>
     <string name="language_saved">Language saved:</string>
+    <string name="friend_removed_me">You removed %1$s from your friends</string>
+    <string name="friend_removed_by_other">You were removed from %1$s\'s friends</string>
 
 </resources>
