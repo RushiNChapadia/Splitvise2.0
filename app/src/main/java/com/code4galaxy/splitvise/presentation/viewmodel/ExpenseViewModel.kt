@@ -41,7 +41,8 @@ class ExpenseViewModel @Inject constructor(
     enum class ExpenseSplitMethod {
         EQUALLY,
         BY_PERCENTAGE,
-        BY_SHARES
+        BY_SHARES,
+        ITEMIZED
     }
 
     private val _state = MutableStateFlow(ExpenseUiState())
@@ -307,7 +308,6 @@ class ExpenseViewModel @Inject constructor(
                     }
 
                     if (invalidUser != null) {
-                        hasError = true
                         _events.send(
                             ExpenseUiEvent.ShowMessage(
                                 "Percentage for each person cannot exceed 100%"
@@ -342,6 +342,8 @@ class ExpenseViewModel @Inject constructor(
                         paidByUserId = payer
                     )
                 }
+
+                ExpenseSplitMethod.ITEMIZED -> _formState.value.customShares ?: emptyList()
             }
 
 
@@ -365,7 +367,7 @@ class ExpenseViewModel @Inject constructor(
                 is ResultWrapper.Error -> {
                     _events.send(
                         ExpenseUiEvent.ShowMessage(
-                            result.throwable?.message ?: "Failed to add expense"
+                            result.throwable.message ?: "Failed to add expense"
                         )
                     )
                 }
@@ -374,13 +376,6 @@ class ExpenseViewModel @Inject constructor(
             }
         }
     }
-
-
-
-
-    // Round to 2 decimals (for money)
-    private fun Double.round2(): Double =
-        kotlin.math.round(this * 100.0) / 100.0
 
 
     // Split equally between all selected participants
@@ -505,6 +500,16 @@ class ExpenseViewModel @Inject constructor(
         return list to true
     }
 
+    fun applyScannedData(title: String, amount: Double, shares: List<ParticipantShare>) {
+        _formState.update {
+            it.copy(
+                title = title,
+                amount = amount.toString(),
+                amountError = null,
+                customShares = shares
+            )
+        }
+    }
 }
 
 

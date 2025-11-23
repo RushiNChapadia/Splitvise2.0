@@ -29,6 +29,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.groupdetailscreen.Gro
 import com.code4galaxy.splitvise.presentation.view.feature.language.LanguageScreen
 import com.code4galaxy.splitvise.presentation.view.feature.notifications.NotificationScreen
 import com.code4galaxy.splitvise.presentation.view.feature.onboarding.OnboardingPagerScreen
+import com.code4galaxy.splitvise.presentation.view.feature.scan.ScanReceiptScreen
 import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportScreen
 import com.code4galaxy.splitvise.presentation.view.feature.terms.TermsAndConditionsScreen
 import com.code4galaxy.splitvise.presentation.viewmodel.SettlementViewModel
@@ -249,7 +250,10 @@ fun SplitBuddyNavHost(
                 arguments = listOf(navArgument("groupId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
-                AddExpenseScreen(groupId = groupId, onSaved = { navController.popBackStack() })
+                AddExpenseScreen(
+                    groupId = groupId, onSaved = { navController.popBackStack() },
+                    navController = navController
+                )
             }
 
             // Settle Up - List view
@@ -301,7 +305,7 @@ fun SplitBuddyNavHost(
                     userName = userName,
                     balance = balance,
                     onDismiss = { navController.popBackStack() },
-                    onConfirm = { amount, note ->
+                    onConfirm = { _, _ ->
                         navController.popBackStack()
                     },
                     settlementViewModel = settlementViewModel
@@ -345,6 +349,24 @@ fun SplitBuddyNavHost(
                         navController.navigate(MainScreen.Notifications.route)
                     },
                     onNavigateToLanguage = { navController.navigate(MainScreen.Language.route) }
+                )
+            }
+
+            composable(MainScreen.ScanReceipt.route) { backStackEntry ->
+                val groupId = backStackEntry.arguments?.getString("groupId") ?: return@composable
+
+                ScanReceiptScreen(
+                    groupId = groupId,
+                    onBack = { navController.popBackStack() },
+                    onSharesCalculated = { total, title, shares ->
+                        // Pass result back to AddExpense
+                        navController.previousBackStackEntry?.savedStateHandle?.apply {
+                            set("scan_total", total)
+                            set("scan_title", title)
+                            set("scan_shares", ArrayList(shares)) // ArrayList is Parcelable
+                        }
+                        navController.popBackStack()
+                    }
                 )
             }
         }
