@@ -35,9 +35,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,14 +75,30 @@ fun LanguageScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
+    //val coroutineScope = rememberCoroutineScope()
     val activity = context as Activity
+
+    var lastAppliedCode by rememberSaveable { mutableStateOf<String?>(null) }
 
     val filteredSuggested = suggestedLanguages.filter {
         languageMap[it]?.contains(uiState.searchQuery, ignoreCase = true) == true
     }
     val filteredAll = allLanguages.filter {
         languageMap[it]?.contains(uiState.searchQuery, ignoreCase = true) == true
+    }
+
+    LaunchedEffect(uiState.selectedLanguage) {
+        val code = uiState.selectedLanguage ?: return@LaunchedEffect
+        if (lastAppliedCode != code) {
+            lastAppliedCode = code
+            LocaleUtils.setLocale(context, code)
+            activity.recreate()
+            Toast.makeText(
+                context,
+                "Language saved: ${languageMap[code] ?: code}",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     Scaffold(
@@ -153,27 +173,43 @@ fun LanguageScreen(
                     )
                 }
             }
-
-            items(filteredSuggested) { code ->
+            items(suggestedLanguages.filter {
+                languageMap[it]?.contains(uiState.searchQuery, ignoreCase = true) == true
+            }) { code ->
                 LanguageCard(
                     languageCode = code,
                     languageName = languageMap[code] ?: code,
                     isSelected = uiState.selectedLanguage == code,
                     onSelect = {
-                        coroutineScope.launch {
-                            viewModel.onLanguageSelected(code)
-                            LocaleUtils.setLocale(context, code)
-                            activity.recreate()   // 🔥 IMPORTANT FIX
-                            Toast.makeText(
-                                context,
-                                "Language saved: ${languageMap[code]}",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
+                        // ⛔️ Do NOT recreate here.
+                        // ✅ Only update VM state. Make sure this immediately sets selectedLanguage in state.
+                        viewModel.onLanguageSelected(code)
                     }
                 )
                 Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_8_dp)))
             }
+
+
+//            items(filteredSuggested) { code ->
+//                LanguageCard(
+//                    languageCode = code,
+//                    languageName = languageMap[code] ?: code,
+//                    isSelected = uiState.selectedLanguage == code,
+//                    onSelect = {
+//                        coroutineScope.launch {
+//                            viewModel.onLanguageSelected(code)
+//                            LocaleUtils.setLocale(context, code)
+//                            activity.recreate()   // 🔥 IMPORTANT FIX
+//                            Toast.makeText(
+//                                context,
+//                                "Language saved: ${languageMap[code]}",
+//                                Toast.LENGTH_SHORT
+//                            ).show()
+//                        }
+//                    }
+//                )
+//                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_8_dp)))
+//            }
 
             item {
                 Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
@@ -187,28 +223,38 @@ fun LanguageScreen(
                     )
                 }
             }
-
-            items(filteredAll) { code ->
+            items(allLanguages.filter {
+                languageMap[it]?.contains(uiState.searchQuery, ignoreCase = true) == true
+            }) { code ->
                 LanguageCard(
                     languageCode = code,
                     languageName = languageMap[code] ?: code,
                     isSelected = uiState.selectedLanguage == code,
-                    onSelect = {
-                        coroutineScope.launch {
-                            viewModel.onLanguageSelected(code)
-                            LocaleUtils.setLocale(context, code)
-                            activity.recreate()   // 🔥 IMPORTANT FIX
-                            Toast.makeText(
-                                context,
-                                "Language saved: ${languageMap[code]}",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                            onBack()
-                        }
-                    }
+                    onSelect = { viewModel.onLanguageSelected(code) }
                 )
                 Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_8_dp)))
             }
+//            items(filteredAll) { code ->
+//                LanguageCard(
+//                    languageCode = code,
+//                    languageName = languageMap[code] ?: code,
+//                    isSelected = uiState.selectedLanguage == code,
+//                    onSelect = {
+//                        coroutineScope.launch {
+//                            viewModel.onLanguageSelected(code)
+//                            LocaleUtils.setLocale(context, code)
+//                            activity.recreate()   // 🔥 IMPORTANT FIX
+//                            Toast.makeText(
+//                                context,
+//                                "Language saved: ${languageMap[code]}",
+//                                Toast.LENGTH_SHORT
+//                            ).show()
+//                            onBack()
+//                        }
+//                    }
+//                )
+//                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_8_dp)))
+//            }
         }
     }
 }
