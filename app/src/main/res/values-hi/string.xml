@@ -233,6 +233,7 @@
     <string name="record_payment_from_user">%1$s से %2$s दर्ज करें</string>
     <string name="friend_added_you">आपने %1$s को मित्र के रूप में जोड़ा</string>
     <string name="friend_added_me">%1$s ने आपको मित्र के रूप में जोड़ा</string>
-    <string name="expense_added">आपने \'%1$s\' का खर्च %2$s %.2f जोड़ा</string>
-
+    <string name="expense_added">आपने खर्च %1$s जोड़ा है, जिसका मूल्य है %2$s %3$.2f</string>
+    <string name="expense_added_me">आपने %1$.2f राशि का खर्च %2$s में जोड़ा है</string>
+    <string name="expense_added_by_other">%1$s ने %3$s समूह में %2$s का खर्च जोड़ा</string>
 </resources>

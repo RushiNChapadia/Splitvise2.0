@@ -235,5 +235,7 @@
     <string name="record_payment_from_user">Registrar %2$s de %1$s</string>
     <string name="friend_added_you">Has agregado a %1$s como amigo</string>
     <string name="friend_added_me">%1$s te ha agregado como amigo</string>
-    <string name="expense_added">Has agregado el gasto \'%1$s\' de %2$s %.2f</string>
+    <string name="expense_added">Has añadido el gasto %1$s de %2$s %3$.2f</string>
+    <string name="expense_added_me">Has añadido un gasto de %1$.2f en %2$s</string>
+    <string name="expense_added_by_other">%1$s agregó un gasto de %2$s en %3$s</string>
 </resources>

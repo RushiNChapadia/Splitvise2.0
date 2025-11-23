@@ -51,7 +51,11 @@ fun SectionTitle(title: String) {
         color = Color.Gray,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
-        modifier = Modifier.padding(start = dimensionResource(R.dimen.dimen_16_dp), top = dimensionResource(R.dimen.dimen_16_dp), bottom = dimensionResource(R.dimen.dimen_8_dp))
+        modifier = Modifier.padding(
+            start = dimensionResource(R.dimen.dimen_16_dp),
+            top = dimensionResource(R.dimen.dimen_16_dp),
+            bottom = dimensionResource(R.dimen.dimen_8_dp)
+        )
     )
 }
 
@@ -77,11 +81,13 @@ fun ActivityScreen(
                 CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         }
+
         state.error != null -> Text(
             "Error: ${state.error}",
             color = Color.Red,
             modifier = Modifier.padding(dimensionResource(R.dimen.dimen_16_dp))
         )
+
         state.activities.isEmpty() -> {
             Box(
                 modifier = Modifier
@@ -109,18 +115,20 @@ fun ActivityScreen(
                 }
             }
         }
+
         else -> LazyColumn(modifier = Modifier.background(MaterialTheme.colorScheme.background)) {
-            val grouped: Map<String, List<Activities>> = state.activities.sortedByDescending { it.createdAt }
-                .groupBy { getDateGroup(it.createdAt) }
+            val grouped: Map<String, List<Activities>> =
+                state.activities.sortedByDescending { it.createdAt }
+                    .groupBy { getDateGroup(it.createdAt) }
 
             grouped.forEach { (dateLabel, items) ->
                 item { SectionTitle(dateLabel) }
                 items(items) { activity ->
                     val item = when (activity.type) {
                         "ADD_EXPENSE" -> {
-                            val isPaidByMe = activity.userId == currentUserId
+                            val addedByMe = activity.paidByUserId == currentUserId
 
-                            val title = if (isPaidByMe) {
+                            val title = if (addedByMe) {
                                 stringResource(
                                     R.string.expense_added_me,
                                     activity.amount,
@@ -150,6 +158,7 @@ fun ActivityScreen(
                         "SETTLEMENT_ADDED" -> {
                             val isUserPayer = activity.paidByUserId == activity.userId
 
+                                // if the current user id == paid by user then 'YOU PAID TO XXX'
                             val message = if (isUserPayer) {
                                 stringResource(
                                     R.string.settlement_you_paid,
@@ -157,7 +166,7 @@ fun ActivityScreen(
                                     activity.currency,
                                     activity.amount.toString()
                                 )
-                            } else {
+                            } else {  // Else it's going to be XXX paid to You.
                                 stringResource(
                                     R.string.settlement_paid_you,
                                     activity.paidBy,
@@ -168,9 +177,9 @@ fun ActivityScreen(
 
                             ActivityItem(
                                 icon = R.drawable.outline_contract_24,
-                                title = message,
-                                subtitle = activity.message,
-                                amount = "",
+                                title = message, // You paid to xxx or xxx paid to You.
+                                subtitle = stringResource(R.string.settling_from_the_groups)+activity.message, // the groups from which he is settling
+                                amount = "", //  amount is being handled in the message itself.
                                 time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(
                                     Date(activity.createdAt)
                                 ),
@@ -212,16 +221,25 @@ fun ActivityScreen(
                             title = activity.message,
                             subtitle = "",
                             amount = "",
-                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(
+                                Date(
+                                    activity.createdAt
+                                )
+                            ),
                             amountColor = Color.Gray,
                             iconBgColor = Color(0xFF6C63FF)
                         )
+
                         else -> ActivityItem(
                             icon = R.drawable.outline_contract_24,
                             title = activity.message,
                             subtitle = "",
                             amount = "",
-                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+                            time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(
+                                Date(
+                                    activity.createdAt
+                                )
+                            ),
                             amountColor = Color.Gray,
                             iconBgColor = Color.Blue
                         )

@@ -181,8 +181,7 @@ fun LanguageScreen(
                     languageName = languageMap[code] ?: code,
                     isSelected = uiState.selectedLanguage == code,
                     onSelect = {
-                        // ⛔️ Do NOT recreate here.
-                        // ✅ Only update VM state. Make sure this immediately sets selectedLanguage in state.
+                      
                         viewModel.onLanguageSelected(code)
                     }
                 )

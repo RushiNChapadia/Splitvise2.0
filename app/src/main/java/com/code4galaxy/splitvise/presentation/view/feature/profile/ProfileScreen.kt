@@ -301,7 +301,7 @@ fun ProfileScreen(
                 )
                 if (displayUser?.isPremiumUser == true) {
                     Text(
-                        "⭐ Premium User",
+                        stringResource(R.string.premium_user),
                         color = MaterialTheme.colorScheme.secondary,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
@@ -326,7 +326,7 @@ fun ProfileScreen(
                     )
                     Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_8_dp)))
 
-                    SettingRow(Icons.Default.Person, "Edit Profile", onClick = onEdit)
+                    SettingRow(Icons.Default.Person, stringResource(R.string.edit_profile), onClick = onEdit)
 
                     // Currency Row
                     var showCurrencySheet by remember { mutableStateOf(false) }
@@ -572,7 +572,7 @@ fun ProfileScreen(
                         Icons.Default.Notifications,
                         stringResource(R.string.notifications), onClick = { onNotifications() })
 
-                    SettingRow(Icons.Default.DarkMode, "Dark Mode") {
+                    SettingRow(Icons.Default.DarkMode, stringResource(R.string.dark_mode)) {
                         Switch(
                             checked = isChecked,
                             onCheckedChange = { checked -> themeVm.setTheme(if (checked) "dark" else "light") },
@@ -606,7 +606,7 @@ fun ProfileScreen(
                             )
                             Spacer(modifier = Modifier.width(16.dp))
                             Text(
-                                "Language",
+                                stringResource(R.string.language),
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 16.sp
                             )

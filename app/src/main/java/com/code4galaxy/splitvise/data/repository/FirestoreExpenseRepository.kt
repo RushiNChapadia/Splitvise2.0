@@ -112,19 +112,21 @@ class FirestoreExpenseRepository @Inject constructor(
             val currentUserId = userPrefs.getUserId().first() ?: "NONE"
             Log.d("expense","$expenseDto")
 
-            val paidByUserName = firestore.collection("users")
-                .document(expenseDto.paidBy!!)
+            val currentUserName = firestore.collection("users")
+                .document(currentUserId!!)
                 .get()
                 .await()
                 .getString("name")
 
-            expenseDto.shares?.forEach{  it ->
+            // Add the activity to the people who are involved in shares
+            // And In activity screen check if the paidByUserId == userId then it means it was added by you.
+            expenseDto.shares?.forEach{
                 if (it.amountOwed?.toInt() != 0){
                     val activity = Activities(
                         type = "ADD_EXPENSE",
 //                message = "You added expense '${expenseDto.title}' of $currency ${expenseDto.amount}",
-                        paidByUserId = expenseDto.paidBy?:"",
-                        paidBy =paidByUserName?:"",
+                        paidByUserId = currentUserId?:"",
+                        paidBy = currentUserName?:"",
                         amount = expenseDto.amount?:0.0,
                         userId = it.userId?:"",
                         groupId = groupName ?: "",
