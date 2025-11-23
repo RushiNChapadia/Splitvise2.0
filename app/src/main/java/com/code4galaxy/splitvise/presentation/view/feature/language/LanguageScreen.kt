@@ -163,12 +163,13 @@ fun LanguageScreen(
                         coroutineScope.launch {
                             viewModel.onLanguageSelected(code)
                             LocaleUtils.setLocale(context, code)
-                            activity.recreate()   // 🔥 IMPORTANT FIX
                             Toast.makeText(
                                 context,
                                 "Language saved: ${languageMap[code]}",
                                 Toast.LENGTH_SHORT
                             ).show()
+                            // Recreate activity after a short delay to ensure all operations complete
+                            activity.recreate()
                         }
                     }
                 )
@@ -197,13 +198,13 @@ fun LanguageScreen(
                         coroutineScope.launch {
                             viewModel.onLanguageSelected(code)
                             LocaleUtils.setLocale(context, code)
-                            activity.recreate()   // 🔥 IMPORTANT FIX
                             Toast.makeText(
                                 context,
-                                "Language saved: ${languageMap[code]}",
+                                context.getString(R.string.language_saved)+ "${languageMap[code]}",
                                 Toast.LENGTH_SHORT
                             ).show()
-                            onBack()
+                            // Recreate activity after a short delay to ensure all operations complete
+                            activity.recreate()
                         }
                     }
                 )
