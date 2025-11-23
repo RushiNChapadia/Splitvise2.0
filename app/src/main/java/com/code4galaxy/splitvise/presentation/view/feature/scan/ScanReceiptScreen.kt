@@ -761,7 +761,7 @@ fun loadBitmapFromUri(context: android.content.Context, uri: Uri): Bitmap? {
         inputStream?.use { stream ->
             BitmapFactory.decodeStream(stream)
         }
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         null
     }
 }
