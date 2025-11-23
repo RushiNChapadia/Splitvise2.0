@@ -126,9 +126,9 @@ fun ActivityScreen(
                 items(items) { activity ->
                     val item = when (activity.type) {
                         "ADD_EXPENSE" -> {
-                            val isPaidByMe = activity.userId == currentUserId
+                            val addedByMe = activity.paidByUserId == currentUserId
 
-                            val title = if (isPaidByMe) {
+                            val title = if (addedByMe) {
                                 stringResource(
                                     R.string.expense_added_me,
                                     activity.amount,
