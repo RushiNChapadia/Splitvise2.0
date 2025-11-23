@@ -35,6 +35,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.outlined.Error
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -104,19 +105,27 @@ fun ScanReceiptScreen(
                 val bitmap = loadBitmapFromUri(context, tempImageUri!!)
                 if (bitmap != null) {
                     viewModel.scanImage(bitmap)
+                } else {
+                    viewModel.setError("Failed to load image from camera")
                 }
+            } else if (!success) {
+                viewModel.setError("Camera capture was cancelled")
             }
         }
 
     fun launchCamera() {
-        val file = File.createTempFile("receipt_", ".jpg", context.cacheDir)
-        val uri = FileProvider.getUriForFile(
-            context,
-            "${context.packageName}.provider",
-            file
-        )
-        tempImageUri = uri
-        cameraLauncher.launch(uri)
+        try {
+            val file = File.createTempFile("receipt_", ".jpg", context.cacheDir)
+            val uri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.provider",
+                file
+            )
+            tempImageUri = uri
+            cameraLauncher.launch(uri)
+        } catch (e: Exception) {
+            viewModel.setError("Failed to launch camera: ${e.message}")
+        }
     }
 
     LaunchedEffect(groupId) {
@@ -158,7 +167,7 @@ fun ScanReceiptScreen(
                 .padding(padding)
         ) {
 
-            // Receipt Image Section (no horizontal padding)
+            // Receipt Image Section
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -192,111 +201,178 @@ fun ScanReceiptScreen(
                 }
             }
 
-            state.scanResult?.let { result ->
-                Column(modifier = Modifier.fillMaxSize()) {
-                    // Header Section with Total
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        modifier = Modifier.fillMaxWidth()
+            // Show error state if there's an error
+            if (state.error != null && !state.isLoading) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 32.dp)
+                ) {
+                    Icon(
+                        Icons.Outlined.Error,
+                        contentDescription = null,
+                        modifier = Modifier.size(48.dp),
+                        tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        "Something went wrong",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        state.error ?: "Unknown error",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(24.dp))
+                    Button(
+                        onClick = {
+                            viewModel.clearError()
+                            launchCamera()
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary
+                        ),
+                        shape = RoundedCornerShape(12.dp)
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = result.merchantName ?: "Receipt",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Spacer(Modifier.height(2.dp))
-                                Text(
-                                    text = "${result.items.size} items • Tap to edit",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(
-                                    text = "Total",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = "$${String.format("%.2f", result.totalAmount ?: 0.0)}",
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                    }
-
-                    // Items List
-                    LazyColumn(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        contentPadding = PaddingValues(
-                            start = 12.dp,
-                            end = 12.dp,
-                            top = 8.dp,
-                            bottom = 80.dp
+                        Icon(
+                            Icons.Default.Refresh,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
                         )
-                    ) {
-                        items(result.items) { item ->
-                            ReceiptItemCard(
-                                item = item,
-                                members = state.members,
-                                onNameChange = { newName ->
-                                    viewModel.updateItemName(item.id, newName)
-                                },
-                                onPriceChange = { newPrice ->
-                                    viewModel.updateItemPrice(item.id, newPrice)
-                                },
-                                onToggleMember = { userId ->
-                                    viewModel.toggleMemberForItem(item.id, userId)
-                                }
-                            )
-                        }
+                        Spacer(Modifier.width(8.dp))
+                        Text("Try Again", fontWeight = FontWeight.SemiBold)
                     }
+                }
+            }
+            // Only show results if there's no error
+            else if (state.scanResult != null && state.error == null) {
+                state.scanResult?.let { result ->
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        // Header Section with Total
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = result.merchantName ?: "Receipt",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Spacer(Modifier.height(2.dp))
+                                    Text(
+                                        text = "${result.items.size} items • Tap to edit",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
 
-                    // Bottom Button
-                    Surface(
-                        color = MaterialTheme.colorScheme.surface,
-                        shadowElevation = 8.dp
-                    ) {
-                        Button(
-                            onClick = {
-                                val payerId = state.members.firstOrNull()?.userId ?: ""
-                                val shares = viewModel.calculateShares(payerId)
-                                val total = result.totalAmount ?: 0.0
-                                val title = result.merchantName ?: "Receipt Expense"
-                                onSharesCalculated(total, title, shares)
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(12.dp)
-                                .height(52.dp),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
-                            ),
-                            elevation = ButtonDefaults.buttonElevation(
-                                defaultElevation = 0.dp,
-                                pressedElevation = 2.dp
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text(
+                                        text = "Total",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        text = "$${String.format("%.2f", result.totalAmount ?: 0.0)}",
+                                        style = MaterialTheme.typography.headlineMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            }
+                        }
+
+                        // Items List
+                        LazyColumn(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            contentPadding = PaddingValues(
+                                start = 12.dp,
+                                end = 12.dp,
+                                top = 8.dp,
+                                bottom = 80.dp
                             )
                         ) {
-                            Text(
-                                "Confirm & Split",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp
-                            )
+                            items(result.items) { item ->
+                                ReceiptItemCard(
+                                    item = item,
+                                    members = state.members,
+                                    onNameChange = { newName ->
+                                        viewModel.updateItemName(item.id, newName)
+                                    },
+                                    onPriceChange = { newPrice ->
+                                        viewModel.updateItemPrice(item.id, newPrice)
+                                    },
+                                    onToggleMember = { userId ->
+                                        viewModel.toggleMemberForItem(item.id, userId)
+                                    }
+                                )
+                            }
+                        }
+
+                        // Bottom Button
+                        Surface(
+                            color = MaterialTheme.colorScheme.surface,
+                            shadowElevation = 8.dp
+                        ) {
+                            Button(
+                                onClick = {
+                                    try {
+                                        if (state.members.isEmpty()) {
+                                            viewModel.setError("No members found in the group")
+                                            return@Button
+                                        }
+
+                                        val payerId = state.members.firstOrNull()?.userId ?: ""
+                                        val shares = viewModel.calculateShares(payerId)
+                                        val total = result.totalAmount ?: 0.0
+                                        val title = result.merchantName ?: "Receipt Expense"
+
+                                        if (total <= 0.0) {
+                                            viewModel.setError("Total amount must be greater than zero")
+                                            return@Button
+                                        }
+
+                                        onSharesCalculated(total, title, shares)
+                                    } catch (e: Exception) {
+                                        viewModel.setError("Failed to calculate shares: ${e.message}")
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp)
+                                    .height(52.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
+                                ),
+                                elevation = ButtonDefaults.buttonElevation(
+                                    defaultElevation = 0.dp,
+                                    pressedElevation = 2.dp
+                                )
+                            ) {
+                                Text(
+                                    "Confirm & Split",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 16.sp
+                                )
+                            }
                         }
                     }
                 }
@@ -682,8 +758,10 @@ fun SelectableUserAvatar(user: UserDto, isSelected: Boolean, onClick: () -> Unit
 fun loadBitmapFromUri(context: android.content.Context, uri: Uri): Bitmap? {
     return try {
         val inputStream: InputStream? = context.contentResolver.openInputStream(uri)
-        BitmapFactory.decodeStream(inputStream)
-    } catch (_: Exception) {
+        inputStream?.use { stream ->
+            BitmapFactory.decodeStream(stream)
+        }
+    } catch (e: Exception) {
         null
     }
 }

@@ -26,84 +26,143 @@ class ScanReceiptViewModel @Inject constructor(
 
     fun loadMembers(groupId: String) {
         viewModelScope.launch {
-            val members = groupRepository.getGroupMembersv1(groupId)
-            _state.update { it.copy(members = members) }
+            try {
+                val members = groupRepository.getGroupMembersv1(groupId)
+                _state.update { it.copy(members = members) }
+            } catch (e: Exception) {
+                _state.update { it.copy(error = "Failed to load group members: ${e.message}") }
+            }
         }
     }
 
     fun scanImage(bitmap: Bitmap) {
-        _state.update { it.copy(isLoading = true, capturedImage = bitmap) }
+        _state.update { it.copy(isLoading = true, capturedImage = bitmap, error = null) }
         viewModelScope.launch {
             try {
                 val result = receiptService.scanReceipt(bitmap)
                 _state.update { it.copy(isLoading = false, scanResult = result) }
             } catch (e: Exception) {
-                _state.update { it.copy(isLoading = false, error = e.message) }
+                _state.update {
+                    it.copy(
+                        isLoading = false,
+                        scanResult = null,
+                        error = e.message ?: "Failed to scan receipt"
+                    )
+                }
             }
         }
     }
 
     fun updateItemName(itemId: String, newName: String) {
-        val currentResult = _state.value.scanResult ?: return
-        val updatedItems = currentResult.items.map {
-            if (it.id == itemId) it.copy(name = newName) else it
+        try {
+            val currentResult = _state.value.scanResult ?: return
+            val updatedItems = currentResult.items.map {
+                if (it.id == itemId) it.copy(name = newName) else it
+            }
+            _state.update { it.copy(scanResult = currentResult.copy(items = updatedItems)) }
+        } catch (e: Exception) {
+            _state.update { it.copy(error = "Failed to update item name: ${e.message}") }
         }
-        _state.update { it.copy(scanResult = currentResult.copy(items = updatedItems)) }
     }
 
     fun updateItemPrice(itemId: String, newPrice: Double) {
-        val currentResult = _state.value.scanResult ?: return
-        val updatedItems = currentResult.items.map {
-            if (it.id == itemId) it.copy(price = newPrice) else it
-        }
+        try {
+            if (newPrice < 0 || newPrice > 99999.99) {
+                _state.update { it.copy(error = "Price must be between $0.00 and $99,999.99") }
+                return
+            }
 
-        // Auto-recalculate Total based on new item prices
-        val newTotal = updatedItems.sumOf { it.price }
+            val currentResult = _state.value.scanResult ?: return
+            val updatedItems = currentResult.items.map {
+                if (it.id == itemId) it.copy(price = newPrice) else it
+            }
 
-        _state.update {
-            it.copy(scanResult = currentResult.copy(
-                items = updatedItems,
-                totalAmount = newTotal
-            ))
+            // Auto-recalculate Total based on new item prices
+            val newTotal = updatedItems.sumOf { it.price }
+
+            _state.update {
+                it.copy(scanResult = currentResult.copy(
+                    items = updatedItems,
+                    totalAmount = newTotal
+                ))
+            }
+        } catch (e: Exception) {
+            _state.update { it.copy(error = "Failed to update item price: ${e.message}") }
         }
     }
 
     fun toggleMemberForItem(itemId: String, userId: String) {
-        val currentResult = _state.value.scanResult ?: return
-        val updatedItems = currentResult.items.map { item ->
-            if (item.id == itemId) {
-                val newAssignees = if (item.assignedUserIds.contains(userId)) {
-                    item.assignedUserIds - userId
-                } else {
-                    item.assignedUserIds + userId
-                }
-                item.copy(assignedUserIds = newAssignees)
-            } else item
+        try {
+            val currentResult = _state.value.scanResult ?: return
+            val updatedItems = currentResult.items.map { item ->
+                if (item.id == itemId) {
+                    val newAssignees = if (item.assignedUserIds.contains(userId)) {
+                        item.assignedUserIds - userId
+                    } else {
+                        item.assignedUserIds + userId
+                    }
+                    item.copy(assignedUserIds = newAssignees)
+                } else item
+            }
+            _state.update { it.copy(scanResult = currentResult.copy(items = updatedItems)) }
+        } catch (e: Exception) {
+            _state.update { it.copy(error = "Failed to update member assignment: ${e.message}") }
         }
-        _state.update { it.copy(scanResult = currentResult.copy(items = updatedItems)) }
     }
 
     fun calculateShares(payerId: String): List<ParticipantShare> {
-        val items = _state.value.scanResult?.items ?: return emptyList()
-        val debts = mutableMapOf<String, Double>()
+        try {
+            val items = _state.value.scanResult?.items
+            if (items.isNullOrEmpty()) {
+                _state.update { it.copy(error = "No items found to calculate shares") }
+                return emptyList()
+            }
 
-        items.forEach { item ->
-            if (item.assignedUserIds.isNotEmpty()) {
-                val splitAmount = item.price / item.assignedUserIds.size
-                item.assignedUserIds.forEach { uid ->
-                    debts[uid] = (debts[uid] ?: 0.0) + splitAmount
+            if (payerId.isBlank()) {
+                _state.update { it.copy(error = "Invalid payer ID") }
+                return emptyList()
+            }
+
+            val debts = mutableMapOf<String, Double>()
+
+            items.forEach { item ->
+                if (item.assignedUserIds.isNotEmpty()) {
+                    if (item.price < 0) {
+                        _state.update { it.copy(error = "Item '${item.name}' has invalid price") }
+                        return emptyList()
+                    }
+                    val splitAmount = item.price / item.assignedUserIds.size
+                    item.assignedUserIds.forEach { uid ->
+                        debts[uid] = (debts[uid] ?: 0.0) + splitAmount
+                    }
                 }
             }
+
+            if (debts.isEmpty()) {
+                _state.update { it.copy(error = "No members assigned to any items") }
+                return emptyList()
+            }
+
+            val shares = debts.map { (uid, amount) ->
+                ParticipantShare(uid, amount)
+            }.toMutableList()
+
+            val totalOwed = shares.sumOf { it.amountOwed ?: 0.0 }
+            shares.add(ParticipantShare(payerId, -totalOwed))
+
+            return shares
+        } catch (e: Exception) {
+            _state.update { it.copy(error = "Failed to calculate shares: ${e.message}") }
+            return emptyList()
         }
+    }
 
-        val shares = debts.map { (uid, amount) ->
-            ParticipantShare(uid, amount)
-        }.toMutableList()
+    fun setError(message: String) {
+        _state.update { it.copy(error = message) }
+    }
 
-        val totalOwed = shares.sumOf { it.amountOwed ?: 0.0 }
-        shares.add(ParticipantShare(payerId, -totalOwed))
-
-        return shares
+    fun clearError() {
+        _state.update { it.copy(error = null) }
     }
 }
 

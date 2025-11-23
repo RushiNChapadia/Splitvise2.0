@@ -54,11 +54,23 @@ class GeminiReceiptService @Inject constructor() {
             })
 
             // Clean parsing since we enforced JSON mode
-            val jsonString = response.text ?: "{}"
-            parseReceiptJson(jsonString)
+            val jsonString = response.text
+            if (jsonString.isNullOrBlank()) {
+                throw Exception("Empty response from AI")
+            }
+
+            val result = parseReceiptJson(jsonString)
+
+            // Validate the result
+            if (result.items.isEmpty()) {
+                throw Exception("No items found in receipt")
+            }
+
+            result
         } catch (e: Exception) {
             e.printStackTrace()
-            ReceiptScanResult(merchantName = "Error: ${e.localizedMessage}")
+            // Re-throw the exception so it can be caught by the ViewModel
+            throw Exception("Failed to scan receipt: ${e.message ?: "Unknown error"}")
         }
     }
 
@@ -83,8 +95,8 @@ class GeminiReceiptService @Inject constructor() {
                 totalAmount = root.optDouble("total").takeIf { !it.isNaN() },
                 merchantName = root.optString("merchant", "Unknown Store")
             )
-        } catch (_: Exception) {
-            ReceiptScanResult(merchantName = "Parse Error")
+        } catch (e: Exception) {
+            throw Exception("Failed to parse receipt data: ${e.message}")
         }
     }
 }
