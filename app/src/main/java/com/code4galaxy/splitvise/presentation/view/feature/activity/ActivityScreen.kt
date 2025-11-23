@@ -206,6 +206,23 @@ fun ActivityScreen(
                             )
                         }
 
+//                        "FRIEND_DELETED"->{
+//                            val message = if (activity.userId == activity.paidByUserId) {
+//                                stringResource(R.string.friend_removed_me, activity.paidTo)
+//                            } else {
+//                                stringResource(R.string.friend_removed_by_other, activity.paidBy)
+//                            }
+//                            ActivityItem(
+//                                icon = R.drawable.outline_person_add_24,
+//                                title = message,
+//                                subtitle = "",
+//                                amount = "",
+//                                time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(activity.createdAt)),
+//                                amountColor = Color.Gray,
+//                                iconBgColor = Color(0xFFB74BFF)
+//                            )
+//                        }
+
                         "GROUP_CREATED" -> ActivityItem(
                             icon = R.drawable.outline_supervised_user_circle_24,
                             title = activity.message,
