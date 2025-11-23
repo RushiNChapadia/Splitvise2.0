@@ -158,6 +158,7 @@ fun ActivityScreen(
                         "SETTLEMENT_ADDED" -> {
                             val isUserPayer = activity.paidByUserId == activity.userId
 
+                                // if the current user id == paid by user then 'YOU PAID TO XXX'
                             val message = if (isUserPayer) {
                                 stringResource(
                                     R.string.settlement_you_paid,
@@ -165,7 +166,7 @@ fun ActivityScreen(
                                     activity.currency,
                                     activity.amount.toString()
                                 )
-                            } else {
+                            } else {  // Else it's going to be XXX paid to You.
                                 stringResource(
                                     R.string.settlement_paid_you,
                                     activity.paidBy,
@@ -176,9 +177,9 @@ fun ActivityScreen(
 
                             ActivityItem(
                                 icon = R.drawable.outline_contract_24,
-                                title = message,
-                                subtitle = activity.message,
-                                amount = "",
+                                title = message, // You paid to xxx or xxx paid to You.
+                                subtitle = stringResource(R.string.settling_from_the_groups)+activity.message, // the groups from which he is settling
+                                amount = "", //  amount is being handled in the message itself.
                                 time = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(
                                     Date(activity.createdAt)
                                 ),

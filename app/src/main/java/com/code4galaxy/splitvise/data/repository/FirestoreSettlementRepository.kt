@@ -66,7 +66,7 @@ class FirestoreSettlementRepository @Inject constructor(
             paidTo = toUserName?:"toUserName",
             paidToUserId = dto.toUserId ?: "paidToUserId",
             amount = dto.amount ?: 0.0,
-            message = dto.groups.toString()?:"",
+            message = dto.groups?.joinToString(", ")?:"",
             currency = currency,
             userId = dto.fromUserId ?: "",
             groupId = dto.groupId ?: "",

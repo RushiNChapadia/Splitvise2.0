@@ -253,5 +253,6 @@
     <string name="expense_added">You added expense \'%1$s\' of %2$s %3$.2f</string>
     <string name="expense_added_me">You added an expense of %1$.2f in %2$s</string>
     <string name="expense_added_by_other">%1$s added an expense of %2$.2f in %3$s</string>
+    <string name="language_saved">Language saved:</string>
 
 </resources>

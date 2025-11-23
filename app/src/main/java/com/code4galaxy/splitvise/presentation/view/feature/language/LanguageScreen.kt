@@ -200,7 +200,7 @@ fun LanguageScreen(
                             LocaleUtils.setLocale(context, code)
                             Toast.makeText(
                                 context,
-                                "Language saved: ${languageMap[code]}",
+                                context.getString(R.string.language_saved)+ "${languageMap[code]}",
                                 Toast.LENGTH_SHORT
                             ).show()
                             // Recreate activity after a short delay to ensure all operations complete
