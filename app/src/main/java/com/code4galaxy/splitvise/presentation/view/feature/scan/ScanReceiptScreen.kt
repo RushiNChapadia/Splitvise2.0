@@ -36,6 +36,7 @@ import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Error
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -96,6 +97,8 @@ fun ScanReceiptScreen(
     val viewModel: ScanReceiptViewModel = hiltViewModel()
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
+
+    var showValidationErrors by remember { mutableStateOf(false) }
 
     var tempImageUri by remember { mutableStateOf<Uri?>(null) }
 
@@ -201,8 +204,8 @@ fun ScanReceiptScreen(
                 }
             }
 
-            // Show error state if there's an error
-            if (state.error != null && !state.isLoading) {
+            // Show error state if there's an error (but not validation errors)
+            if (state.error != null && !state.isLoading && !showValidationErrors) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
@@ -297,6 +300,35 @@ fun ScanReceiptScreen(
                             }
                         }
 
+                        // Validation error banner
+                        if (showValidationErrors) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.2f),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Warning,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                    Spacer(Modifier.width(10.dp))
+                                    Text(
+                                        text = "Please assign at least one person to each highlighted item",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.error,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
+                        }
+
                         // Items List
                         LazyColumn(
                             modifier = Modifier.weight(1f),
@@ -312,6 +344,7 @@ fun ScanReceiptScreen(
                                 ReceiptItemCard(
                                     item = item,
                                     members = state.members,
+                                    showValidationErrors = showValidationErrors,
                                     onNameChange = { newName ->
                                         viewModel.updateItemName(item.id, newName)
                                     },
@@ -320,6 +353,10 @@ fun ScanReceiptScreen(
                                     },
                                     onToggleMember = { userId ->
                                         viewModel.toggleMemberForItem(item.id, userId)
+                                        // Clear validation errors when user makes changes
+                                        if (showValidationErrors) {
+                                            showValidationErrors = false
+                                        }
                                     }
                                 )
                             }
@@ -335,6 +372,13 @@ fun ScanReceiptScreen(
                                     try {
                                         if (state.members.isEmpty()) {
                                             viewModel.setError("No members found in the group")
+                                            return@Button
+                                        }
+
+                                        // Validate that all items have at least one member assigned
+                                        val itemsWithNoMembers = result.items.filter { it.assignedUserIds.isEmpty() }
+                                        if (itemsWithNoMembers.isNotEmpty()) {
+                                            showValidationErrors = true
                                             return@Button
                                         }
 
@@ -387,18 +431,34 @@ fun ReceiptItemCard(
     members: List<UserDto>,
     onNameChange: (String) -> Unit,
     onPriceChange: (Double) -> Unit,
-    onToggleMember: (String) -> Unit
+    onToggleMember: (String) -> Unit,
+    showValidationErrors: Boolean = false
 ) {
     var priceInput by remember(item.price) { mutableStateOf(String.format("%.2f", item.price)) }
     var priceError by remember { mutableStateOf(false) }
+    val hasNoMembersSelected = item.assignedUserIds.isEmpty()
+    val showError = showValidationErrors && hasNoMembersSelected
 
     Card(
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = if (showError)
+                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.15f)
+            else
+                MaterialTheme.colorScheme.surface
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if (showError)
+                    Modifier.border(
+                        width = 1.5.dp,
+                        color = MaterialTheme.colorScheme.error.copy(alpha = 0.5f),
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                else Modifier
+            )
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
 
@@ -555,13 +615,36 @@ fun ReceiptItemCard(
 
             Spacer(Modifier.height(8.dp))
 
-            // Split with label
-            Text(
-                text = "Split with",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.Medium
-            )
+            // Split with label with error indicator
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = "Split with",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (showError)
+                        MaterialTheme.colorScheme.error
+                    else
+                        MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = if (showError) FontWeight.Bold else FontWeight.Medium
+                )
+
+                if (showError) {
+                    Icon(
+                        Icons.Outlined.Warning,
+                        contentDescription = "Required",
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "Select at least one",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
 
             Spacer(Modifier.height(8.dp))
 
