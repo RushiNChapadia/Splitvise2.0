@@ -90,7 +90,9 @@ import java.util.Locale
 import android.app.Activity
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material3.Button
 import com.code4galaxy.splitvise.domain.model.Expense
+import com.code4galaxy.splitvise.presentation.viewmodel.GroupViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,7 +101,8 @@ fun GroupDetailsScreen(
     onAddExpense: () -> Unit,
     onOpenExpense: (String) -> Unit,
     onBack: () -> Unit,
-    viewModel: ExpenseViewModel = hiltViewModel()
+    viewModel: ExpenseViewModel = hiltViewModel(),
+    groupViewModel: GroupViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val groupName by viewModel.groupName.collectAsState()
@@ -131,7 +134,7 @@ fun GroupDetailsScreen(
     }
 
 
-
+    val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
     Scaffold(
         topBar = {
             TopAppBar(
@@ -177,7 +180,9 @@ fun GroupDetailsScreen(
             groupName = groupName,
             members = members,
             viewModel = viewModel,
+            groupViewModel = groupViewModel,
             groupId = groupId,
+            currentUserId = currentUserId,
             onOpenExpense = onOpenExpense
         )
     }
@@ -190,7 +195,9 @@ fun GroupDetailsContent(
     groupName: String,
     members: List<UserDto>,
     viewModel: ExpenseViewModel,
+    groupViewModel: GroupViewModel,
     groupId: String,
+    currentUserId: String,
     onOpenExpense: (String) -> Unit
 ) {
     val auth = FirebaseAuth.getInstance()
@@ -204,6 +211,21 @@ fun GroupDetailsContent(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
+
+        Button(
+            onClick = {
+                groupViewModel.sendMessage(
+                    groupId = groupId,
+                    userId = currentUserId,
+                    text = "Hello from Group Details!"
+                )
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Text("Send Test Message")
+        }
 
         if (grouped.isEmpty() || grouped.all { it.value.isEmpty() }) {
             Column(
