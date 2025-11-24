@@ -50,6 +50,15 @@ sealed class MainScreen(val route: String) {
             "payment/$userId/$userName/$balance"
     }
 
+    object ExpenseDetail : MainScreen("expense_detail/{groupId}/{expenseId}") {
+        fun createRoute(groupId: String, expenseId: String) = "expense_detail/$groupId/$expenseId"
+    }
+
+    // New: Split options / participant selection screen in Add Expense flow
+    object SelectParticipants : MainScreen("select_participants/{groupId}") {
+        fun createRoute(groupId: String) = "select_participants/$groupId"
+    }
+
     object About : MainScreen("about")
     object CreateGroup : MainScreen("create_group")
     object Notifications : MainScreen("notifications")

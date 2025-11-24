@@ -19,6 +19,8 @@ import com.code4galaxy.splitvise.presentation.view.feature.editprofile.EditProfi
 import com.code4galaxy.splitvise.presentation.view.feature.expense.AddExpenseScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.PaymentScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.SettleUpScreen
+import com.code4galaxy.splitvise.presentation.view.feature.expense.SelectParticipantsScreen
+import com.code4galaxy.splitvise.presentation.view.feature.expense.ExpenseDetailScreen
 import com.code4galaxy.splitvise.presentation.view.feature.friend.AddFriendScreen
 import com.code4galaxy.splitvise.presentation.view.feature.group.CreateGroupScreen
 import com.code4galaxy.splitvise.presentation.view.feature.home.HomeScreen
@@ -33,17 +35,16 @@ import com.code4galaxy.splitvise.presentation.view.feature.scan.ScanReceiptScree
 import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportScreen
 import com.code4galaxy.splitvise.presentation.view.feature.terms.TermsAndConditionsScreen
 import com.code4galaxy.splitvise.presentation.viewmodel.SettlementViewModel
+import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseViewModel
 import java.net.URLDecoder
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
-
 
 @Composable
 fun SplitBuddyNavHost(
     activity: FragmentActivity,
     modifier: Modifier = Modifier,
     startDestination: String = RootRoute.Splash.route
-
 ) {
     val navController = rememberNavController()
     NavHost(
@@ -240,6 +241,10 @@ fun SplitBuddyNavHost(
                             )
                         )
                     },
+                    // ACCEPTED THEIRS: Navigate to Expense Detail
+                    onOpenExpense = { expenseId ->
+                        navController.navigate(MainScreen.ExpenseDetail.createRoute(groupId, expenseId))
+                    },
                     onBack = { navController.popBackStack() }
                 )
             }
@@ -251,8 +256,56 @@ fun SplitBuddyNavHost(
             ) { backStackEntry ->
                 val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
                 AddExpenseScreen(
-                    groupId = groupId, onSaved = { navController.popBackStack() },
-                    navController = navController
+                    groupId = groupId,
+                    // ACCOMMODATED MINE: Scan feature needs navController
+                    navController = navController,
+                    onSaved = { navController.popBackStack() },
+                    // ACCEPTED THEIRS: Open new Split Participants UI
+                    onOpenSplitOptions = {
+                        navController.navigate(MainScreen.SelectParticipants.createRoute(groupId))
+                    }
+                )
+            }
+
+            // ACCEPTED THEIRS: Split options / participant selection
+            composable(
+                route = MainScreen.SelectParticipants.route,
+                arguments = listOf(navArgument("groupId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
+                // Scope to AddExpense route so both screens share the same ExpenseViewModel instance
+                val addExpenseEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(MainScreen.AddExpense.createRoute(groupId))
+                }
+                val expenseVm: ExpenseViewModel = hiltViewModel(addExpenseEntry)
+                SelectParticipantsScreen(
+                    groupId = groupId,
+                    onBack = { navController.popBackStack() },
+                    onDone = { navController.popBackStack() },
+                    viewModel = expenseVm
+                )
+            }
+
+            // ACCEPTED THEIRS: Expense detail
+            composable(
+                route = MainScreen.ExpenseDetail.route,
+                arguments = listOf(
+                    navArgument("groupId") { type = NavType.StringType },
+                    navArgument("expenseId") { type = NavType.StringType }
+                )
+            ) { backStackEntry ->
+                val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
+                val expenseId = backStackEntry.arguments?.getString("expenseId") ?: ""
+                val groupEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(MainScreen.GroupDetails.createRoute(groupId))
+                }
+                val vm: ExpenseViewModel = hiltViewModel(groupEntry)
+                ExpenseDetailScreen(
+                    groupId = groupId,
+                    expenseId = expenseId,
+                    onBack = { navController.popBackStack() },
+                    onEdit = { navController.navigate(MainScreen.AddExpense.createRoute(groupId)) },
+                    viewModel = vm
                 )
             }
 
@@ -305,7 +358,7 @@ fun SplitBuddyNavHost(
                     userName = userName,
                     balance = balance,
                     onDismiss = { navController.popBackStack() },
-                    onConfirm = { _, _ ->
+                    onConfirm = { amount, note ->
                         navController.popBackStack()
                     },
                     settlementViewModel = settlementViewModel
@@ -352,6 +405,7 @@ fun SplitBuddyNavHost(
                 )
             }
 
+            // ACCOMMODATED MINE: Scan Receipt Screen
             composable(MainScreen.ScanReceipt.route) { backStackEntry ->
                 val groupId = backStackEntry.arguments?.getString("groupId") ?: return@composable
 

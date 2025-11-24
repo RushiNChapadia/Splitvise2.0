@@ -8,6 +8,13 @@ data class AddExpenseFormState(
     val selectedDateMillis: Long = System.currentTimeMillis(),
     val selectedPaidByUserId: String? = null,
     val selectedPeopleIds: List<String> = emptyList(),
+    // Google Place types for auto-categorization (optional)
+    val placeTypes: List<String> = emptyList(),
+    // Precomputed/overridden category if desired
+    val category: String? = null,
+    // Selected place (from autocomplete)
+    val placeId: String? = null,
+    val placeName: String? = null,
 
     val isSaving: Boolean = false,
 

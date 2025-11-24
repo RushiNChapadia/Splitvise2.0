@@ -12,4 +12,5 @@ data class ExpenseUiState(
 sealed class ExpenseUiEvent {
     data class ShowMessage(val message: String) : ExpenseUiEvent()
     object ExpenseAdded : ExpenseUiEvent()
+    object ExpenseDeleted : ExpenseUiEvent()
 }

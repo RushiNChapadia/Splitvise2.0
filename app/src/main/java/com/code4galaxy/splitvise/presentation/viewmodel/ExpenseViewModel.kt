@@ -10,6 +10,7 @@ import com.code4galaxy.splitvise.domain.repository.FriendsRepository
 import com.code4galaxy.splitvise.domain.repository.GroupRepository
 import com.code4galaxy.splitvise.domain.usecase.expense.AddExpenseUseCase
 import com.code4galaxy.splitvise.domain.usecase.expense.GetExpensesFlowUseCase
+import com.code4galaxy.splitvise.domain.usecase.expense.DeleteExpenseUseCase
 import com.code4galaxy.splitvise.domain.usecase.groupdetails.GetGroupDetailsUseCase
 import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.view.state.AddExpenseFormState
@@ -31,6 +32,7 @@ import javax.inject.Inject
 class ExpenseViewModel @Inject constructor(
     private val getExpensesFlowUseCase: GetExpensesFlowUseCase,
     private val addExpenseUseCase: AddExpenseUseCase,
+    private val deleteExpenseUseCase: DeleteExpenseUseCase,
     private val groupRepository: GroupRepository,
     private val getGroupDetailsUseCase: GetGroupDetailsUseCase,
     private val friendRepository: FriendsRepository,
@@ -57,6 +59,16 @@ class ExpenseViewModel @Inject constructor(
     private val _formState = MutableStateFlow(AddExpenseFormState())
     val formState: StateFlow<AddExpenseFormState> = _formState.asStateFlow()
 
+    // Split configuration persisted across Add Expense flow
+    private val _splitMethod = MutableStateFlow(ExpenseSplitMethod.EQUALLY)
+    val splitMethod: StateFlow<ExpenseSplitMethod> = _splitMethod.asStateFlow()
+
+    private val _percentageMap = MutableStateFlow<Map<String, String>>(emptyMap())
+    val percentageMap: StateFlow<Map<String, String>> = _percentageMap.asStateFlow()
+
+    private val _shareMap = MutableStateFlow<Map<String, String>>(emptyMap())
+    val shareMap: StateFlow<Map<String, String>> = _shareMap.asStateFlow()
+
     private val _events = Channel<ExpenseUiEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
@@ -81,7 +93,7 @@ class ExpenseViewModel @Inject constructor(
                         // old path not used by AddExpenseScreen anymore
                     }
                     is ExpenseIntent.DeleteExpense -> {
-                        // implement if you add delete
+                        deleteExpense(intent.groupId, intent.expenseId)
                     }
                 }
             }
@@ -141,6 +153,118 @@ class ExpenseViewModel @Inject constructor(
         _formState.update { it.copy(selectedPaidByUserId = userId) }
     }
 
+    // Optional: set Google Place types captured from a Places result to drive auto-category
+    fun onPlaceTypesChange(placeTypes: List<String>) {
+        val category = autoCategoryFromPlaceTypes(placeTypes)
+        _formState.update { it.copy(placeTypes = placeTypes, category = category) }
+    }
+
+    fun setCategory(category: String?) {
+        _formState.update { it.copy(category = category) }
+    }
+
+    // -------- Editing support --------
+    private var editingExpenseId: String? = null
+    private var editingGroupId: String? = null
+
+    fun startEditing(groupId: String, expenseId: String) {
+        val exp = _state.value.expenses.firstOrNull { it.id == expenseId } ?: return
+        editingExpenseId = expenseId
+        editingGroupId = groupId
+        _formState.update {
+            it.copy(
+                title = exp.title,
+                amount = if (exp.amount == 0.0) "" else "%.2f".format(exp.amount),
+                selectedDateMillis = exp.date,
+                selectedPaidByUserId = exp.paidBy,
+                selectedPeopleIds = exp.splitAmong,
+                placeId = exp.placeId,
+                placeName = exp.placeName,
+                category = exp.category
+            )
+        }
+    }
+
+    fun deleteExpense(groupId: String, expenseId: String) {
+        viewModelScope.launch {
+            when (val r = deleteExpenseUseCase(groupId, expenseId)) {
+                is ResultWrapper.Success -> _events.send(ExpenseUiEvent.ExpenseDeleted)
+                is ResultWrapper.Error -> _events.send(
+                    ExpenseUiEvent.ShowMessage(r.throwable?.message ?: "Failed to delete")
+                )
+                else -> Unit
+            }
+        }
+    }
+
+    fun onPlaceSelected(placeId: String, placeName: String, placeTypes: List<String>) {
+        val category = autoCategoryFromPlaceTypes(placeTypes)
+        _formState.update {
+            it.copy(
+                placeId = placeId,
+                placeName = placeName,
+                placeTypes = placeTypes,
+                category = category ?: it.category
+            )
+        }
+    }
+
+    fun clearPlace() {
+        _formState.update { it.copy(placeId = null, placeName = null, placeTypes = emptyList()) }
+    }
+
+    // Map Google Places types to our app categories
+    private fun autoCategoryFromPlaceTypes(types: List<String>): String? {
+        if (types.isEmpty()) return null
+        val lower = types.map { it.lowercase() }
+        return when {
+            // Food & drinks
+            lower.any { it in setOf("restaurant", "cafe", "meal_takeaway", "meal_delivery", "food") } -> "Food"
+            lower.any { it in setOf("bar") } -> "Alcohol"
+            lower.any { it in setOf("bakery") } -> "Coffee"
+            // Entertainment
+            lower.any { it in setOf("movie_theater", "cinema", "amusement_park", "bowling_alley") } -> "Entertainment"
+            // Fuel
+            lower.any { it in setOf("gas_station") } -> "Fuel"
+            // Travel / Stay
+            lower.any { it in setOf("lodging", "hotel", "motel") } -> "Travel / Stay"
+            lower.any { it in setOf("airport") } -> "Travel"
+            // Transit / Ride / Parking
+            lower.any { it in setOf("taxi_stand") } -> "Ride"
+            lower.any { it in setOf("bus_station", "subway_station", "train_station", "transit_station") } -> "Transit"
+            lower.any { it in setOf("parking") } -> "Parking"
+            // Shopping
+            lower.any { it in setOf("shopping_mall", "clothing_store", "department_store", "electronics_store") } -> "Shopping"
+            lower.any { it in setOf("hardware_store") } -> "Home"
+            lower.any { it in setOf("pet_store") } -> "Pets"
+            // Groceries
+            lower.any { it in setOf("supermarket", "grocery_or_supermarket") } -> "Groceries"
+            // Health
+            lower.any { it in setOf("pharmacy", "drugstore") } -> "Health"
+            else -> null
+        }
+    }
+
+    fun setSplitMethod(method: ExpenseSplitMethod) {
+        _splitMethod.value = method
+    }
+
+    fun updatePercentage(userId: String, value: String) {
+        _percentageMap.update { current ->
+            val next = current.toMutableMap()
+            next[userId] = value
+            next
+        }
+    }
+
+    fun updateShare(userId: String, value: String) {
+        _shareMap.update { current ->
+            val next = current.toMutableMap()
+            next[userId] = value
+            next
+        }
+    }
+
     fun onTogglePerson(userId: String) {
         _formState.update { state ->
             val current = state.selectedPeopleIds.toMutableList()
@@ -172,6 +296,18 @@ class ExpenseViewModel @Inject constructor(
 
             _members.value = membersList.map { user ->
                 if (user.userId == userId) user.copy(name = "You") else user
+            }
+
+            // Ensure split maps have keys for current members (preserve existing values)
+            _percentageMap.update { current ->
+                _members.value.associate { member ->
+                    member.userId to (current[member.userId] ?: "")
+                }
+            }
+            _shareMap.update { current ->
+                _members.value.associate { member ->
+                    member.userId to (current[member.userId] ?: "")
+                }
             }
         }
     }
@@ -246,9 +382,9 @@ class ExpenseViewModel @Inject constructor(
             }
 
 
+            // Require explicit selection of "Paid by" – no silent default to current user
             val paidByUserId: String? =
                 current.selectedPaidByUserId?.takeIf { it.isNotBlank() }
-                    ?: auth.currentUser?.uid
 
             if (paidByUserId.isNullOrBlank()) {
                 hasError = true
@@ -355,8 +491,20 @@ class ExpenseViewModel @Inject constructor(
                 splitAmong = selectedIds,
                 groupId = groupId,
                 date = current.selectedDateMillis,
+                category = current.category ?: autoCategoryFromPlaceTypes(current.placeTypes),
+                placeId = current.placeId,
+                placeName = current.placeName,
                 shares = shares
             )
+
+            // If we are editing, delete the old one first (simple approach)
+            val existingId = editingExpenseId
+            val existingGroup = editingGroupId
+            if (!existingId.isNullOrBlank() && !existingGroup.isNullOrBlank()) {
+                deleteExpenseUseCase(existingGroup, existingId)
+                editingExpenseId = null
+                editingGroupId = null
+            }
 
             when (val result = addExpenseUseCase(groupId, expense)) {
                 is ResultWrapper.Success -> {
