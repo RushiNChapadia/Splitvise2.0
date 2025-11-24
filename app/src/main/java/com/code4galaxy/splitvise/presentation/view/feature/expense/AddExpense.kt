@@ -32,6 +32,15 @@ import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiEvent
 import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseViewModel
 import java.text.SimpleDateFormat
 import java.util.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextField
+import androidx.compose.ui.text.input.TextFieldValue
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import com.code4galaxy.splitvise.data.remote.NominatimApi
+import com.code4galaxy.splitvise.data.remote.NominatimPlace
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,6 +69,9 @@ fun AddExpenseScreen(
                 is ExpenseUiEvent.ShowMessage ->
                     Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
                 is ExpenseUiEvent.ExpenseAdded -> onSaved()
+                is ExpenseUiEvent.ExpenseDeleted -> {
+                    // No-op for this screen; deletion is triggered from details screen
+                }
             }
         }
     }
@@ -357,6 +369,84 @@ fun AddExpenseScreen(
                     cursorColor = MaterialTheme.colorScheme.primary
                 )
             )
+
+            // Location selector (OpenStreetMap Nominatim)
+            Spacer(Modifier.height(16.dp))
+            Text(
+                "Location",
+                color = MaterialTheme.colorScheme.onBackground,
+                fontWeight = FontWeight.Light,
+                fontSize = 16.sp
+            )
+
+            val placeName = formState.placeName
+            var showLocationDialog by remember { mutableStateOf(false) }
+
+            if (placeName.isNullOrBlank()) {
+                OutlinedButton(
+                    onClick = { showLocationDialog = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    shape = RoundedCornerShape(40.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.primary
+                    )
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.baseline_search_24),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text("Add location")
+                }
+            } else {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.baseline_search_24),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = placeName,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Spacer(Modifier.weight(1f))
+                        TextButton(onClick = { showLocationDialog = true }) { Text("Change") }
+                        TextButton(onClick = { viewModel.clearPlace() }) { Text("Clear") }
+                    }
+                }
+            }
+
+            if (showLocationDialog) {
+                LocationSearchDialog(
+                    onDismiss = { showLocationDialog = false },
+                    onSelect = { p ->
+                        viewModel.onPlaceSelected(
+                            placeId = p.placeId,
+                            placeName = p.name,
+                            placeTypes = listOfNotNull(p.category, p.type)
+                        )
+                        showLocationDialog = false
+                    }
+                )
+            }
 
             Spacer(Modifier.height(20.dp))
             Text(
@@ -675,6 +765,75 @@ fun AddExpenseScreen(
             DatePicker(state = datePickerState)
         }
     }
+}
+
+@Composable
+private fun LocationSearchDialog(
+    onDismiss: () -> Unit,
+    onSelect: (NominatimPlace) -> Unit
+) {
+    var query by remember { mutableStateOf(TextFieldValue("")) }
+    var isLoading by remember { mutableStateOf(false) }
+    var results by remember { mutableStateOf<List<NominatimPlace>>(emptyList()) }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(query.text) {
+        val q = query.text.trim()
+        if (q.length < 3) {
+            results = emptyList()
+            return@LaunchedEffect
+        }
+        isLoading = true
+        // simple debounce
+        kotlinx.coroutines.delay(350)
+        results = NominatimApi.search(q).take(10)
+        isLoading = false
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Close") }
+        },
+        title = { Text("Search location") },
+        text = {
+            Column {
+                TextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text("Type a place name...") },
+                    singleLine = true
+                )
+                Spacer(Modifier.height(8.dp))
+                if (isLoading) {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(8.dp))
+                }
+                LazyColumn {
+                    items(results) { item ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onSelect(item) }
+                                .padding(vertical = 10.dp)
+                        ) {
+                            Text(text = item.name, color = MaterialTheme.colorScheme.onSurface)
+                            val subtitle = listOfNotNull(item.category, item.type).joinToString(" • ")
+                            if (subtitle.isNotBlank()) {
+                                Text(
+                                    text = subtitle,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 12.sp
+                                )
+                            }
+                        }
+                        Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                    }
+                }
+            }
+        }
+    )
 }
 
 

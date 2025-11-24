@@ -10,6 +10,7 @@ import com.code4galaxy.splitvise.domain.repository.FriendsRepository
 import com.code4galaxy.splitvise.domain.repository.GroupRepository
 import com.code4galaxy.splitvise.domain.usecase.expense.AddExpenseUseCase
 import com.code4galaxy.splitvise.domain.usecase.expense.GetExpensesFlowUseCase
+import com.code4galaxy.splitvise.domain.usecase.expense.DeleteExpenseUseCase
 import com.code4galaxy.splitvise.domain.usecase.groupdetails.GetGroupDetailsUseCase
 import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.view.state.AddExpenseFormState
@@ -31,6 +32,7 @@ import javax.inject.Inject
 class ExpenseViewModel @Inject constructor(
     private val getExpensesFlowUseCase: GetExpensesFlowUseCase,
     private val addExpenseUseCase: AddExpenseUseCase,
+    private val deleteExpenseUseCase: DeleteExpenseUseCase,
     private val groupRepository: GroupRepository,
     private val getGroupDetailsUseCase: GetGroupDetailsUseCase,
     private val friendRepository: FriendsRepository,
@@ -90,7 +92,7 @@ class ExpenseViewModel @Inject constructor(
                         // old path not used by AddExpenseScreen anymore
                     }
                     is ExpenseIntent.DeleteExpense -> {
-                        // implement if you add delete
+                        deleteExpense(intent.groupId, intent.expenseId)
                     }
                 }
             }
@@ -158,6 +160,56 @@ class ExpenseViewModel @Inject constructor(
 
     fun setCategory(category: String?) {
         _formState.update { it.copy(category = category) }
+    }
+
+    // -------- Editing support --------
+    private var editingExpenseId: String? = null
+    private var editingGroupId: String? = null
+
+    fun startEditing(groupId: String, expenseId: String) {
+        val exp = _state.value.expenses.firstOrNull { it.id == expenseId } ?: return
+        editingExpenseId = expenseId
+        editingGroupId = groupId
+        _formState.update {
+            it.copy(
+                title = exp.title,
+                amount = if (exp.amount == 0.0) "" else "%.2f".format(exp.amount),
+                selectedDateMillis = exp.date,
+                selectedPaidByUserId = exp.paidBy,
+                selectedPeopleIds = exp.splitAmong,
+                placeId = exp.placeId,
+                placeName = exp.placeName,
+                category = exp.category
+            )
+        }
+    }
+
+    fun deleteExpense(groupId: String, expenseId: String) {
+        viewModelScope.launch {
+            when (val r = deleteExpenseUseCase(groupId, expenseId)) {
+                is ResultWrapper.Success -> _events.send(ExpenseUiEvent.ExpenseDeleted)
+                is ResultWrapper.Error -> _events.send(
+                    ExpenseUiEvent.ShowMessage(r.throwable?.message ?: "Failed to delete")
+                )
+                else -> Unit
+            }
+        }
+    }
+
+    fun onPlaceSelected(placeId: String, placeName: String, placeTypes: List<String>) {
+        val category = autoCategoryFromPlaceTypes(placeTypes)
+        _formState.update {
+            it.copy(
+                placeId = placeId,
+                placeName = placeName,
+                placeTypes = placeTypes,
+                category = category ?: it.category
+            )
+        }
+    }
+
+    fun clearPlace() {
+        _formState.update { it.copy(placeId = null, placeName = null, placeTypes = emptyList()) }
     }
 
     // Map Google Places types to our app categories
@@ -438,8 +490,19 @@ class ExpenseViewModel @Inject constructor(
                 groupId = groupId,
                 date = current.selectedDateMillis,
                 category = current.category ?: autoCategoryFromPlaceTypes(current.placeTypes),
+                placeId = current.placeId,
+                placeName = current.placeName,
                 shares = shares
             )
+
+            // If we are editing, delete the old one first (simple approach)
+            val existingId = editingExpenseId
+            val existingGroup = editingGroupId
+            if (!existingId.isNullOrBlank() && !existingGroup.isNullOrBlank()) {
+                deleteExpenseUseCase(existingGroup, existingId)
+                editingExpenseId = null
+                editingGroupId = null
+            }
 
             when (val result = addExpenseUseCase(groupId, expense)) {
                 is ResultWrapper.Success -> {
