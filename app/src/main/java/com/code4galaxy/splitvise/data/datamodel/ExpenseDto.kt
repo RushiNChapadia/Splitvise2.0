@@ -11,6 +11,7 @@ data class ExpenseDto(
     var paidBy: String? = null,
     var splitAmong: List<String>? = null,
     var date: Long? = null,
+    var category: String? = null,
     var notes: String? = null,
     var groupId: String? = null,
     var shares: List<ParticipantShareDto>? = null
