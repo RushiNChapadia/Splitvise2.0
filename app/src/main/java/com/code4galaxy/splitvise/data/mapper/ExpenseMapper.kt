@@ -30,6 +30,7 @@ fun ExpenseDto.toDomain(): Expense =
         splitAmong = splitAmong ?: emptyList(),
         groupId = groupId.orEmpty(),
         date = date ?: 0L,
+        category = category,
         shares = shares?.map { it.toDomain() } ?: emptyList()
     )
 
@@ -42,5 +43,6 @@ fun Expense.toDto(): ExpenseDto =
         splitAmong = splitAmong,
         groupId = groupId,
         date = date,
+        category = category,
         shares = shares.map { it.toDto() }
     )

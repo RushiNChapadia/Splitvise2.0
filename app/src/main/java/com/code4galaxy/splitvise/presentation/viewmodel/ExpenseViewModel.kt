@@ -150,6 +150,48 @@ class ExpenseViewModel @Inject constructor(
         _formState.update { it.copy(selectedPaidByUserId = userId) }
     }
 
+    // Optional: set Google Place types captured from a Places result to drive auto-category
+    fun onPlaceTypesChange(placeTypes: List<String>) {
+        val category = autoCategoryFromPlaceTypes(placeTypes)
+        _formState.update { it.copy(placeTypes = placeTypes, category = category) }
+    }
+
+    fun setCategory(category: String?) {
+        _formState.update { it.copy(category = category) }
+    }
+
+    // Map Google Places types to our app categories
+    private fun autoCategoryFromPlaceTypes(types: List<String>): String? {
+        if (types.isEmpty()) return null
+        val lower = types.map { it.lowercase() }
+        return when {
+            // Food & drinks
+            lower.any { it in setOf("restaurant", "cafe", "meal_takeaway", "meal_delivery", "food") } -> "Food"
+            lower.any { it in setOf("bar") } -> "Alcohol"
+            lower.any { it in setOf("bakery") } -> "Coffee"
+            // Entertainment
+            lower.any { it in setOf("movie_theater", "cinema", "amusement_park", "bowling_alley") } -> "Entertainment"
+            // Fuel
+            lower.any { it in setOf("gas_station") } -> "Fuel"
+            // Travel / Stay
+            lower.any { it in setOf("lodging", "hotel", "motel") } -> "Travel / Stay"
+            lower.any { it in setOf("airport") } -> "Travel"
+            // Transit / Ride / Parking
+            lower.any { it in setOf("taxi_stand") } -> "Ride"
+            lower.any { it in setOf("bus_station", "subway_station", "train_station", "transit_station") } -> "Transit"
+            lower.any { it in setOf("parking") } -> "Parking"
+            // Shopping
+            lower.any { it in setOf("shopping_mall", "clothing_store", "department_store", "electronics_store") } -> "Shopping"
+            lower.any { it in setOf("hardware_store") } -> "Home"
+            lower.any { it in setOf("pet_store") } -> "Pets"
+            // Groceries
+            lower.any { it in setOf("supermarket", "grocery_or_supermarket") } -> "Groceries"
+            // Health
+            lower.any { it in setOf("pharmacy", "drugstore") } -> "Health"
+            else -> null
+        }
+    }
+
     fun setSplitMethod(method: ExpenseSplitMethod) {
         _splitMethod.value = method
     }
@@ -395,6 +437,7 @@ class ExpenseViewModel @Inject constructor(
                 splitAmong = selectedIds,
                 groupId = groupId,
                 date = current.selectedDateMillis,
+                category = current.category ?: autoCategoryFromPlaceTypes(current.placeTypes),
                 shares = shares
             )
 

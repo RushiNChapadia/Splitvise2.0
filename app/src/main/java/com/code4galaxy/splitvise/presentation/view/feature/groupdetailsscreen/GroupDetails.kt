@@ -19,6 +19,37 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.outlined.BakeryDining
+import androidx.compose.material.icons.outlined.CardGiftcard
+import androidx.compose.material.icons.outlined.Coffee
+import androidx.compose.material.icons.outlined.DirectionsBus
+import androidx.compose.material.icons.outlined.Flight
+import androidx.compose.material.icons.outlined.Handyman
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Hotel
+import androidx.compose.material.icons.outlined.LocalBar
+import androidx.compose.material.icons.outlined.LocalGasStation
+import androidx.compose.material.icons.outlined.LocalGroceryStore
+import androidx.compose.material.icons.outlined.LocalMovies
+import androidx.compose.material.icons.outlined.LocalParking
+import androidx.compose.material.icons.outlined.LocalPharmacy
+import androidx.compose.material.icons.outlined.LocalTaxi
+import androidx.compose.material.icons.outlined.Pets
+import androidx.compose.material.icons.outlined.PhoneIphone
+import androidx.compose.material.icons.outlined.ReceiptLong as OutlinedReceiptLong
+import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.ShoppingBag
+import androidx.compose.material.icons.outlined.Subscriptions
+import androidx.compose.material.icons.outlined.WaterDrop
+import androidx.compose.material.icons.outlined.Wifi
+import androidx.compose.material.icons.outlined.Flight
+import androidx.compose.material.icons.outlined.Hotel
+import androidx.compose.material.icons.outlined.LocalGasStation
+import androidx.compose.material.icons.outlined.LocalGroceryStore
+import androidx.compose.material.icons.outlined.LocalMovies
+import androidx.compose.material.icons.outlined.ReceiptLong as OutlinedReceiptLong
+import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -57,6 +88,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import android.app.Activity
+import androidx.compose.material.icons.outlined.Lightbulb
 import com.code4galaxy.splitvise.domain.model.Expense
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -313,6 +345,94 @@ fun ExpenseItemRow(
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
+
+            Spacer(modifier = Modifier.width(10.dp))
+
+            // Category icon between date and details
+            val categoryIcon = remember(expense.category, expense.title) {
+                when (expense.category?.lowercase()) {
+                    // Existing
+                    "food" -> Icons.Outlined.Restaurant
+                    "entertainment" -> Icons.Outlined.LocalMovies
+                    "fuel" -> Icons.Outlined.LocalGasStation
+                    "travel / stay" -> Icons.Outlined.Hotel
+                    "travel" -> Icons.Outlined.Flight
+                    "shopping" -> Icons.Outlined.ShoppingBag
+                    "groceries" -> Icons.Outlined.LocalGroceryStore
+                    // New extended set
+                    "electricity" -> Icons.Outlined.Lightbulb
+                    "water" -> Icons.Outlined.WaterDrop
+                    "internet" -> Icons.Outlined.Wifi
+                    "phone" -> Icons.Outlined.PhoneIphone
+                    "rent" -> Icons.Outlined.Home
+                    "subscription" -> Icons.Outlined.Subscriptions
+                    "ride" -> Icons.Outlined.LocalTaxi
+                    "parking" -> Icons.Outlined.LocalParking
+                    "transit" -> Icons.Outlined.DirectionsBus
+                    "health" -> Icons.Outlined.LocalPharmacy
+                    "home" -> Icons.Outlined.Handyman
+                    "gifts" -> Icons.Outlined.CardGiftcard
+                    "pets" -> Icons.Outlined.Pets
+                    "alcohol" -> Icons.Outlined.LocalBar
+                    "coffee" -> Icons.Outlined.Coffee
+                    else -> {
+                        val titleLower = expense.title.lowercase()
+                        when {
+                            listOf("dinner", "lunch", "food", "restaurant", "cafe").any { titleLower.contains(it) } ->
+                                Icons.Outlined.Restaurant
+                            listOf("coffee", "latte", "chai", "bakery", "donut", "burger", "pizza").any { titleLower.contains(it) } ->
+                                Icons.Outlined.BakeryDining
+                            listOf("movie", "cinema").any { titleLower.contains(it) } ->
+                                Icons.Outlined.LocalMovies
+                            listOf("petrol", "diesel", "gas", "fuel").any { titleLower.contains(it) } ->
+                                Icons.Outlined.LocalGasStation
+                            listOf("electric", "electricity", "power", "pge", "pg&e").any { titleLower.contains(it) } ->
+                                Icons.Outlined.Lightbulb
+                            listOf("water", "sewer", "trash", "garbage", "waste").any { titleLower.contains(it) } ->
+                                Icons.Outlined.WaterDrop
+                            listOf("internet", "wifi", "broadband", "fiber", "xfinity", "comcast", "spectrum", "jio", "airtel").any { titleLower.contains(it) } ->
+                                Icons.Outlined.Wifi
+                            listOf("phone", "mobile", "cellular", "recharge", "topup", "sim").any { titleLower.contains(it) } ->
+                                Icons.Outlined.PhoneIphone
+                            listOf("rent", "lease", "mortgage", "landlord").any { titleLower.contains(it) } ->
+                                Icons.Outlined.Home
+                            listOf("netflix", "prime", "spotify", "youtube", "subscription", "membership").any { titleLower.contains(it) } ->
+                                Icons.Outlined.Subscriptions
+                            listOf("uber", "lyft", "ola", "taxi", "cab", "ride").any { titleLower.contains(it) } ->
+                                Icons.Outlined.LocalTaxi
+                            listOf("parking", "toll", "ezpass", "fastag", "meter").any { titleLower.contains(it) } ->
+                                Icons.Outlined.LocalParking
+                            listOf("metro", "bus", "train", "subway", "transit").any { titleLower.contains(it) } ->
+                                Icons.Outlined.DirectionsBus
+                            listOf("pharmacy", "medicine", "clinic", "hospital", "dental", "doctor").any { titleLower.contains(it) } ->
+                                Icons.Outlined.LocalPharmacy
+                            listOf("hardware", "tools", "paint", "ikea", "repair", "maintenance", "home depot", "lowe").any { titleLower.contains(it) } ->
+                                Icons.Outlined.Handyman
+                            listOf("gift", "present", "donation", "charity").any { titleLower.contains(it) } ->
+                                Icons.Outlined.CardGiftcard
+                            listOf("pet", "dog", "cat", "vet", "grooming").any { titleLower.contains(it) } ->
+                                Icons.Outlined.Pets
+                            listOf("bar", "pub", "alcohol", "beer", "wine", "liquor").any { titleLower.contains(it) } ->
+                                Icons.Outlined.LocalBar
+                            listOf("hotel", "stay", "lodging").any { titleLower.contains(it) } ->
+                                Icons.Outlined.Hotel
+                            listOf("flight", "airport", "air").any { titleLower.contains(it) } ->
+                                Icons.Outlined.Flight
+                            listOf("shop", "mall", "clothes", "electronics").any { titleLower.contains(it) } ->
+                                Icons.Outlined.ShoppingBag
+                            listOf("grocery", "supermarket").any { titleLower.contains(it) } ->
+                                Icons.Outlined.LocalGroceryStore
+                            else -> Icons.Outlined.OutlinedReceiptLong
+                        }
+                    }
+                }
+            }
+            Icon(
+                imageVector = categoryIcon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp)
+            )
 
             Spacer(modifier = Modifier.width(10.dp))
 
