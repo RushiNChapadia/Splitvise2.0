@@ -103,4 +103,5 @@ dependencies {
 
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
     implementation("com.airbnb.android:lottie-compose:6.4.0")
+    // No Google Places. Using OpenStreetMap Nominatim over simple HTTP.
 }

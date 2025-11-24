@@ -10,6 +10,9 @@ data class AddExpenseFormState(
     val placeTypes: List<String> = emptyList(),
     // Precomputed/overridden category if desired
     val category: String? = null,
+    // Selected place (from autocomplete)
+    val placeId: String? = null,
+    val placeName: String? = null,
 
     val isSaving: Boolean = false,
 

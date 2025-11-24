@@ -1,4 +1,6 @@
 <resources>
+    <!-- Google Places/Maps API key (placeholder) -->
+    <string name="google_maps_key">YOUR_PLACES_API_KEY</string>
     <string name="app_name">SplitVise</string>
     <string name="fill_name_email">Please fill name and email</string>
     <string name="add_a_friend">Add a friend</string>

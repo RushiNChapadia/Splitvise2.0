@@ -31,6 +31,8 @@ fun ExpenseDto.toDomain(): Expense =
         groupId = groupId.orEmpty(),
         date = date ?: 0L,
         category = category,
+        placeId = placeId,
+        placeName = placeName,
         shares = shares?.map { it.toDomain() } ?: emptyList()
     )
 
@@ -44,5 +46,7 @@ fun Expense.toDto(): ExpenseDto =
         groupId = groupId,
         date = date,
         category = category,
+        placeId = placeId,
+        placeName = placeName,
         shares = shares.map { it.toDto() }
     )

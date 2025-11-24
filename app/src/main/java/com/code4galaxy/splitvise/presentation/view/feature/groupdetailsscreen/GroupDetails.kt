@@ -88,6 +88,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import android.app.Activity
+import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.outlined.Lightbulb
 import com.code4galaxy.splitvise.domain.model.Expense
 
@@ -96,6 +97,7 @@ import com.code4galaxy.splitvise.domain.model.Expense
 fun GroupDetailsScreen(
     groupId: String,
     onAddExpense: () -> Unit,
+    onOpenExpense: (String) -> Unit,
     onBack: () -> Unit,
     viewModel: ExpenseViewModel = hiltViewModel()
 ) {
@@ -174,7 +176,9 @@ fun GroupDetailsScreen(
             state = state,
             groupName = groupName,
             members = members,
-            viewModel = viewModel
+            viewModel = viewModel,
+            groupId = groupId,
+            onOpenExpense = onOpenExpense
         )
     }
 }
@@ -185,7 +189,9 @@ fun GroupDetailsContent(
     state: ExpenseUiState,
     groupName: String,
     members: List<UserDto>,
-    viewModel: ExpenseViewModel
+    viewModel: ExpenseViewModel,
+    groupId: String,
+    onOpenExpense: (String) -> Unit
 ) {
     val auth = FirebaseAuth.getInstance()
     val currentUserId = auth.currentUser?.uid ?: ""
@@ -246,7 +252,8 @@ fun GroupDetailsContent(
                         ExpenseItemRow(
                             expense = expense,
                             currentUserId = currentUserId,
-                            userMap = userMap
+                            userMap = userMap,
+                            onOpen = onOpenExpense
                         )
                     }
                 }
@@ -259,7 +266,8 @@ fun GroupDetailsContent(
 fun ExpenseItemRow(
     expense: Expense,
     currentUserId: String,
-    userMap: Map<String, UserDto>
+    userMap: Map<String, UserDto>,
+    onOpen: (String) -> Unit = {}
 ) {
     val date = Date(expense.date)
     val month = SimpleDateFormat("MMM", Locale.getDefault()).format(date)
@@ -326,7 +334,8 @@ fun ExpenseItemRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 4.dp, vertical = 6.dp),
+                .padding(horizontal = 4.dp, vertical = 6.dp)
+                .clickable { if (expense.id.isNotBlank()) onOpen(expense.id) },
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(
