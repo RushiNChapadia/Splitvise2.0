@@ -240,5 +240,11 @@
     <string name="expense_added_by_other">%1$s agregó un gasto de %2$s en %3$s</string>
     <string name="friend_removed_me">Has eliminado a %1$s de tus amigos</string>
     <string name="friend_removed_by_other">%1$s te eliminó de sus amigos</string>
+    <string name="settling_from_the_groups">Nota: Liquidar desde los grupos</string>
+    <string name="from_group">Del grupo: </string>
+    <string name="dark_mode">Modo oscuro</string>
+    <string name="premium_user">⭐ Usuario premium</string>
+    <string name="you_created_the_group">Creaste el grupo</string>
+    <string name="create_new_group">Crear nuevo grupo</string>
 
 </resources>

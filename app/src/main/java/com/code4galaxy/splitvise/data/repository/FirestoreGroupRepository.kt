@@ -54,7 +54,7 @@ class FirestoreGroupRepository @Inject constructor(
             // Create activity for new group
             val activity = Activities(
                 type = "GROUP_CREATED",
-                message = "You created the group '${groupDto.groupName}'",
+                message = "'${groupDto.groupName}'",
                 userId = groupDto.createdBy,
                 groupId = groupDto.groupId,
                 createdAt = System.currentTimeMillis()
@@ -185,6 +185,4 @@ class FirestoreGroupRepository @Inject constructor(
             emptyList()
         }
     }
-
-
 }
