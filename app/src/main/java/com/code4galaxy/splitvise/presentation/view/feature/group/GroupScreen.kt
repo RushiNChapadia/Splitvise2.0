@@ -71,7 +71,7 @@ fun GroupScreenContent(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Create New Group",
+                    text = stringResource(R.string.create_new_group),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
