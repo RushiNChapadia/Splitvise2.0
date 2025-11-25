@@ -14,7 +14,7 @@ import javax.inject.Inject
 
 class GeminiReceiptService @Inject constructor() {
 
-    private val apiKey = "GEMINI_KEY"
+    private val apiKey = "API-KEY"
 
     // CONFIGURATION FOR ACCURACY
     private val generativeModel = GenerativeModel(

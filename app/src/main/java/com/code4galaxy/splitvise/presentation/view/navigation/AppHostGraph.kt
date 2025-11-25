@@ -255,6 +255,8 @@ fun SplitBuddyNavHost(
                 arguments = listOf(navArgument("groupId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
+
+
                 AddExpenseScreen(
                     groupId = groupId,
                     // ACCOMMODATED MINE: Scan feature needs navController
@@ -267,7 +269,6 @@ fun SplitBuddyNavHost(
                 )
             }
 
-            // ACCEPTED THEIRS: Split options / participant selection
             composable(
                 route = MainScreen.SelectParticipants.route,
                 arguments = listOf(navArgument("groupId") { type = NavType.StringType })
@@ -286,7 +287,6 @@ fun SplitBuddyNavHost(
                 )
             }
 
-            // ACCEPTED THEIRS: Expense detail
             composable(
                 route = MainScreen.ExpenseDetail.route,
                 arguments = listOf(

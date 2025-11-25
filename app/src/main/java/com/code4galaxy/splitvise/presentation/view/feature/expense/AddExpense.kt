@@ -43,9 +43,9 @@ import java.util.*
 @Composable
 fun AddExpenseScreen(
     groupId: String,
-    navController: NavController, // Kept from MINE (needed for Scan navigation)
+    navController: NavController,
     onSaved: () -> Unit,
-    onOpenSplitOptions: () -> Unit // Accepted from THEIRS (needed for Split UI)
+    onOpenSplitOptions: () -> Unit
 ) {
     val context = LocalContext.current
     val viewModel: ExpenseViewModel = hiltViewModel()

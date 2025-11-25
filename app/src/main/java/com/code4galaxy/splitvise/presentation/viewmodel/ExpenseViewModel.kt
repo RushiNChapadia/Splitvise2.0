@@ -654,9 +654,11 @@ class ExpenseViewModel @Inject constructor(
                 title = title,
                 amount = amount.toString(),
                 amountError = null,
-                customShares = shares
+                customShares = shares,
+                selectedPeopleIds = shares.map { share -> share.userId }
             )
         }
+        _splitMethod.value = ExpenseSplitMethod.ITEMIZED
     }
 }
 
