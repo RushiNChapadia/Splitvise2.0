@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.code4galaxy.splitvise.data.datamodel.GroupDto
 import com.code4galaxy.splitvise.domain.ResultWrapper
+import com.code4galaxy.splitvise.domain.usecase.chat.SendGroupMessageUseCase
 import com.code4galaxy.splitvise.domain.usecase.group.*
 import com.code4galaxy.splitvise.presentation.view.intent.GroupIntent
 import com.code4galaxy.splitvise.presentation.view.state.GroupScreenState
@@ -21,7 +22,8 @@ class GroupViewModel @Inject constructor(
     private val addGroupUseCase: AddGroupUseCase,
     private val getGroupsUseCase: GetGroupsUseCase,
     private val deleteGroupUseCase: DeleteGroupUseCase,
-    private val getGroupByIdUseCase: GetGroupByIdUseCase
+    private val getGroupByIdUseCase: GetGroupByIdUseCase,
+    private val sendMessageUseCase: SendGroupMessageUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(GroupScreenState())
@@ -64,6 +66,15 @@ class GroupViewModel @Inject constructor(
         }
     }
 
+    fun sendMessage(groupId: String, userId: String, text: String) {
+        viewModelScope.launch {
+            sendMessageUseCase(
+                groupId = groupId,
+                senderId = userId,
+                text = "my text"
+            )
+        }
+    }
     private fun addGroup(groupDto: GroupDto) {
         viewModelScope.launch {
             _state.update { it.copy(isAddingGroup = true) }
