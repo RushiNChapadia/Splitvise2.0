@@ -92,6 +92,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.PieChart
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.code4galaxy.splitvise.domain.model.Expense
+import com.code4galaxy.splitvise.presentation.view.feature.groupdetailsscreen.PieChart.GroupBalanceSheet
 import androidx.compose.material3.Button
 import com.code4galaxy.splitvise.domain.model.Expense
 import com.code4galaxy.splitvise.presentation.viewmodel.GroupViewModel
@@ -112,6 +117,8 @@ fun GroupDetailsScreen(
     val state by viewModel.state.collectAsState()
     val groupName by viewModel.groupName.collectAsState()
     val members by viewModel.members.collectAsState()
+
+    var showChart by remember {mutableStateOf(false)}
 
     LaunchedEffect(groupId) {
         viewModel.loadGroupName(groupId)
@@ -162,6 +169,11 @@ fun GroupDetailsScreen(
                     )
                 },
                 actions = {
+                    // pie button (needs material-icons-extended, which you already have)
+                    IconButton(onClick = { showChart = true }) {
+                        Icon(
+                            imageVector = Icons.Outlined.PieChart,
+                            contentDescription = stringResource(R.string.chart),
                     IconButton(
                         onClick = {
                             onOpenChat(groupId, groupName)
@@ -202,6 +214,14 @@ fun GroupDetailsScreen(
             groupId = groupId,
             currentUserId = currentUserId,
             onOpenExpense = onOpenExpense
+        )
+    }
+
+    if(showChart){
+        GroupBalanceSheet(
+            onDismiss = { showChart = false },
+            expenses = state.expenses,
+            members = members
         )
     }
 }
