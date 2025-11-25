@@ -89,10 +89,14 @@ import java.util.Date
 import java.util.Locale
 import android.app.Activity
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material3.Button
 import com.code4galaxy.splitvise.domain.model.Expense
 import com.code4galaxy.splitvise.presentation.viewmodel.GroupViewModel
+import androidx.compose.material.icons.filled.Chat
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -100,6 +104,7 @@ fun GroupDetailsScreen(
     groupId: String,
     onAddExpense: () -> Unit,
     onOpenExpense: (String) -> Unit,
+    onOpenChat: (String, String) -> Unit,
     onBack: () -> Unit,
     viewModel: ExpenseViewModel = hiltViewModel(),
     groupViewModel: GroupViewModel = hiltViewModel()
@@ -155,6 +160,19 @@ fun GroupDetailsScreen(
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Left,
                     )
+                },
+                actions = {
+                    IconButton(
+                        onClick = {
+                            onOpenChat(groupId, groupName)
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Chat,
+                            contentDescription = "Chat",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary

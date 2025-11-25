@@ -30,7 +30,10 @@ sealed class MainScreen(val route: String) {
     object GroupDetails : MainScreen("group/{groupId}") {
         fun createRoute(groupId: String) = "group/$groupId"
     }
-
+    object GroupChat : MainScreen("group_chat/{groupId}/{groupName}") {
+        fun createRoute(groupId: String, groupName: String) =
+            "group_chat/$groupId/$groupName"
+    }
     // Add expense flow
     object AddExpense : MainScreen("add_expense/{groupId}") {
         fun createRoute(groupId: String) = "add_expense/$groupId"
