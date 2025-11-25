@@ -66,4 +66,8 @@ sealed class MainScreen(val route: String) {
     object EditProfile : MainScreen("edit_profile")
 
     object Language : MainScreen("language")
+
+    object ScanReceipt : MainScreen("scan_receipt/{groupId}") {
+        fun createRoute(groupId: String) = "scan_receipt/$groupId"
+    }
 }

@@ -1,5 +1,7 @@
 package com.code4galaxy.splitvise.presentation.view.state
 
+import com.code4galaxy.splitvise.domain.model.ParticipantShare
+
 data class AddExpenseFormState(
     val title: String = "",
     val amount: String = "",
@@ -18,6 +20,7 @@ data class AddExpenseFormState(
 
     val titleError: String? = null,
     val amountError: String? = null,
-    val generalError: String? = null
+    val generalError: String? = null,
+    val customShares: List<ParticipantShare>? = null
 )
 

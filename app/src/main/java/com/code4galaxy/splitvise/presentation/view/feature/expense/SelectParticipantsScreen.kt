@@ -11,15 +11,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,8 +25,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -37,9 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,7 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.code4galaxy.splitvise.R
@@ -62,7 +58,7 @@ fun SelectParticipantsScreen(
     onBack: () -> Unit,
     onDone: () -> Unit,
     viewModel: ExpenseViewModel
-){
+) {
     val members by viewModel.members.collectAsState()
     val formState by viewModel.formState.collectAsState()
     val splitMethod by viewModel.splitMethod.collectAsState()
@@ -79,26 +75,32 @@ fun SelectParticipantsScreen(
     val selectedIds = remember(members, formState.selectedPeopleIds) {
         if (formState.selectedPeopleIds.isEmpty()) members.map { it.userId } else formState.selectedPeopleIds
     }
+
     val totalPercentForValidation = remember(percentageMap, selectedIds, splitMethod) {
         if (splitMethod == ExpenseViewModel.ExpenseSplitMethod.BY_PERCENTAGE)
             selectedIds.sumOf { percentageMap[it]?.toIntOrNull() ?: 0 }
         else 0
     }
+
     val anyOverHundred = remember(percentageMap, selectedIds, splitMethod) {
         if (splitMethod == ExpenseViewModel.ExpenseSplitMethod.BY_PERCENTAGE)
             selectedIds.any { (percentageMap[it]?.toIntOrNull() ?: 0) > 100 }
         else false
     }
+
     val totalSharesForValidation = remember(shareMap, selectedIds, splitMethod) {
         if (splitMethod == ExpenseViewModel.ExpenseSplitMethod.BY_SHARES)
             selectedIds.sumOf { shareMap[it]?.toIntOrNull()?.coerceAtLeast(0) ?: 0 }
         else 0
     }
+
     val hasSelection = selectedIds.isNotEmpty()
+
     val canConfirm = when (splitMethod) {
         ExpenseViewModel.ExpenseSplitMethod.EQUALLY -> hasSelection
         ExpenseViewModel.ExpenseSplitMethod.BY_PERCENTAGE -> hasSelection && totalPercentForValidation == 100 && !anyOverHundred
         ExpenseViewModel.ExpenseSplitMethod.BY_SHARES -> hasSelection && totalSharesForValidation > 0
+        ExpenseViewModel.ExpenseSplitMethod.ITEMIZED -> true // Itemized is pre-validated by scan
     }
 
     Scaffold(
@@ -144,13 +146,19 @@ fun SelectParticipantsScreen(
         ) {
             // Header
             Text(
-                text = "Split equally",
+                text = when (splitMethod) {
+                    ExpenseViewModel.ExpenseSplitMethod.ITEMIZED -> "Itemized Split"
+                    else -> "Split equally"
+                },
                 fontSize = 16.sp,
                 color = MaterialTheme.colorScheme.onBackground,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "Select which people owe an equal share.",
+                text = when (splitMethod) {
+                    ExpenseViewModel.ExpenseSplitMethod.ITEMIZED -> "Amounts detected from receipt scan."
+                    else -> "Select which people owe an equal share."
+                },
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 2.dp, bottom = 12.dp)
@@ -164,23 +172,32 @@ fun SelectParticipantsScreen(
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                SplitOptionChip(
-                    text = "Equally",
-                    isSelected = splitMethod == ExpenseViewModel.ExpenseSplitMethod.EQUALLY,
-                    modifier = Modifier.weight(1f)
-                ) { viewModel.setSplitMethod(ExpenseViewModel.ExpenseSplitMethod.EQUALLY) }
+                if (splitMethod == ExpenseViewModel.ExpenseSplitMethod.ITEMIZED) {
+                    // If Itemized, show a special single chip or visual indicator
+                    SplitOptionChip(
+                        text = "Scanned Receipt (Itemized)",
+                        isSelected = true,
+                        modifier = Modifier.fillMaxWidth()
+                    ) { /* No-op */ }
+                } else {
+                    SplitOptionChip(
+                        text = "Equally",
+                        isSelected = splitMethod == ExpenseViewModel.ExpenseSplitMethod.EQUALLY,
+                        modifier = Modifier.weight(1f)
+                    ) { viewModel.setSplitMethod(ExpenseViewModel.ExpenseSplitMethod.EQUALLY) }
 
-                SplitOptionChip(
-                    text = "By Percentage",
-                    isSelected = splitMethod == ExpenseViewModel.ExpenseSplitMethod.BY_PERCENTAGE,
-                    modifier = Modifier.weight(1f)
-                ) { viewModel.setSplitMethod(ExpenseViewModel.ExpenseSplitMethod.BY_PERCENTAGE) }
+                    SplitOptionChip(
+                        text = "By Percentage",
+                        isSelected = splitMethod == ExpenseViewModel.ExpenseSplitMethod.BY_PERCENTAGE,
+                        modifier = Modifier.weight(1f)
+                    ) { viewModel.setSplitMethod(ExpenseViewModel.ExpenseSplitMethod.BY_PERCENTAGE) }
 
-                SplitOptionChip(
-                    text = "By Shares",
-                    isSelected = splitMethod == ExpenseViewModel.ExpenseSplitMethod.BY_SHARES,
-                    modifier = Modifier.weight(1f)
-                ) { viewModel.setSplitMethod(ExpenseViewModel.ExpenseSplitMethod.BY_SHARES) }
+                    SplitOptionChip(
+                        text = "By Shares",
+                        isSelected = splitMethod == ExpenseViewModel.ExpenseSplitMethod.BY_SHARES,
+                        modifier = Modifier.weight(1f)
+                    ) { viewModel.setSplitMethod(ExpenseViewModel.ExpenseSplitMethod.BY_SHARES) }
+                }
             }
 
             // Inline validation banner
@@ -196,6 +213,7 @@ fun SelectParticipantsScreen(
                         )
                     }
                 }
+
                 ExpenseViewModel.ExpenseSplitMethod.BY_SHARES -> {
                     if (totalSharesForValidation <= 0) {
                         Spacer(Modifier.height(8.dp))
@@ -207,6 +225,7 @@ fun SelectParticipantsScreen(
                         )
                     }
                 }
+
                 else -> {}
             }
 
@@ -222,18 +241,24 @@ fun SelectParticipantsScreen(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Light
                 )
-                Text(
-                    "Select all",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Light,
-                    modifier = Modifier.clickable {
-                        viewModel.selectAllPeople(members.map { it.userId })
-                    }
-                )
+                // Hide "Select all" if in Itemized mode
+                if (splitMethod != ExpenseViewModel.ExpenseSplitMethod.ITEMIZED) {
+                    Text(
+                        text = "Select all",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Light,
+                        modifier = Modifier.clickable {
+                            viewModel.selectAllPeople(members.map { it.userId })
+                        }
+                    )
+                }
             }
 
             Spacer(Modifier.height(12.dp))
 
+            // In ITEMIZED mode, we might want to filter to only involved users,
+            // but showing everyone allows manual overrides if you switch methods.
+            // For now, we show all members.
             val activeParticipants = members
 
             val amountDouble = formState.amount.toDoubleOrNull() ?: 0.0
@@ -244,8 +269,13 @@ fun SelectParticipantsScreen(
             } else 0
 
             activeParticipants.forEach { user ->
-                val isSelected = formState.selectedPeopleIds.isEmpty() ||
-                        formState.selectedPeopleIds.contains(user.userId)
+                val isSelected = if (splitMethod == ExpenseViewModel.ExpenseSplitMethod.ITEMIZED) {
+                    // In itemized, check if they have a non-zero share in customShares
+                    val share = formState.customShares?.find { it.userId == user.userId }
+                    share != null && share.amountOwed != 0.0
+                } else {
+                    formState.selectedPeopleIds.isEmpty() || formState.selectedPeopleIds.contains(user.userId)
+                }
 
                 Row(
                     modifier = Modifier
@@ -258,17 +288,24 @@ fun SelectParticipantsScreen(
                             else
                                 Color.Transparent
                         )
-                        .clickable { viewModel.onTogglePerson(user.userId) }
+                        .then(
+                            if (splitMethod != ExpenseViewModel.ExpenseSplitMethod.ITEMIZED) {
+                                Modifier.clickable { viewModel.onTogglePerson(user.userId) }
+                            } else Modifier
+                        )
                         .padding(horizontal = 8.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
 
                     SelectableUserAvatar(user = user, isSelected = isSelected) {
-                        viewModel.onTogglePerson(user.userId)
+                        if (splitMethod != ExpenseViewModel.ExpenseSplitMethod.ITEMIZED) {
+                            viewModel.onTogglePerson(user.userId)
+                        }
                     }
 
                     Spacer(Modifier.weight(1f))
 
+                    // FIXED: Added the ITEMIZED branch here
                     when (splitMethod) {
                         ExpenseViewModel.ExpenseSplitMethod.EQUALLY -> {
                             Text(
@@ -280,6 +317,7 @@ fun SelectParticipantsScreen(
                                 fontSize = 13.sp
                             )
                         }
+
                         ExpenseViewModel.ExpenseSplitMethod.BY_PERCENTAGE -> {
                             val value = percentageMap[user.userId] ?: ""
                             val userPercent = value.toDoubleOrNull() ?: 0.0
@@ -310,7 +348,7 @@ fun SelectParticipantsScreen(
                                     textStyle = MaterialTheme.typography.bodyMedium,
                                     shape = RoundedCornerShape(12.dp),
                                     isError = exceeds,
-                                    keyboardOptions =KeyboardOptions(
+                                    keyboardOptions = KeyboardOptions(
                                         keyboardType = KeyboardType.Number
                                     ),
                                     trailingIcon = {
@@ -327,12 +365,13 @@ fun SelectParticipantsScreen(
                                     Text(
                                         text = "≈ $${String.format("%.2f", userShareAmount)}",
                                         fontWeight = FontWeight.Medium,
-                                            fontSize = 11.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
                                 }
                             }
                         }
+
                         ExpenseViewModel.ExpenseSplitMethod.BY_SHARES -> {
                             val value = shareMap[user.userId] ?: ""
                             val sharesForUser = value.toIntOrNull()?.coerceAtLeast(0) ?: 0
@@ -380,9 +419,22 @@ fun SelectParticipantsScreen(
                                 }
                             }
                         }
-                    }
 
+                        ExpenseViewModel.ExpenseSplitMethod.ITEMIZED -> {
+                            // Recover data from customShares (populated by scan)
+                            val share = formState.customShares?.find { it.userId == user.userId }
+                            val rawOwed = share?.amountOwed ?: 0.0
+                            val displayAmount = if (rawOwed < 0) 0.0 else rawOwed
+
+                            Text(
+                                text = "$${String.format("%.2f", displayAmount)}",
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontSize = 15.sp
+                            )
+                        }
                     }
+                }
             }
 
             Spacer(Modifier.height(12.dp))
@@ -446,7 +498,7 @@ fun SplitOptionChip(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    androidx.compose.material3.Surface(
+    Surface(
         modifier = modifier
             .height(34.dp)
             .padding(horizontal = 2.dp)
@@ -539,7 +591,3 @@ fun SelectableUserAvatar(
         )
     }
 }
-
-
-
-
