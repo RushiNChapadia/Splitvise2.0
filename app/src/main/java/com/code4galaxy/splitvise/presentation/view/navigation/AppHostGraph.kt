@@ -23,6 +23,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.expense.SelectPartici
 import com.code4galaxy.splitvise.presentation.view.feature.expense.ExpenseDetailScreen
 import com.code4galaxy.splitvise.presentation.view.feature.friend.AddFriendScreen
 import com.code4galaxy.splitvise.presentation.view.feature.group.CreateGroupScreen
+import com.code4galaxy.splitvise.presentation.view.feature.groupchat.GroupChatScreen
 import com.code4galaxy.splitvise.presentation.view.feature.home.HomeScreen
 import com.code4galaxy.splitvise.presentation.view.feature.login.LoginScreen
 import com.code4galaxy.splitvise.presentation.view.feature.register.SignupScreen
@@ -245,9 +246,38 @@ fun SplitBuddyNavHost(
                     onOpenExpense = { expenseId ->
                         navController.navigate(MainScreen.ExpenseDetail.createRoute(groupId, expenseId))
                     },
+                    onOpenChat = { id, name ->
+                        val encodedName = java.net.URLEncoder.encode(name, Charsets.UTF_8.name())
+                        navController.navigate(
+                            MainScreen.GroupChat.createRoute(id, encodedName)
+                        )
+                    },
                     onBack = { navController.popBackStack() }
                 )
             }
+
+            // Group Chat Screen
+            composable(
+                route = MainScreen.GroupChat.route,
+                arguments = listOf(
+                    navArgument("groupId") { type = NavType.StringType },
+                    navArgument("groupName") { type = NavType.StringType }
+                )
+            ) { backStackEntry ->
+
+                val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
+
+                val encodedName = backStackEntry.arguments?.getString("groupName") ?: ""
+                val groupName = java.net.URLDecoder.decode(encodedName, Charsets.UTF_8.name())
+
+                GroupChatScreen(
+                    groupId = groupId,
+                    groupName = groupName,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+
 
             // Add Expense (accepts groupId)
             composable(
