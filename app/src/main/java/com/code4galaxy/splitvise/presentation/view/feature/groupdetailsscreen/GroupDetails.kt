@@ -1,7 +1,9 @@
 package com.code4galaxy.splitvise.presentation.view.feature.groupdetailscreen
 
+import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.outlined.BakeryDining
 import androidx.compose.material.icons.outlined.CardGiftcard
@@ -27,6 +30,7 @@ import androidx.compose.material.icons.outlined.Flight
 import androidx.compose.material.icons.outlined.Handyman
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Hotel
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.LocalBar
 import androidx.compose.material.icons.outlined.LocalGasStation
 import androidx.compose.material.icons.outlined.LocalGroceryStore
@@ -36,20 +40,14 @@ import androidx.compose.material.icons.outlined.LocalPharmacy
 import androidx.compose.material.icons.outlined.LocalTaxi
 import androidx.compose.material.icons.outlined.Pets
 import androidx.compose.material.icons.outlined.PhoneIphone
+import androidx.compose.material.icons.outlined.PieChart
 import androidx.compose.material.icons.outlined.ReceiptLong as OutlinedReceiptLong
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material.icons.outlined.Subscriptions
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.outlined.Wifi
-import androidx.compose.material.icons.outlined.Flight
-import androidx.compose.material.icons.outlined.Hotel
-import androidx.compose.material.icons.outlined.LocalGasStation
-import androidx.compose.material.icons.outlined.LocalGroceryStore
-import androidx.compose.material.icons.outlined.LocalMovies
-import androidx.compose.material.icons.outlined.ReceiptLong as OutlinedReceiptLong
-import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material.icons.outlined.ShoppingBag
+import androidx.compose.material3.Button
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -65,7 +63,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
@@ -80,28 +80,16 @@ import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.code4galaxy.splitvise.R
 import com.code4galaxy.splitvise.data.datamodel.UserDto
+import com.code4galaxy.splitvise.domain.model.Expense
+import com.code4galaxy.splitvise.presentation.view.feature.groupdetailsscreen.PieChart.GroupBalanceSheet
 import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.view.state.ExpenseUiState
 import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseViewModel
+import com.code4galaxy.splitvise.presentation.viewmodel.GroupViewModel
 import com.google.firebase.auth.FirebaseAuth
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import android.app.Activity
-import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.filled.Chat
-import androidx.compose.material.icons.outlined.Lightbulb
-import androidx.compose.material.icons.outlined.PieChart
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import com.code4galaxy.splitvise.domain.model.Expense
-import com.code4galaxy.splitvise.presentation.view.feature.groupdetailsscreen.PieChart.GroupBalanceSheet
-import androidx.compose.material3.Button
-import com.code4galaxy.splitvise.domain.model.Expense
-import com.code4galaxy.splitvise.presentation.viewmodel.GroupViewModel
-import androidx.compose.material.icons.filled.Chat
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -118,16 +106,18 @@ fun GroupDetailsScreen(
     val groupName by viewModel.groupName.collectAsState()
     val members by viewModel.members.collectAsState()
 
-    var showChart by remember {mutableStateOf(false)}
+    var showChart by remember { mutableStateOf(false) }
 
     LaunchedEffect(groupId) {
         viewModel.loadGroupName(groupId)
         viewModel.loadMembers(groupId)
         viewModel.submitIntent(ExpenseIntent.LoadExpenses(groupId))
     }
+
     val view = LocalView.current
     val green = MaterialTheme.colorScheme.primary
     val isDark = isSystemInDarkTheme()
+
     DisposableEffect(Unit) {
         val window = (view.context as Activity).window
         val insetsController = WindowCompat.getInsetsController(window, view)
@@ -136,7 +126,6 @@ fun GroupDetailsScreen(
         val previousAppearance = insetsController.isAppearanceLightStatusBars
 
         window.statusBarColor = green.toArgb()
-
         insetsController.isAppearanceLightStatusBars = !isDark
 
         onDispose {
@@ -145,8 +134,8 @@ fun GroupDetailsScreen(
         }
     }
 
-
     val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -169,15 +158,17 @@ fun GroupDetailsScreen(
                     )
                 },
                 actions = {
-                    // pie button (needs material-icons-extended, which you already have)
+                    // Pie chart
                     IconButton(onClick = { showChart = true }) {
                         Icon(
                             imageVector = Icons.Outlined.PieChart,
                             contentDescription = stringResource(R.string.chart),
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                    // Chat
                     IconButton(
-                        onClick = {
-                            onOpenChat(groupId, groupName)
-                        }
+                        onClick = { onOpenChat(groupId, groupName) }
                     ) {
                         Icon(
                             imageVector = Icons.Default.Chat,
@@ -217,7 +208,7 @@ fun GroupDetailsScreen(
         )
     }
 
-    if(showChart){
+    if (showChart) {
         GroupBalanceSheet(
             onDismiss = { showChart = false },
             expenses = state.expenses,
@@ -239,7 +230,7 @@ fun GroupDetailsContent(
     onOpenExpense: (String) -> Unit
 ) {
     val auth = FirebaseAuth.getInstance()
-    val currentUserId = auth.currentUser?.uid ?: ""
+    val actualCurrentUserId = auth.currentUser?.uid ?: ""
     val userMap = remember(members) { members.associateBy { it.userId } }
 
     val grouped = viewModel.groupExpensesByMonth()
@@ -250,20 +241,6 @@ fun GroupDetailsContent(
             .background(MaterialTheme.colorScheme.background)
     ) {
 
-        Button(
-            onClick = {
-                groupViewModel.sendMessage(
-                    groupId = groupId,
-                    userId = currentUserId,
-                    text = "Hello from Group Details!"
-                )
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Text("Send Test Message")
-        }
 
         if (grouped.isEmpty() || grouped.all { it.value.isEmpty() }) {
             Column(
@@ -311,7 +288,7 @@ fun GroupDetailsContent(
                     items(expenses) { expense ->
                         ExpenseItemRow(
                             expense = expense,
-                            currentUserId = currentUserId,
+                            currentUserId = actualCurrentUserId,
                             userMap = userMap,
                             onOpen = onOpenExpense
                         )
@@ -374,7 +351,6 @@ fun ExpenseItemRow(
         else -> Triple("", MaterialTheme.colorScheme.onSurfaceVariant, "")
     }
 
-
     val payerName = if (payerIsYou)
         "You"
     else
@@ -417,10 +393,8 @@ fun ExpenseItemRow(
 
             Spacer(modifier = Modifier.width(10.dp))
 
-            // Category icon between date and details
             val categoryIcon = remember(expense.category, expense.title) {
                 when (expense.category?.lowercase()) {
-                    // Existing
                     "food" -> Icons.Outlined.Restaurant
                     "entertainment" -> Icons.Outlined.LocalMovies
                     "fuel" -> Icons.Outlined.LocalGasStation
@@ -428,7 +402,6 @@ fun ExpenseItemRow(
                     "travel" -> Icons.Outlined.Flight
                     "shopping" -> Icons.Outlined.ShoppingBag
                     "groceries" -> Icons.Outlined.LocalGroceryStore
-                    // New extended set
                     "electricity" -> Icons.Outlined.Lightbulb
                     "water" -> Icons.Outlined.WaterDrop
                     "internet" -> Icons.Outlined.Wifi
@@ -447,55 +420,127 @@ fun ExpenseItemRow(
                     else -> {
                         val titleLower = expense.title.lowercase()
                         when {
-                            listOf("dinner", "lunch", "food", "restaurant", "cafe").any { titleLower.contains(it) } ->
+                            listOf("dinner", "lunch", "food", "restaurant", "cafe")
+                                .any { titleLower.contains(it) } ->
                                 Icons.Outlined.Restaurant
-                            listOf("coffee", "latte", "chai", "bakery", "donut", "burger", "pizza").any { titleLower.contains(it) } ->
+
+                            listOf("coffee", "latte", "chai", "bakery", "donut", "burger", "pizza")
+                                .any { titleLower.contains(it) } ->
                                 Icons.Outlined.BakeryDining
+
                             listOf("movie", "cinema").any { titleLower.contains(it) } ->
                                 Icons.Outlined.LocalMovies
+
                             listOf("petrol", "diesel", "gas", "fuel").any { titleLower.contains(it) } ->
                                 Icons.Outlined.LocalGasStation
-                            listOf("electric", "electricity", "power", "pge", "pg&e").any { titleLower.contains(it) } ->
+
+                            listOf("electric", "electricity", "power", "pge", "pg&e")
+                                .any { titleLower.contains(it) } ->
                                 Icons.Outlined.Lightbulb
-                            listOf("water", "sewer", "trash", "garbage", "waste").any { titleLower.contains(it) } ->
+
+                            listOf("water", "sewer", "trash", "garbage", "waste")
+                                .any { titleLower.contains(it) } ->
                                 Icons.Outlined.WaterDrop
-                            listOf("internet", "wifi", "broadband", "fiber", "xfinity", "comcast", "spectrum", "jio", "airtel").any { titleLower.contains(it) } ->
+
+                            listOf(
+                                "internet",
+                                "wifi",
+                                "broadband",
+                                "fiber",
+                                "xfinity",
+                                "comcast",
+                                "spectrum",
+                                "jio",
+                                "airtel"
+                            ).any { titleLower.contains(it) } ->
                                 Icons.Outlined.Wifi
-                            listOf("phone", "mobile", "cellular", "recharge", "topup", "sim").any { titleLower.contains(it) } ->
+
+                            listOf("phone", "mobile", "cellular", "recharge", "topup", "sim")
+                                .any { titleLower.contains(it) } ->
                                 Icons.Outlined.PhoneIphone
-                            listOf("rent", "lease", "mortgage", "landlord").any { titleLower.contains(it) } ->
+
+                            listOf("rent", "lease", "mortgage", "landlord")
+                                .any { titleLower.contains(it) } ->
                                 Icons.Outlined.Home
-                            listOf("netflix", "prime", "spotify", "youtube", "subscription", "membership").any { titleLower.contains(it) } ->
+
+                            listOf(
+                                "netflix",
+                                "prime",
+                                "spotify",
+                                "youtube",
+                                "subscription",
+                                "membership"
+                            ).any { titleLower.contains(it) } ->
                                 Icons.Outlined.Subscriptions
-                            listOf("uber", "lyft", "ola", "taxi", "cab", "ride").any { titleLower.contains(it) } ->
+
+                            listOf("uber", "lyft", "ola", "taxi", "cab", "ride")
+                                .any { titleLower.contains(it) } ->
                                 Icons.Outlined.LocalTaxi
-                            listOf("parking", "toll", "ezpass", "fastag", "meter").any { titleLower.contains(it) } ->
+
+                            listOf("parking", "toll", "ezpass", "fastag", "meter")
+                                .any { titleLower.contains(it) } ->
                                 Icons.Outlined.LocalParking
-                            listOf("metro", "bus", "train", "subway", "transit").any { titleLower.contains(it) } ->
+
+                            listOf("metro", "bus", "train", "subway", "transit")
+                                .any { titleLower.contains(it) } ->
                                 Icons.Outlined.DirectionsBus
-                            listOf("pharmacy", "medicine", "clinic", "hospital", "dental", "doctor").any { titleLower.contains(it) } ->
+
+                            listOf(
+                                "pharmacy",
+                                "medicine",
+                                "clinic",
+                                "hospital",
+                                "dental",
+                                "doctor"
+                            ).any { titleLower.contains(it) } ->
                                 Icons.Outlined.LocalPharmacy
-                            listOf("hardware", "tools", "paint", "ikea", "repair", "maintenance", "home depot", "lowe").any { titleLower.contains(it) } ->
+
+                            listOf(
+                                "hardware",
+                                "tools",
+                                "paint",
+                                "ikea",
+                                "repair",
+                                "maintenance",
+                                "home depot",
+                                "lowe"
+                            ).any { titleLower.contains(it) } ->
                                 Icons.Outlined.Handyman
-                            listOf("gift", "present", "donation", "charity").any { titleLower.contains(it) } ->
+
+                            listOf("gift", "present", "donation", "charity")
+                                .any { titleLower.contains(it) } ->
                                 Icons.Outlined.CardGiftcard
-                            listOf("pet", "dog", "cat", "vet", "grooming").any { titleLower.contains(it) } ->
+
+                            listOf("pet", "dog", "cat", "vet", "grooming")
+                                .any { titleLower.contains(it) } ->
                                 Icons.Outlined.Pets
-                            listOf("bar", "pub", "alcohol", "beer", "wine", "liquor").any { titleLower.contains(it) } ->
+
+                            listOf("bar", "pub", "alcohol", "beer", "wine", "liquor")
+                                .any { titleLower.contains(it) } ->
                                 Icons.Outlined.LocalBar
-                            listOf("hotel", "stay", "lodging").any { titleLower.contains(it) } ->
+
+                            listOf("hotel", "stay", "lodging")
+                                .any { titleLower.contains(it) } ->
                                 Icons.Outlined.Hotel
-                            listOf("flight", "airport", "air").any { titleLower.contains(it) } ->
+
+                            listOf("flight", "airport", "air")
+                                .any { titleLower.contains(it) } ->
                                 Icons.Outlined.Flight
-                            listOf("shop", "mall", "clothes", "electronics").any { titleLower.contains(it) } ->
+
+                            listOf("shop", "mall", "clothes", "electronics")
+                                .any { titleLower.contains(it) } ->
                                 Icons.Outlined.ShoppingBag
-                            listOf("grocery", "supermarket").any { titleLower.contains(it) } ->
+
+                            listOf("grocery", "supermarket")
+                                .any { titleLower.contains(it) } ->
                                 Icons.Outlined.LocalGroceryStore
+
                             else -> Icons.Outlined.OutlinedReceiptLong
                         }
                     }
                 }
             }
+
             Icon(
                 imageVector = categoryIcon,
                 contentDescription = null,
