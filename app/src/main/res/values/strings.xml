@@ -258,5 +258,11 @@
     <string name="language_saved">Language saved:</string>
     <string name="friend_removed_me">You removed %1$s from your friends</string>
     <string name="friend_removed_by_other">You were removed from %1$s\'s friends</string>
+    <string name="chart">Chart</string>
+    <string name="is_owed">Is owed</string>
+    <string name="owes">Owes</string>
+    <string name="no_one_is_owed">No one is currently owed.</string>
+    <string name="no_one_owes">No one currently owes.</string>
+    <string name="chart_group_balances">Group Balances</string>
 
 </resources>

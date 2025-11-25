@@ -90,7 +90,11 @@ import java.util.Locale
 import android.app.Activity
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.PieChart
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.code4galaxy.splitvise.domain.model.Expense
+import com.code4galaxy.splitvise.presentation.view.feature.groupdetailsscreen.PieChart.GroupBalanceSheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -104,6 +108,8 @@ fun GroupDetailsScreen(
     val state by viewModel.state.collectAsState()
     val groupName by viewModel.groupName.collectAsState()
     val members by viewModel.members.collectAsState()
+
+    var showChart by remember {mutableStateOf(false)}
 
     LaunchedEffect(groupId) {
         viewModel.loadGroupName(groupId)
@@ -153,6 +159,16 @@ fun GroupDetailsScreen(
                         textAlign = TextAlign.Left,
                     )
                 },
+                actions = {
+                    // pie button (needs material-icons-extended, which you already have)
+                    IconButton(onClick = { showChart = true }) {
+                        Icon(
+                            imageVector = Icons.Outlined.PieChart,
+                            contentDescription = stringResource(R.string.chart),
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary
                 )
@@ -179,6 +195,14 @@ fun GroupDetailsScreen(
             viewModel = viewModel,
             groupId = groupId,
             onOpenExpense = onOpenExpense
+        )
+    }
+
+    if(showChart){
+        GroupBalanceSheet(
+            onDismiss = { showChart = false },
+            expenses = state.expenses,
+            members = members
         )
     }
 }
