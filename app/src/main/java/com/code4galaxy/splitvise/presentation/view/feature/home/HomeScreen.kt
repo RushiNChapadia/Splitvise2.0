@@ -114,7 +114,7 @@ fun SplitBuddyHeader(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Person,
-                        contentDescription = "Profile",
+                        contentDescription = stringResource(R.string.profile),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(28.dp)
                     )

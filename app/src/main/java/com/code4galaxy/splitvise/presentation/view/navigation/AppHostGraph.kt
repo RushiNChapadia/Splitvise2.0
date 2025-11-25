@@ -20,7 +20,6 @@ import com.code4galaxy.splitvise.presentation.view.feature.expense.AddExpenseScr
 import com.code4galaxy.splitvise.presentation.view.feature.expense.PaymentScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.SettleUpScreen
 import com.code4galaxy.splitvise.presentation.view.feature.expense.SelectParticipantsScreen
-import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseViewModel
 import com.code4galaxy.splitvise.presentation.view.feature.expense.ExpenseDetailScreen
 import com.code4galaxy.splitvise.presentation.view.feature.friend.AddFriendScreen
 import com.code4galaxy.splitvise.presentation.view.feature.group.CreateGroupScreen
@@ -32,20 +31,20 @@ import com.code4galaxy.splitvise.presentation.view.feature.groupdetailscreen.Gro
 import com.code4galaxy.splitvise.presentation.view.feature.language.LanguageScreen
 import com.code4galaxy.splitvise.presentation.view.feature.notifications.NotificationScreen
 import com.code4galaxy.splitvise.presentation.view.feature.onboarding.OnboardingPagerScreen
+import com.code4galaxy.splitvise.presentation.view.feature.scan.ScanReceiptScreen
 import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportScreen
 import com.code4galaxy.splitvise.presentation.view.feature.terms.TermsAndConditionsScreen
 import com.code4galaxy.splitvise.presentation.viewmodel.SettlementViewModel
+import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseViewModel
 import java.net.URLDecoder
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
-
 
 @Composable
 fun SplitBuddyNavHost(
     activity: FragmentActivity,
     modifier: Modifier = Modifier,
     startDestination: String = RootRoute.Splash.route
-
 ) {
     val navController = rememberNavController()
     NavHost(
@@ -242,6 +241,7 @@ fun SplitBuddyNavHost(
                             )
                         )
                     },
+                    // ACCEPTED THEIRS: Navigate to Expense Detail
                     onOpenExpense = { expenseId ->
                         navController.navigate(MainScreen.ExpenseDetail.createRoute(groupId, expenseId))
                     },
@@ -255,16 +255,20 @@ fun SplitBuddyNavHost(
                 arguments = listOf(navArgument("groupId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
+
+
                 AddExpenseScreen(
                     groupId = groupId,
+                    // ACCOMMODATED MINE: Scan feature needs navController
+                    navController = navController,
                     onSaved = { navController.popBackStack() },
+                    // ACCEPTED THEIRS: Open new Split Participants UI
                     onOpenSplitOptions = {
                         navController.navigate(MainScreen.SelectParticipants.createRoute(groupId))
                     }
                 )
             }
 
-            // Split options / participant selection
             composable(
                 route = MainScreen.SelectParticipants.route,
                 arguments = listOf(navArgument("groupId") { type = NavType.StringType })
@@ -283,7 +287,6 @@ fun SplitBuddyNavHost(
                 )
             }
 
-            // Expense detail
             composable(
                 route = MainScreen.ExpenseDetail.route,
                 arguments = listOf(
@@ -399,6 +402,25 @@ fun SplitBuddyNavHost(
                         navController.navigate(MainScreen.Notifications.route)
                     },
                     onNavigateToLanguage = { navController.navigate(MainScreen.Language.route) }
+                )
+            }
+
+            // ACCOMMODATED MINE: Scan Receipt Screen
+            composable(MainScreen.ScanReceipt.route) { backStackEntry ->
+                val groupId = backStackEntry.arguments?.getString("groupId") ?: return@composable
+
+                ScanReceiptScreen(
+                    groupId = groupId,
+                    onBack = { navController.popBackStack() },
+                    onSharesCalculated = { total, title, shares ->
+                        // Pass result back to AddExpense
+                        navController.previousBackStackEntry?.savedStateHandle?.apply {
+                            set("scan_total", total)
+                            set("scan_title", title)
+                            set("scan_shares", ArrayList(shares)) // ArrayList is Parcelable
+                        }
+                        navController.popBackStack()
+                    }
                 )
             }
         }

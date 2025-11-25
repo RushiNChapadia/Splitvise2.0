@@ -6,6 +6,7 @@ import com.code4galaxy.splitvise.data.datamodel.Activities
 import com.code4galaxy.splitvise.data.datamodel.ExpenseDto
 import com.code4galaxy.splitvise.data.repository.FirestoreActivityRepository
 import com.code4galaxy.splitvise.domain.ResultWrapper
+import com.code4galaxy.splitvise.domain.repository.GroupRepository
 import com.code4galaxy.splitvise.presentation.view.intent.ActivityIntent
 import com.code4galaxy.splitvise.presentation.view.state.ActivityState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,34 +17,51 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ActivityViewModel @Inject constructor(
-     private val repository: FirestoreActivityRepository
+    private val repository: FirestoreActivityRepository,
+    private val groupRepository: GroupRepository
 ) : ViewModel() {
 
-     private val _state = MutableStateFlow(ActivityState())
-     val state: StateFlow<ActivityState> = _state
+    private val _state = MutableStateFlow(ActivityState())
+    val state: StateFlow<ActivityState> = _state
 
-     fun handleIntent(intent: ActivityIntent) {
-          when (intent) {
-               is ActivityIntent.LoadActivities -> observeUserActivities(intent.userId)
-          }
-     }
+    fun handleIntent(intent: ActivityIntent) {
+        when (intent) {
+            is ActivityIntent.LoadActivities -> observeUserActivities(intent.userId)
+            is ActivityIntent.FilterByType -> {
+                filterByType(intent.type)
+            }
 
-     private fun observeUserActivities(userId: String) {
-          viewModelScope.launch {
-               repository.observeUserActivities(userId).collect { result ->
-                    when (result) {
-                         is ResultWrapper.Loading -> _state.value = _state.value.copy(isLoading = true)
-                         is ResultWrapper.Success -> _state.value = _state.value.copy(
-                              isLoading = false,
-                              activities = result.data,
-                              error = null
-                         )
-                         is ResultWrapper.Error -> _state.value = _state.value.copy(
-                              isLoading = false,
-                              error = result.throwable.message
-                         )
-                    }
-               }
-          }
-     }
+            is ActivityIntent.ClearFilter -> {
+                // Restore original unfiltered list
+                _state.value = _state.value.copy(activities = _state.value.allActivities)
+            }
+        }
+    }
+
+    private fun observeUserActivities(userId: String) {
+        viewModelScope.launch {
+            repository.observeUserActivities(userId).collect { result ->
+                when (result) {
+                    is ResultWrapper.Loading -> _state.value = _state.value.copy(isLoading = true)
+                    is ResultWrapper.Success -> _state.value = _state.value.copy(
+                        isLoading = false,
+                        activities = result.data,
+                        allActivities = result.data, // Store original list
+                        error = null
+                    )
+
+                    is ResultWrapper.Error -> _state.value = _state.value.copy(
+                        isLoading = false,
+                        error = result.throwable.message
+                    )
+                }
+            }
+        }
+    }
+
+    private fun filterByType(type: String) {
+        // Always filter from the original unfiltered list
+        val filtered = _state.value.allActivities.filter { it.type == type }
+        _state.value = _state.value.copy(activities = filtered)
+    }
 }

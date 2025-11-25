@@ -264,5 +264,8 @@
     <string name="no_one_is_owed">No one is currently owed.</string>
     <string name="no_one_owes">No one currently owes.</string>
     <string name="chart_group_balances">Group Balances</string>
+    <string name="you_created_the_group">You created the group</string>
+    <string name="create_new_group">Create New Group</string>
+    <string name="profile">Profile</string>
 
 </resources>
