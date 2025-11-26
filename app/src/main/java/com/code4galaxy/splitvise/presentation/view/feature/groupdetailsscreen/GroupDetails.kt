@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,6 +48,7 @@ import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material.icons.outlined.Subscriptions
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.outlined.Wifi
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -58,6 +60,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.ModalBottomSheet
+import com.code4galaxy.splitvise.presentation.view.intent.GroupIntent
+import com.code4galaxy.splitvise.presentation.util.AvatarUtil
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -68,6 +73,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -107,11 +113,13 @@ fun GroupDetailsScreen(
     val members by viewModel.members.collectAsState()
 
     var showChart by remember { mutableStateOf(false) }
+    var showInfo by remember { mutableStateOf(false) }
 
     LaunchedEffect(groupId) {
         viewModel.loadGroupName(groupId)
         viewModel.loadMembers(groupId)
         viewModel.submitIntent(ExpenseIntent.LoadExpenses(groupId))
+        groupViewModel.handleIntent(GroupIntent.GetGroupById(groupId))
     }
 
     val view = LocalView.current
@@ -166,6 +174,14 @@ fun GroupDetailsScreen(
                             tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
+                    // Info
+                    IconButton(onClick = { showInfo = true }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Info,
+                            contentDescription = "Group info",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
                     // Chat
                     IconButton(
                         onClick = { onOpenChat(groupId, groupName) }
@@ -214,6 +230,103 @@ fun GroupDetailsScreen(
             expenses = state.expenses,
             members = members
         )
+    }
+
+    if (showInfo) {
+        // Find the loaded group
+        val groupState = groupViewModel.state.collectAsState().value.groupsState
+        val group = if (groupState is com.code4galaxy.splitvise.presentation.view.state.GroupUiState.Success)
+            groupState.groups.firstOrNull { it.groupId == groupId } else null
+        val createdAt = group?.createdAt ?: 0L
+        val createdById = group?.createdBy
+        val creator = members.firstOrNull { it.userId == createdById }
+        val createdByName = creator?.name ?: "Unknown"
+        val createdDate = if (createdAt > 0) java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.getDefault()).format(java.util.Date(createdAt)) else ""
+
+        ModalBottomSheet(
+            onDismissRequest = { showInfo = false }
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+                Text(
+                    text = "Group info",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "Name: $groupName",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (createdDate.isNotBlank()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "Created on $createdDate by $createdByName",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = "Members (${members.size})",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(Modifier.height(8.dp))
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 360.dp)
+                ) {
+                    items(members) { m ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            val avatarRes = m.profileImage.takeIf { it.isNotBlank() }?.let {
+                                AvatarUtil.getAvatarResId(it, LocalView.current.context)
+                            } ?: 0
+                            if (avatarRes != 0) {
+                                Icon(
+                                    painter = painterResource(id = avatarRes),
+                                    contentDescription = m.name,
+                                    tint = androidx.compose.ui.graphics.Color.Unspecified,
+                                    modifier = Modifier
+                                        .size(28.dp)
+                                        .clip(androidx.compose.foundation.shape.CircleShape)
+                                )
+                            } else {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.outline_person_24),
+                                    contentDescription = m.name,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = m.name.ifBlank { m.email.substringBefore("@") },
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = m.email,
+                                    fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+            }
+        }
     }
 }
 

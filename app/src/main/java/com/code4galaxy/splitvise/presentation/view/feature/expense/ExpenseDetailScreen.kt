@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Flight
 import androidx.compose.material.icons.outlined.Hotel
@@ -75,7 +74,6 @@ fun ExpenseDetailScreen(
     groupId: String,
     expenseId: String,
     onBack: () -> Unit,
-    onEdit: () -> Unit,
     viewModel: ExpenseViewModel
 ) {
     val state by viewModel.state.collectAsState()
@@ -93,15 +91,10 @@ fun ExpenseDetailScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = {
-                        viewModel.startEditing(groupId, expenseId)
-                        onEdit()
-                    }) {
-                        Icon(Icons.Outlined.Edit, contentDescription = "Edit")
-                    }
                     var showDelete by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
                     IconButton(onClick = { showDelete = true }) {
-                        Icon(Icons.Outlined.Delete, contentDescription = "Delete")
+                        // Use onPrimary to align with app theme on the TopAppBar
+                        Icon(Icons.Outlined.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.onPrimary)
                     }
                     if (showDelete) {
                         androidx.compose.material3.AlertDialog(

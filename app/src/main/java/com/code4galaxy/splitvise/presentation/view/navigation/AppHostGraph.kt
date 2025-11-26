@@ -35,6 +35,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.onboarding.Onboarding
 import com.code4galaxy.splitvise.presentation.view.feature.scan.ScanReceiptScreen
 import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportScreen
 import com.code4galaxy.splitvise.presentation.view.feature.terms.TermsAndConditionsScreen
+import com.code4galaxy.splitvise.presentation.view.intent.ExpenseIntent
 import com.code4galaxy.splitvise.presentation.viewmodel.SettlementViewModel
 import com.code4galaxy.splitvise.presentation.viewmodel.ExpenseViewModel
 import java.net.URLDecoder
@@ -227,7 +228,7 @@ fun SplitBuddyNavHost(
                 NotificationScreen(onBackClick = { navController.popBackStack() })
             }
 
-            // Group details and inner group flows
+
             composable(
                 route = MainScreen.GroupDetails.route,
                 arguments = listOf(navArgument("groupId") { type = NavType.StringType })
@@ -242,7 +243,7 @@ fun SplitBuddyNavHost(
                             )
                         )
                     },
-                    // ACCEPTED THEIRS: Navigate to Expense Detail
+
                     onOpenExpense = { expenseId ->
                         navController.navigate(MainScreen.ExpenseDetail.createRoute(groupId, expenseId))
                     },
@@ -279,7 +280,7 @@ fun SplitBuddyNavHost(
 
 
 
-            // Add Expense (accepts groupId)
+
             composable(
                 route = MainScreen.AddExpense.route,
                 arguments = listOf(navArgument("groupId") { type = NavType.StringType })
@@ -289,10 +290,10 @@ fun SplitBuddyNavHost(
 
                 AddExpenseScreen(
                     groupId = groupId,
-                    // ACCOMMODATED MINE: Scan feature needs navController
+
                     navController = navController,
                     onSaved = { navController.popBackStack() },
-                    // ACCEPTED THEIRS: Open new Split Participants UI
+
                     onOpenSplitOptions = {
                         navController.navigate(MainScreen.SelectParticipants.createRoute(groupId))
                     }
@@ -304,7 +305,7 @@ fun SplitBuddyNavHost(
                 arguments = listOf(navArgument("groupId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
-                // Scope to AddExpense route so both screens share the same ExpenseViewModel instance
+
                 val addExpenseEntry = remember(backStackEntry) {
                     navController.getBackStackEntry(MainScreen.AddExpense.createRoute(groupId))
                 }
@@ -333,8 +334,11 @@ fun SplitBuddyNavHost(
                 ExpenseDetailScreen(
                     groupId = groupId,
                     expenseId = expenseId,
-                    onBack = { navController.popBackStack() },
-                    onEdit = { navController.navigate(MainScreen.AddExpense.createRoute(groupId)) },
+                    onBack = {
+                        // Ensure the list refreshes when returning
+                        vm.submitIntent(ExpenseIntent.LoadExpenses(groupId))
+                        navController.popBackStack()
+                    },
                     viewModel = vm
                 )
             }
@@ -344,7 +348,7 @@ fun SplitBuddyNavHost(
                 route = MainScreen.SettleUp.route,
                 arguments = listOf(navArgument("friendId") { type = NavType.StringType })
             ) { backStackEntry ->
-                // Get the SAME ViewModel instance from Home route
+
                 val homeEntry = remember(backStackEntry) {
                     navController.getBackStackEntry(MainScreen.Home.route)
                 }
@@ -370,7 +374,7 @@ fun SplitBuddyNavHost(
                     navArgument("balance") { type = NavType.StringType }
                 )
             ) { backStackEntry ->
-                // Get the SAME ViewModel instance from Home route
+
                 val homeEntry = remember(backStackEntry) {
                     navController.getBackStackEntry(MainScreen.Home.route)
                 }

@@ -188,7 +188,13 @@ class ExpenseViewModel @Inject constructor(
     fun deleteExpense(groupId: String, expenseId: String) {
         viewModelScope.launch {
             when (val r = deleteExpenseUseCase(groupId, expenseId)) {
-                is ResultWrapper.Success -> _events.send(ExpenseUiEvent.ExpenseDeleted)
+                is ResultWrapper.Success -> {
+                    // Optimistically update local state so UI reflects deletion immediately
+                    _state.update { st ->
+                        st.copy(expenses = st.expenses.filterNot { it.id == expenseId })
+                    }
+                    _events.send(ExpenseUiEvent.ExpenseDeleted)
+                }
                 is ResultWrapper.Error -> _events.send(
                     ExpenseUiEvent.ShowMessage(r.throwable?.message ?: "Failed to delete")
                 )
