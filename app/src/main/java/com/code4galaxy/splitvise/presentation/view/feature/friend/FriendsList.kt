@@ -187,11 +187,27 @@ fun FriendsScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            "No friends found.\nTap + to add a new friend!",
-                            textAlign = TextAlign.Center,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                "No friends found.\nTap + to add a new friend!",
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp)) // Smaller gap
+
+                            Box(
+                                modifier = Modifier.size(220.dp)
+                            ) {
+                                LottieLoadingOverlay(
+                                    visible = true,
+                                    rawRes = R.raw.friends_loader
+                                )
+                            }
+                        }
                     }
                 }
 
