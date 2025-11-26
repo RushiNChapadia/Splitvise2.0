@@ -73,4 +73,6 @@ sealed class MainScreen(val route: String) {
     object ScanReceipt : MainScreen("scan_receipt/{groupId}") {
         fun createRoute(groupId: String) = "scan_receipt/$groupId"
     }
+
+    object PrivacyPolicy : MainScreen("privacy_policy")
 }

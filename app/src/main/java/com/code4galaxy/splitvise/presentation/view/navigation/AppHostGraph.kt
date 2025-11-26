@@ -32,6 +32,7 @@ import com.code4galaxy.splitvise.presentation.view.feature.groupdetailscreen.Gro
 import com.code4galaxy.splitvise.presentation.view.feature.language.LanguageScreen
 import com.code4galaxy.splitvise.presentation.view.feature.notifications.NotificationScreen
 import com.code4galaxy.splitvise.presentation.view.feature.onboarding.OnboardingPagerScreen
+import com.code4galaxy.splitvise.presentation.view.feature.profile.PrivacyPolicyScreen
 import com.code4galaxy.splitvise.presentation.view.feature.scan.ScanReceiptScreen
 import com.code4galaxy.splitvise.presentation.view.feature.support.HelpSupportScreen
 import com.code4galaxy.splitvise.presentation.view.feature.terms.TermsAndConditionsScreen
@@ -228,7 +229,11 @@ fun SplitBuddyNavHost(
                 NotificationScreen(onBackClick = { navController.popBackStack() })
             }
 
+            composable(MainScreen.PrivacyPolicy.route) {
+                PrivacyPolicyScreen(onBackClick = { navController.popBackStack() })
+            }
 
+            // Group details and inner group flows
             composable(
                 route = MainScreen.GroupDetails.route,
                 arguments = listOf(navArgument("groupId") { type = NavType.StringType })
@@ -435,7 +440,12 @@ fun SplitBuddyNavHost(
                     onNotifications = {
                         navController.navigate(MainScreen.Notifications.route)
                     },
-                    onNavigateToLanguage = { navController.navigate(MainScreen.Language.route) }
+                    onNavigateToLanguage = {
+                        navController.navigate(MainScreen.Language.route)
+                    },
+                    onOpenPrivacy = {
+                        navController.navigate(MainScreen.PrivacyPolicy.route)
+                    }
                 )
             }
 
