@@ -1,5 +1,8 @@
 package com.code4galaxy.splitvise.presentation.view.feature.profile
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -31,6 +34,7 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -744,7 +748,7 @@ fun ProfileScreen(
             ) {
                 Column(modifier = Modifier.padding(dimensionResource(R.dimen.dimen_16_dp))) {
                     Text(
-                        "Legal & Feedback",
+                        stringResource(R.string.legal_feedback),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
@@ -756,6 +760,16 @@ fun ProfileScreen(
                         icon = Icons.Default.Security,
                         text = "Privacy Policy",
                         onClick = { onOpenPrivacy() }
+                    )
+
+                    // Rate Us!
+                    val context = LocalContext.current
+                    SettingRow(
+                        icon = Icons.Default.Star,
+                        text = stringResource(R.string.rate_us),
+                        onClick = {
+                            openPlayStore(context.packageName, context)
+                        }
                     )
                 }
             }
@@ -801,5 +815,16 @@ fun ProfileScreen(
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )
         }
+    }
+}
+
+private fun openPlayStore(packageName: String, context: android.content.Context) {
+    val marketUri = Uri.parse("market://details?id=com.Splitwise.SplitwiseMobile")
+    val playUri = Uri.parse("https://play.google.com/store/apps/details?id=com.Splitwise.SplitwiseMobile")
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, marketUri))
+    } catch (_: ActivityNotFoundException) {
+        // Fallback to web if Play Store app not available
+        context.startActivity(Intent(Intent.ACTION_VIEW, playUri))
     }
 }
