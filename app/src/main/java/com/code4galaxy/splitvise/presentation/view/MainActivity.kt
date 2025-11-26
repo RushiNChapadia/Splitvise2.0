@@ -23,7 +23,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
- 
+
 
 @AndroidEntryPoint
 class MainActivity : FragmentActivity() {

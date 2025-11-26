@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Flight
 import androidx.compose.material.icons.outlined.Hotel
@@ -75,7 +74,6 @@ fun ExpenseDetailScreen(
     groupId: String,
     expenseId: String,
     onBack: () -> Unit,
-    onEdit: () -> Unit,
     viewModel: ExpenseViewModel
 ) {
     val state by viewModel.state.collectAsState()
@@ -93,15 +91,10 @@ fun ExpenseDetailScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = {
-                        viewModel.startEditing(groupId, expenseId)
-                        onEdit()
-                    }) {
-                        Icon(Icons.Outlined.Edit, contentDescription = "Edit")
-                    }
                     var showDelete by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
                     IconButton(onClick = { showDelete = true }) {
-                        Icon(Icons.Outlined.Delete, contentDescription = "Delete")
+                        // Use onPrimary to align with app theme on the TopAppBar
+                        Icon(Icons.Outlined.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.onPrimary)
                     }
                     if (showDelete) {
                         androidx.compose.material3.AlertDialog(
@@ -156,14 +149,14 @@ fun ExpenseDetailScreen(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)
         ) {
             item {
-                // TOP SUMMARY ROW
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        // Category icon in soft square
+
                         val icon = categoryIcon(expense.category, expense.title)
                         Column(
                             modifier = Modifier
@@ -336,7 +329,7 @@ private fun categoryIcon(category: String?, title: String) = when (category?.low
 
 private fun shortLocationName(full: String): String {
     // Nominatim display_name is "Name, City, State, Country..."
-    // We only want the first token as the location label.
+
     val first = full.split(",").firstOrNull()?.trim().orEmpty()
     return if (first.isNotBlank()) first else full
 }
