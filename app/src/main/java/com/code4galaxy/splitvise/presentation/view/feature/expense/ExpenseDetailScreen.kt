@@ -149,14 +149,14 @@ fun ExpenseDetailScreen(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)
         ) {
             item {
-                // TOP SUMMARY ROW
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        // Category icon in soft square
+
                         val icon = categoryIcon(expense.category, expense.title)
                         Column(
                             modifier = Modifier
@@ -329,7 +329,7 @@ private fun categoryIcon(category: String?, title: String) = when (category?.low
 
 private fun shortLocationName(full: String): String {
     // Nominatim display_name is "Name, City, State, Country..."
-    // We only want the first token as the location label.
+
     val first = full.split(",").firstOrNull()?.trim().orEmpty()
     return if (first.isNotBlank()) first else full
 }

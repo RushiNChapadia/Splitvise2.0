@@ -53,7 +53,7 @@ fun AddExpenseScreen(
     val members by viewModel.members.collectAsState()
     val formState by viewModel.formState.collectAsState()
 
-    // Split configuration is managed in ViewModel (Accepted from THEIRS)
+
     val splitMethod by viewModel.splitMethod.collectAsState()
     val percentageMap by viewModel.percentageMap.collectAsState()
     val shareMap by viewModel.shareMap.collectAsState()
@@ -100,7 +100,7 @@ fun AddExpenseScreen(
             savedStateHandle?.remove<ArrayList<ParticipantShare>>("scan_shares")
         }
     }
-    // ------------------------------
+
 
     // Date picker state
     val datePickerState = rememberDatePickerState(
@@ -376,7 +376,7 @@ fun AddExpenseScreen(
                 )
             )
 
-            // --- THEIRS: Location Selector ---
+
             Spacer(Modifier.height(16.dp))
             Text(
                 "Location",
@@ -446,7 +446,7 @@ fun AddExpenseScreen(
                     }
                 )
             }
-            // ---------------------------------
+
 
             Spacer(Modifier.height(20.dp))
             Text(
@@ -484,7 +484,7 @@ fun AddExpenseScreen(
                 }
                 Text("Edit", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
             }
-            // ----------------------------------------------------
+
 
             Spacer(Modifier.height(16.dp))
 
@@ -541,7 +541,7 @@ fun AddExpenseScreen(
     }
 }
 
-// --- THEIRS: Location Helper ---
+
 @Composable
 private fun LocationSearchDialog(
     onDismiss: () -> Unit,

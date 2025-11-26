@@ -153,7 +153,7 @@ class ExpenseViewModel @Inject constructor(
         _formState.update { it.copy(selectedPaidByUserId = userId) }
     }
 
-    // Optional: set Google Place types captured from a Places result to drive auto-category
+
     fun onPlaceTypesChange(placeTypes: List<String>) {
         val category = autoCategoryFromPlaceTypes(placeTypes)
         _formState.update { it.copy(placeTypes = placeTypes, category = category) }
@@ -163,27 +163,11 @@ class ExpenseViewModel @Inject constructor(
         _formState.update { it.copy(category = category) }
     }
 
-    // -------- Editing support --------
+
     private var editingExpenseId: String? = null
     private var editingGroupId: String? = null
 
-    fun startEditing(groupId: String, expenseId: String) {
-        val exp = _state.value.expenses.firstOrNull { it.id == expenseId } ?: return
-        editingExpenseId = expenseId
-        editingGroupId = groupId
-        _formState.update {
-            it.copy(
-                title = exp.title,
-                amount = if (exp.amount == 0.0) "" else "%.2f".format(exp.amount),
-                selectedDateMillis = exp.date,
-                selectedPaidByUserId = exp.paidBy,
-                selectedPeopleIds = exp.splitAmong,
-                placeId = exp.placeId,
-                placeName = exp.placeName,
-                category = exp.category
-            )
-        }
-    }
+
 
     fun deleteExpense(groupId: String, expenseId: String) {
         viewModelScope.launch {
@@ -219,7 +203,7 @@ class ExpenseViewModel @Inject constructor(
         _formState.update { it.copy(placeId = null, placeName = null, placeTypes = emptyList()) }
     }
 
-    // Map Google Places types to our app categories
+
     private fun autoCategoryFromPlaceTypes(types: List<String>): String? {
         if (types.isEmpty()) return null
         val lower = types.map { it.lowercase() }
@@ -304,7 +288,7 @@ class ExpenseViewModel @Inject constructor(
                 if (user.userId == userId) user.copy(name = "You") else user
             }
 
-            // Ensure split maps have keys for current members (preserve existing values)
+
             _percentageMap.update { current ->
                 _members.value.associate { member ->
                     member.userId to (current[member.userId] ?: "")
@@ -388,7 +372,7 @@ class ExpenseViewModel @Inject constructor(
             }
 
 
-            // Require explicit selection of "Paid by" – no silent default to current user
+
             val paidByUserId: String? =
                 current.selectedPaidByUserId?.takeIf { it.isNotBlank() }
 
@@ -411,7 +395,7 @@ class ExpenseViewModel @Inject constructor(
                 _events.send(ExpenseUiEvent.ShowMessage("Select at least one participant"))
             }
 
-            // for BY_PERCENTAGE, total must be exactly 100%
+
             if (splitMethod == ExpenseSplitMethod.BY_PERCENTAGE) {
                 val totalPercent = selectedIds.sumOf { id ->
                     percentageMap[id]?.toIntOrNull() ?: 0
@@ -503,7 +487,7 @@ class ExpenseViewModel @Inject constructor(
                 shares = shares
             )
 
-            // If we are editing, delete the old one first (simple approach)
+
             val existingId = editingExpenseId
             val existingGroup = editingGroupId
             if (!existingId.isNullOrBlank() && !existingGroup.isNullOrBlank()) {
@@ -532,7 +516,7 @@ class ExpenseViewModel @Inject constructor(
     }
 
 
-    // Split equally between all selected participants
+
     private fun buildSharesEqually(
         amount: Double,
         participantIds: List<String>,
@@ -543,7 +527,7 @@ class ExpenseViewModel @Inject constructor(
         val perHeadRaw = amount / participantIds.size
         val perHead = (perHeadRaw * 100).toInt() / 100.0 // round to 2 decimals
 
-        // Others owe +perHead, payer effectively "covers" everyone else
+
         val totalOthers = perHead * (participantIds.size - 1)
 
         return participantIds.map { id ->
@@ -628,18 +612,16 @@ class ExpenseViewModel @Inject constructor(
             return emptyList<ParticipantShare>() to false
         }
 
-        // 3) Raw positive share that each participant *should pay*
+
         val rawShares: Map<String, Double> = participantIds.associateWith { id ->
             val s = sharesPerUser[id] ?: 0
             if (s == 0) 0.0 else amount * s / totalShares
         }
 
-        // 4) Payer’s own share (what they should pay themselves)
+
         val payerRaw = rawShares[paidByUserId] ?: 0.0
 
-        // 5) Net representation:
-        //    - Others:  +raw (they owe this much)
-        //    - Payer: -(amount - payerRaw)  (they are owed this much)
+
         val payerNet = -(amount - payerRaw)
 
         val list = participantIds.map { id ->

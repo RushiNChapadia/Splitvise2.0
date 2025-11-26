@@ -71,7 +71,7 @@ fun SelectParticipantsScreen(
         viewModel.loadMembers(groupId)
     }
 
-    // Compute selection and validation so TopAppBar can react
+
     val selectedIds = remember(members, formState.selectedPeopleIds) {
         if (formState.selectedPeopleIds.isEmpty()) members.map { it.userId } else formState.selectedPeopleIds
     }
@@ -173,7 +173,7 @@ fun SelectParticipantsScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 if (splitMethod == ExpenseViewModel.ExpenseSplitMethod.ITEMIZED) {
-                    // If Itemized, show a special single chip or visual indicator
+
                     SplitOptionChip(
                         text = "Scanned Receipt (Itemized)",
                         isSelected = true,
@@ -256,9 +256,7 @@ fun SelectParticipantsScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            // In ITEMIZED mode, we might want to filter to only involved users,
-            // but showing everyone allows manual overrides if you switch methods.
-            // For now, we show all members.
+
             val activeParticipants = members
 
             val amountDouble = formState.amount.toDoubleOrNull() ?: 0.0
@@ -270,7 +268,7 @@ fun SelectParticipantsScreen(
 
             activeParticipants.forEach { user ->
                 val isSelected = if (splitMethod == ExpenseViewModel.ExpenseSplitMethod.ITEMIZED) {
-                    // In itemized, check if they have a non-zero share in customShares
+
                     val share = formState.customShares?.find { it.userId == user.userId }
                     share != null && share.amountOwed != 0.0
                 } else {
@@ -305,7 +303,7 @@ fun SelectParticipantsScreen(
 
                     Spacer(Modifier.weight(1f))
 
-                    // FIXED: Added the ITEMIZED branch here
+
                     when (splitMethod) {
                         ExpenseViewModel.ExpenseSplitMethod.EQUALLY -> {
                             Text(
