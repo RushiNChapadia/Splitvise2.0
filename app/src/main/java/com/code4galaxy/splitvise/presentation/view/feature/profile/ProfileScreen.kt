@@ -371,14 +371,17 @@ fun ProfileScreen(
                     }
 
                     if (showCurrencySheet) {
+                        val screenHeight = LocalConfiguration.current.screenHeightDp.dp
                         ModalBottomSheet(
                             onDismissRequest = { showCurrencySheet = false },
                             shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
                             containerColor = MaterialTheme.colorScheme.surface
+
                         ) {
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .heightIn(max = screenHeight * 0.82f)
                                     .padding(dimensionResource(R.dimen.dimen_16_dp)),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
