@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -427,10 +429,117 @@ fun ProfileScreen(
                     }
 
 
+//                    if (showSecuritySheet) {
+//                        val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+//                        ModalBottomSheet(
+//                            onDismissRequest = { showSecuritySheet = false },
+//                            dragHandle = null,
+//                            containerColor = MaterialTheme.colorScheme.surface,
+//                            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+//                        ) {
+//
+//                            Column(
+//                                modifier = Modifier
+//                                    .fillMaxWidth()
+//                                    .heightIn(max = screenHeight * 0.82f)
+//                                    .padding(24.dp),
+//                                horizontalAlignment = Alignment.CenterHorizontally
+//                            ) {
+//
+//                                // Fingerprint Icon
+//                                Box(
+//                                    modifier = Modifier
+//                                        .size(110.dp)
+//                                        .clip(CircleShape)
+//                                        .background(MaterialTheme.colorScheme.primaryContainer),
+//                                    contentAlignment = Alignment.Center
+//                                ) {
+//                                    Icon(
+//                                        painter = painterResource(R.drawable.ic_fingerprint),
+//                                        contentDescription = null,
+//                                        tint = MaterialTheme.colorScheme.primary,
+//                                        modifier = Modifier.size(60.dp)
+//                                    )
+//                                }
+//
+//                                Spacer(Modifier.height(24.dp))
+//
+//                                Text(
+//                                    "Secure Your Account with a Touch",
+//                                    fontSize = 22.sp,
+//                                    fontWeight = FontWeight.Bold,
+//                                    color = MaterialTheme.colorScheme.onSurface,
+//                                    textAlign = TextAlign.Center
+//                                )
+//
+//                                Spacer(Modifier.height(12.dp))
+//
+//                                Text(
+//                                    "Fingerprint login provides a faster and more secure way to access your SplitBuddy account.",
+//                                    fontSize = 15.sp,
+//                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+//                                    textAlign = TextAlign.Center
+//                                )
+//
+//                                Spacer(Modifier.height(32.dp))
+//
+//                                // Enable now
+//                                Button(
+//                                    onClick = {
+//                                        securePrefs.setBiometricEnabled(true)
+//                                        biometricEnabled = true
+//                                        Toast.makeText(
+//                                            context,
+//                                            "Biometric login enabled!",
+//                                            Toast.LENGTH_SHORT
+//                                        ).show()
+//                                        showSecuritySheet = false
+//                                    },
+//                                    colors = ButtonDefaults.buttonColors(
+//                                        containerColor = MaterialTheme.colorScheme.primary,
+//                                        contentColor = MaterialTheme.colorScheme.onPrimary
+//                                    ),
+//                                    modifier = Modifier
+//                                        .fillMaxWidth()
+//                                        .height(52.dp),
+//                                    shape = RoundedCornerShape(12.dp)
+//                                ) {
+//                                    Text(
+//                                        "Enable Now",
+//                                        fontSize = 16.sp,
+//                                        fontWeight = FontWeight.SemiBold
+//                                    )
+//                                }
+//
+//                                Spacer(Modifier.height(16.dp))
+//
+//
+//                                TextButton(onClick = { showSecuritySheet = false }) {
+//                                    Text(
+//                                        "Maybe Later",
+//                                        color = MaterialTheme.colorScheme.primary,
+//                                        fontSize = 16.sp,
+//                                        fontWeight = FontWeight.Medium
+//                                    )
+//                                }
+//
+//                                Spacer(Modifier.height(20.dp))
+//                            }
+//                        }
+//                    }
+
+
                     if (showSecuritySheet) {
+
+                        val sheetState = rememberModalBottomSheetState(
+                            skipPartiallyExpanded = true
+                        )
+
                         val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+
                         ModalBottomSheet(
                             onDismissRequest = { showSecuritySheet = false },
+                            sheetState = sheetState,
                             dragHandle = null,
                             containerColor = MaterialTheme.colorScheme.surface,
                             shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
@@ -439,12 +548,15 @@ fun ProfileScreen(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .heightIn(max = screenHeight * 0.82f)
+                                    .heightIn(
+                                        min = 0.dp,                       // content decides this
+                                        max = screenHeight * 0.90f        // ⭐ will never exceed 90%
+                                    )
                                     .padding(24.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
 
-                                // Fingerprint Icon
+                                // --- Your UI content remains exactly the same ---
                                 Box(
                                     modifier = Modifier
                                         .size(110.dp)
@@ -466,8 +578,8 @@ fun ProfileScreen(
                                     "Secure Your Account with a Touch",
                                     fontSize = 22.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    textAlign = TextAlign.Center
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
 
                                 Spacer(Modifier.height(12.dp))
@@ -475,56 +587,45 @@ fun ProfileScreen(
                                 Text(
                                     "Fingerprint login provides a faster and more secure way to access your SplitBuddy account.",
                                     fontSize = 15.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.Center
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
 
                                 Spacer(Modifier.height(32.dp))
 
-                                // Enable now
                                 Button(
                                     onClick = {
                                         securePrefs.setBiometricEnabled(true)
                                         biometricEnabled = true
-                                        Toast.makeText(
-                                            context,
-                                            "Biometric login enabled!",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
+                                        Toast.makeText(context, "Biometric login enabled!", Toast.LENGTH_SHORT).show()
                                         showSecuritySheet = false
                                     },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.primary,
-                                        contentColor = MaterialTheme.colorScheme.onPrimary
-                                    ),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(52.dp),
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                                 ) {
-                                    Text(
-                                        "Enable Now",
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
+                                    Text("Enable Now", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                                 }
 
                                 Spacer(Modifier.height(16.dp))
 
-
                                 TextButton(onClick = { showSecuritySheet = false }) {
                                     Text(
                                         "Maybe Later",
-                                        color = MaterialTheme.colorScheme.primary,
                                         fontSize = 16.sp,
-                                        fontWeight = FontWeight.Medium
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.primary
                                     )
                                 }
 
-                                Spacer(Modifier.height(20.dp))
+                                Spacer(Modifier.height(16.dp))
                             }
                         }
                     }
+
+
 
 
 //                    SettingRow(Icons.Default.Security, stringResource(R.string.security),  onClick = { showSecuritySheet = true })
