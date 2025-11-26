@@ -94,7 +94,8 @@ fun ProfileScreen(
     onBack: () -> Unit = {},
     onOpenHelpSupport: () -> Unit = {},
     onNotifications: () -> Unit = {},
-    onNavigateToLanguage: () -> Unit = {}
+    onNavigateToLanguage: () -> Unit = {},
+    onOpenPrivacy: () -> Unit = {}
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
     var hasLoggedOut by remember { mutableStateOf(false) }
@@ -309,7 +310,7 @@ fun ProfileScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_10_dp)))
 
             // --- Account Settings ---
             Card(
@@ -554,7 +555,7 @@ fun ProfileScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_10_dp)))
 
             // --- Preferences ---
             Card(
@@ -632,7 +633,35 @@ fun ProfileScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_16_dp)))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_10_dp)))
+
+            // --- Legal & Feedback ---
+            Card(
+                shape = RoundedCornerShape(dimensionResource(R.dimen.dimen_16_dp)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(dimensionResource(R.dimen.dimen_16_dp))) {
+                    Text(
+                        "Legal & Feedback",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // Reuse your SettingRow helper if available
+                    SettingRow(
+                        icon = Icons.Default.Security,
+                        text = "Privacy Policy",
+                        onClick = { onOpenPrivacy() }
+                    )
+                }
+            }
+
+
+
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_10_dp)))
 
             // --- Logout ---
             Card(
