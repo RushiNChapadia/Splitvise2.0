@@ -278,8 +278,24 @@ fun GroupItem(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(dimensionResource(R.dimen.dimen_4_dp)))
+
+                    // Show member count + names, e.g. "2 members (Alice, Bob)"
+                    val memberCount = group.members.size + 1 // friends + you
+                    val memberNames = group.members.map { it.name }
+
+                    val maxNamesToShow = 3
+                    val shownNames = memberNames.take(maxNamesToShow)
+                    val hasMore = memberNames.size > shownNames.size
+
+                    val namesPart = if (shownNames.isNotEmpty()) {
+                        val base = shownNames.joinToString(", ")
+                        if (hasMore) " ($base, ...)" else " ($base)"
+                    } else {
+                        ""
+                    }
+
                     Text(
-                        text = "${group.members.size + 1} members",
+                        text = "$memberCount members$namesPart",
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.primary
                     )
