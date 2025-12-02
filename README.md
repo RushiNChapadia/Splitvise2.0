@@ -139,7 +139,7 @@ For managing personal settings and app preferences.
 ## 🤝 11. Settle Up Screen *(Optional)*
 Allows users to record settlements with friends.
 
-**UI Features:**
+** UI Features: **
 - Friend selector (dropdown or avatar chips)
 - Input field for `Amount`
 - Confirm button: “Mark as Settled”
